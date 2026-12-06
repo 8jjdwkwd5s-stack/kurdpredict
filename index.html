@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KurdPredict — پێشبینیی پڕۆفیشناڵی تۆپی پێ</title>
+  <title>KurdPredict — ناوەندی شیکاریی تۆپی پێ</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,14 +11,14 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 24px 16px;
+      padding: 20px 14px;
     }
     .container {
       max-width: 820px;
       margin: 0 auto;
     }
     .header {
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
     .badge {
       display: inline-block;
@@ -27,40 +27,40 @@
       border: 1px solid rgba(16, 185, 129, 0.35);
       padding: 4px 12px;
       border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
     }
     h1 {
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 800;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .subtitle {
       color: #94a3b8;
-      font-size: 15px;
+      font-size: 14.5px;
       line-height: 1.6;
     }
     .selector-box {
       background: #131a26;
       border: 1px solid #1e293b;
       border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 18px;
+      padding: 18px;
+      margin-bottom: 16px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
     }
     .selector-label {
       display: block;
-      font-size: 14px;
-      font-weight: 600;
+      font-size: 13.5px;
+      font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
     }
     .controls-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 13px;
       align-items: center;
     }
     input[type="date"],
@@ -73,7 +73,7 @@
       color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 13px;
       font-size: 14px;
       outline: none;
       margin-bottom: 12px;
@@ -93,7 +93,7 @@
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 12px 14px;
+      padding: 11px 14px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -159,7 +159,7 @@
       background: #131a26;
       border: 1px solid #1e293b;
       border-radius: 18px;
-      padding: 22px;
+      padding: 20px;
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
     }
     .match-top {
@@ -168,7 +168,7 @@
       align-items: center;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
     .league-badge-box {
       display: inline-flex;
@@ -207,13 +207,28 @@
       font-weight: 700;
       word-break: break-word;
     }
+    .top-right-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .match-time-pill {
+      background: rgba(148, 163, 184, 0.14);
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
     .confidence {
       background: rgba(56, 189, 248, 0.15);
       color: #38bdf8;
       border: 1px solid rgba(56, 189, 248, 0.35);
       padding: 5px 12px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
     }
     .teams {
@@ -223,6 +238,10 @@
       gap: 12px;
       text-align: center;
       margin-bottom: 18px;
+      padding: 12px 8px;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
     }
     .team-box {
       display: flex;
@@ -230,11 +249,16 @@
       align-items: center;
       gap: 8px;
     }
+    .team-role {
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+    }
     .team-logo-wrap {
-      width: 68px;
-      height: 68px;
+      width: 64px;
+      height: 64px;
       border-radius: 16px;
-      background: #0f172a;
+      background: #131a26;
       border: 1px solid #334155;
       display: flex;
       align-items: center;
@@ -261,14 +285,28 @@
       justify-content: center;
     }
     #teamA, #teamB {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       word-break: break-word;
     }
+    .center-match-info {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
     .vs {
-      color: #64748b;
+      color: #94a3b8;
       font-weight: 800;
       font-size: 14px;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
     }
     .edge-banner {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.14));
@@ -289,7 +327,7 @@
       font-weight: 600;
     }
     .edge-team {
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       color: #34d399;
     }
@@ -314,7 +352,6 @@
       border-radius: 14px;
       padding: 14px;
       margin-bottom: 16px;
-      overflow-x: auto;
     }
     .breakdown-title {
       font-size: 13px;
@@ -322,66 +359,80 @@
       color: #cbd5e1;
       margin-bottom: 12px;
     }
-    .breakdown-grid {
+    .team-cards-grid {
       display: grid;
-      grid-template-columns: minmax(125px, 1.4fr) repeat(4, minmax(74px, 1fr));
-      gap: 8px;
-      align-items: center;
-      font-size: 13px;
-      min-width: 440px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
     }
-    .breakdown-head {
-      color: #94a3b8;
-      font-size: 12px;
-      font-weight: 700;
+    .team-stat-card {
+      background: #131a26;
+      border: 1px solid #263449;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .team-stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
       padding-bottom: 8px;
       border-bottom: 1px solid #1e293b;
+    }
+    .team-stat-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+      word-break: break-word;
+    }
+    .win-pill {
+      background: rgba(52, 211, 153, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .mini-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+    .mini-metric {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 8px 4px;
+    }
+    .mini-label {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 4px;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
     }
-    .breakdown-head.team-col-head {
-      justify-content: flex-start;
-    }
-    .breakdown-team {
+    .mini-val {
+      font-size: 13.5px;
       font-weight: 800;
-      color: #f8fafc;
-      padding: 8px 6px;
-      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
-      overflow-wrap: anywhere;
-      line-height: 1.35;
     }
-    .breakdown-cell {
-      text-align: center;
-      font-weight: 700;
-      color: #e2e8f0;
+    .val-goal { color: #38bdf8; }
+    .val-corner { color: #fb923c; }
+    .val-card { color: #facc15; }
+    .draw-summary-bar {
       background: #131a26;
       border: 1px solid #1e293b;
-      border-radius: 9px;
-      padding: 8px 6px;
-    }
-    .breakdown-win {
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.35);
-    }
-    .breakdown-goal {
-      color: #38bdf8;
-      border-color: rgba(56, 189, 248, 0.28);
-    }
-    .breakdown-corner {
-      color: #fb923c;
-      border-color: rgba(251, 146, 60, 0.3);
-    }
-    .breakdown-card {
-      color: #facc15;
-      border-color: rgba(250, 204, 21, 0.32);
-    }
-    .draw-note {
-      margin-top: 10px;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 12px;
-      color: #94a3b8;
+      color: #cbd5e1;
       text-align: center;
+      line-height: 1.6;
     }
     .stats {
       display: grid;
@@ -414,8 +465,8 @@
     }
     .stat-sub {
       font-size: 11px;
-      color: #64748b;
-      line-height: 1.4;
+      color: #94a3b8;
+      line-height: 1.45;
     }
     .yellow-card-icon {
       display: inline-block;
@@ -513,7 +564,8 @@
       color: #38bdf8;
       font-weight: 700;
     }
-    @media (max-width: 560px) {
+    @media (max-width: 600px) {
+      .team-cards-grid,
       .stats {
         grid-template-columns: 1fr;
       }
@@ -523,10 +575,10 @@
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge">KurdPredict • Pro Match Analytics</div>
+      <div class="badge">KurdPredict • Match Center</div>
       <h1>KurdPredict</h1>
       <p class="subtitle">
-        دۆزینەوەی خێرای تیم و دەوریەکان لەگەڵ شیکاریی ئاماری بۆ بڕیاردان: بردنەوە، گۆڵ، کۆرنەر، و کارتی زەرد.
+        دۆزینەوەی خێرای تیم و دەوریەکان لەگەڵ کاتی دروستی یاری و شیکاریی گۆڵ، کۆرنەر، و کارتی زەرد بۆ بڕیاردان.
       </p>
     </div>
 
@@ -570,71 +622,105 @@
     <div class="card">
       <div class="match-top">
         <div class="league-badge-box" id="leagueBadgeBox">
-          <span class="league-emoji-flag" id="leagueFlagEmoji">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
-          <span id="leagueInfo">Premier League (England) • شیکاری نموونەیی</span>
+          <span class="league-emoji-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span id="leagueInfo">Premier League (England)</span>
         </div>
-        <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
+        <div class="top-right-meta">
+          <span class="match-time-pill" id="matchTimeBadge">🕒 19:30</span>
+          <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
+        </div>
       </div>
 
       <div class="teams">
         <div class="team-box">
+          <span class="team-role">خاوەن یاریگا (Home)</span>
           <div class="team-logo-wrap" id="teamALogoWrap">
-            <span class="team-initial">L</span>
-          </div>
-          <span id="teamA">Liverpool</span>
-        </div>
-        <span class="vs">VS</span>
-        <div class="team-box">
-          <div class="team-logo-wrap" id="teamBLogoWrap">
             <span class="team-initial">A</span>
           </div>
-          <span id="teamB">Arsenal</span>
+          <span id="teamA">Arsenal</span>
+        </div>
+        <div class="center-match-info">
+          <span class="vs">VS</span>
+          <span class="status-chip" id="matchStatusBadge">چاوەڕوانکراو</span>
+        </div>
+        <div class="team-box">
+          <span class="team-role">میوان (Away)</span>
+          <div class="team-logo-wrap" id="teamBLogoWrap">
+            <span class="team-initial">L</span>
+          </div>
+          <span id="teamB">Liverpool</span>
         </div>
       </div>
 
       <div class="edge-banner">
         <div>
           <div class="edge-title">پێشبینیی لایەنی بەهێزتر بۆ بڕیاردان:</div>
-          <div class="edge-team" id="bestTeamText">Liverpool (باڵادەستیی ڕیتم و هێرش)</div>
-          <div class="edge-reason" id="bestTeamReason">هەڵسەنگاندنی ئاماری لە خولەکەدا</div>
+          <div class="edge-team" id="bestTeamText">Arsenal (باڵادەستیی ڕیتم و هێرش)</div>
+          <div class="edge-reason" id="bestTeamReason">خوێندنەوەی ئاماری و تاکتیکی لە خولەکەدا</div>
         </div>
         <span class="edge-tag" id="bestSideBadge">بژاردە: Home</span>
       </div>
 
       <div class="team-breakdown-box">
-        <div class="breakdown-title">پێشبینیی ورد بۆ هەر تیمێک بە جیا (بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد):</div>
-        <div class="breakdown-grid">
-          <div class="breakdown-head team-col-head">تیم</div>
-          <div class="breakdown-head">🏆 بردنەوە</div>
-          <div class="breakdown-head">⚽ گۆڵ</div>
-          <div class="breakdown-head">🚩 کۆرنەر</div>
-          <div class="breakdown-head"><span class="yellow-card-icon"></span> کارت</div>
+        <div class="breakdown-title">خوێندنەوەی جیاوازی هەردوو تیم (بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد):</div>
+        <div class="team-cards-grid">
+          <div class="team-stat-card">
+            <div class="team-stat-header">
+              <span class="team-stat-name" id="bdHomeName">Arsenal</span>
+              <span class="win-pill" id="bdHomeWin">بردنەوە: 45%</span>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <div class="mini-label">⚽ گۆڵ</div>
+                <div class="mini-val val-goal" id="bdHomeGoals">1.6</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label">🚩 کۆرنەر</div>
+                <div class="mini-val val-corner" id="bdHomeCorners">5.2</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label"><span class="yellow-card-icon"></span> کارت</div>
+                <div class="mini-val val-card" id="bdHomeCards">1.4</div>
+              </div>
+            </div>
+          </div>
 
-          <div class="breakdown-team" id="bdHomeName">Liverpool</div>
-          <div class="breakdown-cell breakdown-win" id="bdHomeWin">49%</div>
-          <div class="breakdown-cell breakdown-goal" id="bdHomeGoals">1.6</div>
-          <div class="breakdown-cell breakdown-corner" id="bdHomeCorners">5.2</div>
-          <div class="breakdown-cell breakdown-card" id="bdHomeCards">1.4</div>
-
-          <div class="breakdown-team" id="bdAwayName">Arsenal</div>
-          <div class="breakdown-cell breakdown-win" id="bdAwayWin">27%</div>
-          <div class="breakdown-cell breakdown-goal" id="bdAwayGoals">1.2</div>
-          <div class="breakdown-cell breakdown-corner" id="bdAwayCorners">4.3</div>
-          <div class="breakdown-cell breakdown-card" id="bdAwayCards">1.6</div>
+          <div class="team-stat-card">
+            <div class="team-stat-header">
+              <span class="team-stat-name" id="bdAwayName">Liverpool</span>
+              <span class="win-pill" id="bdAwayWin">بردنەوە: 31%</span>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <div class="mini-label">⚽ گۆڵ</div>
+                <div class="mini-val val-goal" id="bdAwayGoals">1.3</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label">🚩 کۆرنەر</div>
+                <div class="mini-val val-corner" id="bdAwayCorners">4.6</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label"><span class="yellow-card-icon"></span> کارت</div>
+                <div class="mini-val val-card" id="bdAwayCards">1.6</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="draw-note" id="bdDrawNote">ئەگەری یەکسانبوون (Draw): 24% • کۆی گۆڵ: 2.8 • کۆی کۆرنەر: 9.5 • کۆی کارت: 3.0</div>
+        <div class="draw-summary-bar" id="bdDrawNote">
+          یەکسانبوون (Draw): 24% • کۆی گۆڵ: 2.9 • کۆی کۆرنەر: 9.8 • کۆی کارت: 3.0
+        </div>
       </div>
 
       <div class="stats">
         <div class="stat-box">
           <div class="stat-label">⚽ ئەگەری گۆڵ</div>
-          <div class="stat-val" id="goalStat">Over 2.5</div>
-          <div class="stat-sub" id="goalSub">ڕیتمی گۆڵکردن بەرزە</div>
+          <div class="stat-val" id="goalStat">Over 2.0</div>
+          <div class="stat-sub" id="goalSub">هێڵی ئاسیایی گونجاو بۆ یارییە کراوەکان</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">🚩 کۆرنەر</div>
           <div class="stat-val" id="cornerStat">7.5+</div>
-          <div class="stat-sub" id="cornerSub">فشاری باڵەکان و هێرش</div>
+          <div class="stat-sub" id="cornerSub">فشاری باڵەکان و هێرشبردن</div>
         </div>
         <div class="stat-box">
           <div class="stat-label"><span class="yellow-card-icon"></span> کارتی زەرد</div>
@@ -647,7 +733,7 @@
         <div class="alt-lines-title">هەڵبژاردنی هێڵەکانی تر بۆ هەمان یاری (کلیک بکە بۆ گۆڕین و بڕیاردان):</div>
 
         <div class="alt-group">
-          <div class="alt-group-label">⚽ گۆڵ (Goals):</div>
+          <div class="alt-group-label">⚽ گۆڵ (1، 1.5، 2، 3+):</div>
           <div class="alt-chips" id="goalChips"></div>
         </div>
 
@@ -668,17 +754,52 @@
   </div>
 
   <script>
+    const USER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Baghdad";
+
+    function formatIsoToLocalTime(isoString) {
+      if (!isoString) return "";
+      const dt = new Date(isoString);
+      if (Number.isNaN(dt.getTime())) return "";
+      try {
+        return dt.toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false,
+          timeZone: USER_TIMEZONE
+        });
+      } catch {
+        return dt.toLocaleTimeString("en-GB", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: false
+        });
+      }
+    }
+
+    function formatStatusLabel(statusShort) {
+      const code = (statusShort || "NS").toUpperCase();
+      if (["1H", "2H", "HT", "ET", "P", "LIVE"].includes(code)) {
+        return `ڕاستەوخۆ (${code})`;
+      }
+      if (["FT", "AET", "PEN"].includes(code)) {
+        return `تەواوبوو (${code})`;
+      }
+      if (["PST", "CANC", "ABD", "AWD", "WO"].includes(code)) {
+        return `دواخراو/هەڵوەشاو (${code})`;
+      }
+      return "چاوەڕوانکراو";
+    }
+
     const sampleMatches = [
       {
-        home: "Liverpool",
-        away: "Arsenal",
-        homeLogo: "https://media.api-sports.io/football/teams/40.png",
-        awayLogo: "https://media.api-sports.io/football/teams/42.png",
+        home: "Arsenal",
+        away: "Liverpool",
+        homeLogo: "https://media.api-sports.io/football/teams/42.png",
+        awayLogo: "https://media.api-sports.io/football/teams/40.png",
         leagueLogo: "https://media.api-sports.io/football/leagues/39.png",
-        leagueFlag: "https://media.api-sports.io/flags/gb-eng.svg",
+        leagueFlag: "https://media.api-sports.io/flags/gb.svg",
         country: "England",
         leagueName: "Premier League (England)",
-        league: "Premier League (England) • شیکاری نموونەیی",
         time: "19:30",
         status: "NS"
       },
@@ -691,7 +812,6 @@
         leagueFlag: "https://media.api-sports.io/flags/es.svg",
         country: "Spain",
         leagueName: "La Liga (Spain)",
-        league: "La Liga (Spain) • شیکاری نموونەیی",
         time: "23:00",
         status: "NS"
       },
@@ -704,7 +824,6 @@
         leagueFlag: "https://media.api-sports.io/flags/it.svg",
         country: "Italy",
         leagueName: "Serie A (Italy)",
-        league: "Serie A (Italy) • شیکاری نموونەیی",
         time: "22:45",
         status: "NS"
       },
@@ -717,7 +836,6 @@
         leagueFlag: "https://media.api-sports.io/flags/de.svg",
         country: "Germany",
         leagueName: "Bundesliga (Germany)",
-        league: "Bundesliga (Germany) • شیکاری نموونەیی",
         time: "20:30",
         status: "NS"
       }
@@ -751,14 +869,14 @@
     ];
 
     const GOAL_OPTIONS = [
-      { line: "Over 0.5", sub: "بژاردەی سەلامەت؛ ئەگەری تۆمارکردنی لانی کەم ١ گۆڵ زۆرە", confBonus: 6 },
-      { line: "Over 1.5", sub: "گونجاو بۆ یارییە مامناوەند و هێرشبەرەکان", confBonus: 3 },
-      { line: "Over 2.0", sub: "هێڵی ئاسیایی گونجاو لەگەڵ پاراستنی بەشێک لە کاتی ٢ گۆڵ", confBonus: 0 },
-      { line: "Over 2.5", sub: "هێڵی بەرز؛ گونجاو بۆ یارییەکانی ڕیتم خێرا و هێرشبەر", confBonus: -3 }
+      { line: "Over 1.0", sub: "ئەگەری بەرزی تۆمارکردنی لانی کەم ١ گۆڵ (گەڕانەوەی پارە لە کاتی ١ گۆڵ)", confBonus: 6 },
+      { line: "Over 1.5", sub: "گونجاو بۆ یارییە مامناوەند و هێرشبەرەکان (٢ گۆڵ یان زیاتر)", confBonus: 3 },
+      { line: "Over 2.0", sub: "هێڵی ئاسیایی گونجاو؛ لە کاتی ٢ گۆڵ هێڵەکە دەگەڕێتەوە و لە ٣+ دەباتەوە", confBonus: 0 },
+      { line: "Over 3.0+", sub: "هێڵی بەرز بۆ یارییەکانی زۆر هێرشبەر و خێرا (٣ گۆڵ و زیاتر)", confBonus: -4 }
     ];
 
     const CORNER_OPTIONS = [
-      { line: "6.5+", sub: "هێڵی کەم و سەلامەت بۆ کۆرنەری یاری", confBonus: 5 },
+      { line: "6.5+", sub: "هێڵی کەم بۆ کۆرنەری یاری", confBonus: 5 },
       { line: "7.5+", sub: "گونجاو بۆ هێرشی باڵەکان و فشار دروستکردن", confBonus: 2 },
       { line: "8.5+", sub: "پێویستی بە ڕیتمی هێرشبەری بەردەوام لە هەردوو لا", confBonus: -1 },
       { line: "9.5+", sub: "هێڵی بەرز؛ پێویستی بە کۆرنەری زۆر لە باڵەکان هەیە", confBonus: -4 }
@@ -770,13 +888,11 @@
       { line: "Yellow 3.5+", sub: "بەرز؛ گونجاو بۆ یاریی توند، دێربی، یان هەستیار", confBonus: -3 }
     ];
 
-    const USER_TIMEZONE = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Baghdad";
-
     let allMatches = [...sampleMatches];
     let visibleMatches = [...sampleMatches];
     let currentMatch = null;
     let selectedLeagueKey = "ALL";
-    let selectedLines = { goal: "Over 2.5", corner: "7.5+", card: "Yellow 2.5+" };
+    let selectedLines = { goal: "Over 2.0", corner: "7.5+", card: "Yellow 2.5+" };
 
     function getTodayDateString() {
       const now = new Date();
@@ -814,13 +930,19 @@
       return "🌐";
     }
 
+    function createEmojiSpan(symbol) {
+      const s = document.createElement("span");
+      s.className = "league-emoji-flag";
+      s.textContent = symbol;
+      return s;
+    }
+
     function renderLeagueVisual(match) {
       const box = document.getElementById("leagueBadgeBox");
       if (!box) return;
 
       const emoji = getCountryEmoji(match.country, match.leagueName);
-      const timeBadge = match.time ? ` • [${match.time}]` : "";
-      const labelText = `${match.leagueName || match.league || "خولی تۆپی پێ"}${timeBadge}`;
+      const labelText = match.leagueName || match.league || "خولی تۆپی پێ";
 
       box.innerHTML = "";
 
@@ -841,7 +963,7 @@
       if (match.leagueLogo) {
         const lgImg = document.createElement("img");
         lgImg.className = "league-logo-img";
-        lgImg.alt = match.leagueName || "League";
+        lgImg.alt = labelText;
         lgImg.referrerPolicy = "no-referrer";
         lgImg.onerror = () => {
           lgImg.remove();
@@ -854,13 +976,6 @@
       span.id = "leagueInfo";
       span.textContent = labelText;
       box.appendChild(span);
-    }
-
-    function createEmojiSpan(symbol) {
-      const s = document.createElement("span");
-      s.className = "league-emoji-flag";
-      s.textContent = symbol;
-      return s;
     }
 
     function renderTeamLogo(wrapId, imgId, teamName, logoUrl) {
@@ -999,34 +1114,35 @@
         ? `ئەگەری بردنەوەی ${home} (${favoredWinPct}%) بەرزترە لەگەڵ سوودی یاریگا لە ${league}`
         : `ئەگەری بردنەوەی ${away} (${favoredWinPct}%) بەرزترە بەپێی هێڵی هێرش لە ${league}`;
 
-      const timePart = match.time ? ` • کات: ${match.time}` : "";
-      const statusPart = match.status ? ` • دۆخ: ${match.status}` : "";
+      const timeLabel = match.time ? `🕒 کات: ${match.time}` : "";
+      const statusLabel = formatStatusLabel(match.status);
 
       const htmlAnalysis = `
         <div class="analysis-row"><span class="analysis-key">خوێندنەوەی لایەنی بەهێزتر:</span> ${favoredTeam} (${favoredReason}).</div>
         <div class="analysis-row"><span class="analysis-key">🏆 بردنەوە و ⚽ گۆڵی هەر تیمێک:</span> ${home} (بردنەوە: ${homeWin}% | گۆڵ: ${homeGoals}) بەرامبەر ${away} (بردنەوە: ${awayWin}% | گۆڵ: ${awayGoals}) — یەکسانبوون: ${drawProb}%.</div>
-        <div class="analysis-row"><span class="analysis-key">🚩 کۆرنەری هەر تیمێک:</span> ${home}: ${homeCorners} کۆرنەر — ${away}: ${awayCorners} کۆرنەر (کۆی چاوەڕوانکراو: ${totalExpCorners}).</div>
-        <div class="analysis-row"><span class="analysis-key">🟨 کارتی زەردی هەر تیمێک:</span> ${home}: ${homeCards} کارت — ${away}: ${awayCards} کارت (کۆی چاوەڕوانکراو: ${totalExpCards}).</div>
-        <div class="analysis-row"><span class="analysis-key">هێڵە هەڵبژێردراوەکان:</span> گۆڵ (${goalObj.line}) | کۆرنەر (${cornerObj.line}) | کارتی زەرد (${cardObj.line})${timePart}${statusPart}.</div>
-        <div class="analysis-row">تێبینی: ئەم پێشبینی و ژمارانە هەڵسەنگاندنی ئاماری و تاکتیکین بۆ یارمەتیدان لە بڕیاردانی خۆت؛ بڕیاری کۆتایی و بەڕێوەبردنی مەترسی لە ئەستۆی خۆتە.</div>
+        <div class="analysis-row"><span class="analysis-key">🚩 کۆرنەر و 🟨 کارتی زەرد:</span> ${home} (${homeCorners} کۆرنەر | ${homeCards} کارت) — ${away} (${awayCorners} کۆرنەر | ${awayCards} کارت).</div>
+        <div class="analysis-row"><span class="analysis-key">هێڵە هەڵبژێردراوەکان:</span> گۆڵ (${goalObj.line}) | کۆرنەر (${cornerObj.line}) | کارتی زەرد (${cardObj.line}) • ${timeLabel} • دۆخ: ${statusLabel}.</div>
+        <div class="analysis-row">تێبینی: ئەم پێشبینی و ژمارانە هەڵسەنگاندنی مۆدێلی یارییەکەن بۆ یارمەتیدان لە بڕیاردانی خۆت؛ بڕیاری کۆتایی و بەڕێوەبردنی مەترسی لە ئەستۆی خۆتە.</div>
       `;
 
       return {
         confidence: `متمانە: ${adjustedConf}%`,
+        timeText: match.time ? `🕒 ${match.time}` : "🕒 --:--",
+        statusText: statusLabel,
         bestTeamText: `${favoredTeam} (${favoredWinPct}% بردنەوە)`,
         bestTeamReason: favoredReason,
         bestSideBadge: favoredBadge,
         bdHomeName: home,
         bdAwayName: away,
-        bdHomeWin: `${homeWin}%`,
-        bdAwayWin: `${awayWin}%`,
+        bdHomeWin: `بردنەوە: ${homeWin}%`,
+        bdAwayWin: `بردنەوە: ${awayWin}%`,
         bdHomeGoals: homeGoals,
         bdAwayGoals: awayGoals,
         bdHomeCorners: homeCorners,
         bdAwayCorners: awayCorners,
         bdHomeCards: homeCards,
         bdAwayCards: awayCards,
-        bdDrawNote: `یەکسانبوون: ${drawProb}% • کۆی گۆڵ: ${totalExpGoals} • کۆی کۆرنەر: ${totalExpCorners} • کۆی کارت: ${totalExpCards}`,
+        bdDrawNote: `یەکسانبوون (Draw): ${drawProb}% • کۆی گۆڵ: ${totalExpGoals} • کۆی کۆرنەر: ${totalExpCorners} • کۆی کارت: ${totalExpCards}`,
         goals: goalObj.line,
         goalSub: goalObj.sub,
         corners: cornerObj.line,
@@ -1051,6 +1167,8 @@
       };
 
       renderLeagueVisual(match);
+      document.getElementById("matchTimeBadge").textContent = pro.timeText;
+      document.getElementById("matchStatusBadge").textContent = pro.statusText;
       document.getElementById("confidenceBadge").textContent = pro.confidence;
       document.getElementById("teamA").textContent = match.home || "Home";
       document.getElementById("teamB").textContent = match.away || "Away";
@@ -1279,15 +1397,8 @@
           const leagueName = `${baseLeague}${countrySuffix}`;
 
           const rawDate = item?.fixture?.date || item?.date || "";
-          const status = item?.fixture?.status?.short || item?.status || "";
-          let time = item?.time || "";
-
-          if (!time && rawDate) {
-            const dt = new Date(rawDate);
-            if (!Number.isNaN(dt.getTime())) {
-              time = dt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-            }
-          }
+          const status = item?.fixture?.status?.short || item?.status || "NS";
+          const time = item?.time || formatIsoToLocalTime(rawDate);
 
           return {
             id: item?.fixture?.id || item?.id || `match-${i}`,
@@ -1299,7 +1410,6 @@
             leagueFlag,
             country,
             leagueName,
-            league: `${leagueName} • داتای ڕاستەوخۆ`,
             time,
             status
           };
