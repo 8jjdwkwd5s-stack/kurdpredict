@@ -1,34 +1,48 @@
-<div class="selector-box">
-  <label class="selector-label" for="matchSelect">هەڵبژاردنی یاری:</label>
-  <select id="matchSelect" onchange="changeMatch()"></select>
-  <button class="api-btn" type="button" onclick="loadTodayFixtures()">هێنانی یارییەکانی ئەمڕۆ (API-Football)</button>
-  <div class="status-msg" id="statusMsg">دۆخی ئێستا: داتای نموونەیی چالاکە. بۆ داتای ڕاستەقینە دوگمەی سەرەوە دابگرە.</div>
-</div>
+export default async function handler(req, res) {
+  if (req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" });
+  }
 
-<div class="card">
-  <div class="match-top">
-    <span id="leagueInfo">Premier League • شیکاری نموونەیی</span>
-    <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
-  </div>
-  <div class="teams">
-    <span id="teamA">Arsenal</span>
-    <span class="vs">VS</span>
-    <span id="teamB">Liverpool</span>
-  </div>
-  <div class="stats">
-    <div class="stat-box">
-      <div class="stat-label">ئەگەری گۆڵ</div>
-      <div class="stat-val" id="goalStat">Over 2.5</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">کۆرنەر</div>
-      <div class="stat-val" id="cornerStat">9.5+</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-label">کارت</div>
-      <div class="stat-val" id="cardStat">3.5+</div>
-    </div>
-  </div>
-  <button class="btn" type="button" onclick="toggleAnalysis()">بینینی شیکاریی یارییەکە</button>
-  <div class="output" id="analysisBox"></div>
-</div>
+  const apiKey = process.env.API_FOOTBALL_KEY || process.env.FOOTBALL_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({ error: "API key is missing in Vercel environment variables" });
+  }
+
+  const now = new Date();
+  const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
+    now.getDate()
+  ).padStart(2, "0")}`;
+
+  const rawDate = typeof req.query?.date === "string" ? req.query.date.trim() : "";
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : fallbackDate;
+
+  const rawTz = typeof req.query?.timezone === "string" ? req.query.timezone.trim() : "";
+  const safeTz = rawTz && /^[A-Za-z_/+ -]{2,50}$/.test(rawTz) ? rawTz : "Asia/Baghdad";
+
+  try {
+    const endpoint = new URL("https://v3.football.api-sports.io/fixtures");
+    endpoint.searchParams.set("date", validDate);
+    endpoint.searchParams.set("timezone", safeTz);
+
+    const apiRes = await fetch(endpoint.toString(), {
+      method: "GET",
+      headers: {
+        "x-apisports-key": apiKey
+      }
+    });
+
+    const data = await apiRes.json();
+
+    if (!apiRes.ok) {
+      return res.status(apiRes.status).json({
+        error: data?.message || `API-Football error (${apiRes.status})`
+      });
+    }
+
+    return res.status(200).json(data);
+  } catch (err) {
+    return res.status(500).json({
+      error: err?.message || "Failed to fetch fixtures"
+    });
+  }
+}
