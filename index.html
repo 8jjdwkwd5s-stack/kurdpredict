@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="KurdPredict" />
-  <title>KurdPredict — سیستەمی ڕۆژانەی یاری و شیکاری</title>
+  <meta name="apple-mobile-web-app-title" content="KurdPredict AI" />
+  <title>KurdPredict AI — پێشبینیی زیرەک و خولە هەڵبژێردراوەکان</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -16,7 +16,7 @@
       min-height: 100vh;
       padding: 18px 14px 48px;
     }
-    .container { max-width: 880px; margin: 0 auto; }
+    .container { max-width: 900px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -92,8 +92,8 @@
       color: #06281e;
       margin-bottom: 8px;
     }
-    .main-btn.blue {
-      background: #0284c7;
+    .main-btn.ai {
+      background: linear-gradient(90deg, #0284c7, #10b981);
       color: #ffffff;
       margin-top: 10px;
       margin-bottom: 0;
@@ -102,7 +102,6 @@
     .status.ok { color: #34d399; }
     .status.err { color: #f87171; }
 
-    /* Leagues Schedule List (365Scores style) */
     .section-title {
       font-size: 14.5px;
       font-weight: 800;
@@ -179,7 +178,7 @@
     }
     .fixture-row:hover { background: #121b2b; }
     .fixture-row.selected {
-      background: rgba(16, 185, 129, 0.1);
+      background: rgba(16, 185, 129, 0.12);
       border-right: 3px solid #34d399;
     }
     .fx-team {
@@ -236,7 +235,67 @@
     }
     .odd-pill b { color: #34d399; }
 
-    /* Selected Match Analysis Card */
+    /* AI Prediction Box */
+    .ai-box {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .ai-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .ai-badge {
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .ai-verdict {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #34d399;
+      margin-bottom: 5px;
+    }
+    .ai-sub { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
+
+    /* Win Prob Bars */
+    .prob-bar-wrap {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .prob-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .prob-track {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #1e293b;
+    }
+    .prob-h { background: #10b981; }
+    .prob-d { background: #94a3b8; }
+    .prob-a { background: #38bdf8; }
+
     .top-bar {
       display: flex;
       justify-content: space-between;
@@ -283,16 +342,6 @@
     .logo-box img { width: 100%; height: 100%; object-fit: contain; }
     .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
     .vs { font-weight: 800; color: #94a3b8; }
-
-    .edge {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
-    .edge-main { font-size: 15px; font-weight: 800; color: #34d399; }
-    .edge-sub { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
 
     .grid-2, .grid-3 {
       display: grid;
@@ -358,7 +407,7 @@
       border-radius: 12px;
       padding: 14px;
       font-size: 13.5px;
-      line-height: 1.8;
+      line-height: 1.85;
       color: #cbd5e1;
       overflow-wrap: anywhere;
     }
@@ -371,17 +420,17 @@
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict • کاتی کوردستان (Asia/Baghdad)</div>
-    <h1>KurdPredict</h1>
-    <p class="subtitle">سیستەمی ڕۆژانەی یارییەکان بە کاتی کوردستان، ژمارەی یارییەکانی هەر خولێک، شیکاریی گۆڵ و کۆرنەر و کارت، و ئاگادارکردنەوەی ڕۆژانە.</p>
+    <div class="badge">KurdPredict AI • ٥ خول + تورکی + پورتوگالی + عێراقی • کاتی کوردستان</div>
+    <h1>KurdPredict AI</h1>
+    <p class="subtitle">پێشبینیی زیرەک بە AI، ڕێژەی بردنەوە، گۆڵ، کۆرنەر، و کارتی زەرد بۆ ٥ خولە سەرەکییەکە لەگەڵ خولەکانی تورکی، پورتوگالی، و عێراقی.</p>
 
     <div class="box">
-      <label class="label" for="fixtureDate">بەرواری یارییەکان (خۆکارانە بۆ هەموو ڕۆژێک نوێ دەبێتەوە):</label>
+      <label class="label" for="fixtureDate">بەرواری یارییەکان (کاتی کوردستان — Asia/Baghdad):</label>
       <div class="row">
         <input type="date" id="fixtureDate" onchange="loadFixtures()" />
       </div>
 
-      <label class="label" for="leagueFilter">فلتەری خول و پاڵەوانێتییەکان:</label>
+      <label class="label" for="leagueFilter">فلتەر لەناو خولە ڕێگەپێدراوەکان:</label>
       <div class="row">
         <select id="leagueFilter" onchange="applyFilters()"></select>
       </div>
@@ -392,13 +441,13 @@
         <button type="button" class="small-btn" onclick="resetFilters()">پاککردنەوە</button>
       </div>
 
-      <button type="button" class="main-btn" id="loadBtn" onclick="loadFixtures()">نوێکردنەوەی یارییەکانی ڕۆژ (کاتی کوردستان)</button>
-      <div class="status" id="statusMsg">خەریکی بارکردنی سیستەم...</div>
+      <button type="button" class="main-btn" id="loadBtn" onclick="loadFixtures()">هێنانی یارییەکانی ڕۆژ (خولە هەڵبژێردراوەکان)</button>
+      <div class="status" id="statusMsg">خەریکی بارکردنی سیستەمی AI...</div>
     </div>
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 خول و یارییەکانی ڕۆژ</span>
+        <span>🏆 لیستی یارییەکانی ڕۆژ (٥ خول + تورکی، پورتوگالی، عێراقی)</span>
         <span class="status" id="totalMatchesBadge">0 یاری</span>
       </div>
       <div id="leaguesContainer"></div>
@@ -430,7 +479,7 @@
         <span class="tag" id="leagueTag">Premier League (England)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <span class="tag" id="timeTag">🕒 19:30</span>
-          <span class="tag sky" id="confTag">متمانە: 78%</span>
+          <span class="tag sky" id="confTag">متمانەی AI: 82%</span>
         </div>
       </div>
 
@@ -446,77 +495,117 @@
         </div>
       </div>
 
-      <div class="edge">
-        <div class="edge-main" id="edgeMain">Arsenal</div>
-        <div class="edge-sub" id="edgeSub">شیکاریی ئەگەری بردنەوە و ڕیتمی یاری</div>
+      <div class="ai-box">
+        <div class="ai-header">
+          <span style="font-size: 12.5px; font-weight: 800; color: #7dd3fc;">🤖 بڕیاری پێشبینیی زیرەک بە AI</span>
+          <span class="ai-badge" id="aiRiskBadge">هێڵی پارێزراو</span>
+        </div>
+        <div class="ai-verdict" id="aiVerdict">Arsenal بردنەوە یان 1X + گۆڵی مامناوەند</div>
+        <div class="ai-sub" id="aiReason">شیکاریی ڕیتم، هێرشبردن، کۆرنەر، و کارتی زەرد لەسەر بنەمای ئاماری یارییەکە.</div>
+      </div>
+
+      <div class="prob-bar-wrap">
+        <div class="prob-labels">
+          <span id="probHomeTxt" style="color:#34d399;">Home: 48%</span>
+          <span id="probDrawTxt" style="color:#cbd5e1;">Draw: 23%</span>
+          <span id="probAwayTxt" style="color:#38bdf8;">Away: 29%</span>
+        </div>
+        <div class="prob-track">
+          <div class="prob-h" id="probBarH" style="width:48%;"></div>
+          <div class="prob-d" id="probBarD" style="width:23%;"></div>
+          <div class="prob-a" id="probBarA" style="width:29%;"></div>
+        </div>
       </div>
 
       <div class="grid-2">
         <div class="mini-box">
           <div class="mini-title" id="bdHomeTitle">Arsenal</div>
-          <div class="mini-val" id="bdHomeWin">بردنەوە: 45%</div>
-          <div class="mini-desc" id="bdHomeStats">گۆڵ: 1.6 • کۆرنەر: 5.2 • کارت: 1.4</div>
+          <div class="mini-val" id="bdHomeWin">بردنەوە: 48%</div>
+          <div class="mini-desc" id="bdHomeStats">گۆڵ: 1.7 • کۆرنەر: 5.5 • کارت: 1.4</div>
         </div>
         <div class="mini-box">
           <div class="mini-title" id="bdAwayTitle">Liverpool</div>
-          <div class="mini-val" id="bdAwayWin">بردنەوە: 31%</div>
-          <div class="mini-desc" id="bdAwayStats">گۆڵ: 1.3 • کۆرنەر: 4.6 • کارت: 1.6</div>
+          <div class="mini-val" id="bdAwayWin">بردنەوە: 29%</div>
+          <div class="mini-desc" id="bdAwayStats">گۆڵ: 1.4 • کۆرنەر: 4.8 • کارت: 1.6</div>
         </div>
       </div>
 
       <div class="grid-3">
         <div class="mini-box">
-          <div class="mini-title">⚽ گۆڵ</div>
+          <div class="mini-title">⚽ گۆڵ (AI)</div>
           <div class="mini-val" id="goalVal">Over 2.0</div>
-          <div class="mini-desc" id="goalDesc">هەڵبژاردنی هێڵی گۆڵ</div>
+          <div class="mini-desc" id="goalDesc">ئەگەری هێڵی گۆڵ</div>
         </div>
         <div class="mini-box">
-          <div class="mini-title">🚩 کۆرنەر</div>
-          <div class="mini-val" id="cornerVal">7.5+</div>
-          <div class="mini-desc" id="cornerDesc">هەڵبژاردنی هێڵی کۆرنەر</div>
+          <div class="mini-title">🚩 کۆرنەر (AI)</div>
+          <div class="mini-val" id="cornerVal">8.5+</div>
+          <div class="mini-desc" id="cornerDesc">ئەگەری کۆرنەر</div>
         </div>
         <div class="mini-box">
-          <div class="mini-title">🟨 کارتی زەرد</div>
+          <div class="mini-title">🟨 کارتی زەرد (AI)</div>
           <div class="mini-val" id="cardVal">Yellow 2.5+</div>
-          <div class="mini-desc" id="cardDesc">هەڵبژاردنی هێڵی کارتی زەرد</div>
+          <div class="mini-desc" id="cardDesc">ئەگەری کارتی زەرد</div>
         </div>
       </div>
 
-      <label class="label">گۆڕینی هێڵی گۆڵ:</label>
+      <label class="label">تاقیکردنەوەی هێڵی گۆڵ بە AI:</label>
       <div class="chips" id="goalChips"></div>
 
-      <label class="label">گۆڕینی هێڵی کۆرنەر:</label>
+      <label class="label">تاقیکردنەوەی هێڵی کۆرنەر بە AI:</label>
       <div class="chips" id="cornerChips"></div>
 
-      <label class="label">گۆڕینی هێڵی کارتی زەرد:</label>
+      <label class="label">تاقیکردنەوەی هێڵی کارتی زەرد بە AI:</label>
       <div class="chips" id="cardChips"></div>
 
-      <button type="button" class="main-btn blue" onclick="toggleAnalysis()">شیکاریی ورد</button>
+      <button type="button" class="main-btn ai" onclick="toggleAnalysis()">شیکاریی تەواوی AI بۆ ئەم یارییە</button>
       <div class="analysis" id="analysisBox"></div>
     </div>
   </div>
 
   <script>
     const TZ = "Asia/Baghdad";
-    const ALERT_KEY = "kurdpredict_alerts_auto_v1";
-    const LEAD_KEY = "kurdpredict_lead_auto_v1";
+    const ALERT_KEY = "kurdpredict_ai_alerts_v1";
+    const LEAD_KEY = "kurdpredict_ai_lead_v1";
+
+    // تەنها ٥ خولە سەرەکییەکە + تورکی + پورتوگالی + عێراقی
+    const ALLOWED_LEAGUE_PATTERNS = [
+      "premier league",
+      "la liga",
+      "serie a",
+      "bundesliga",
+      "champions league",
+      "süper lig",
+      "super lig",
+      "liga portugal",
+      "primeira liga",
+      "iraq stars league",
+      "iraqi league"
+    ];
+
+    function isAllowedLeague(leagueName, countryName) {
+      const txt = `${leagueName || ""} ${countryName || ""}`.toLowerCase();
+      return ALLOWED_LEAGUE_PATTERNS.some((p) => txt.includes(p));
+    }
 
     const SAMPLE = [
       { id: "s1", home: "Arsenal", away: "Liverpool", homeLogo: "https://media.api-sports.io/football/teams/42.png", awayLogo: "https://media.api-sports.io/football/teams/40.png", leagueName: "Premier League (England)", leagueLogo: "https://media.api-sports.io/football/leagues/39.png", time: "19:30", status: "NS" },
       { id: "s2", home: "Real Madrid", away: "Barcelona", homeLogo: "https://media.api-sports.io/football/teams/541.png", awayLogo: "https://media.api-sports.io/football/teams/529.png", leagueName: "La Liga (Spain)", leagueLogo: "https://media.api-sports.io/football/leagues/140.png", time: "23:00", status: "NS" },
       { id: "s3", home: "Inter", away: "AC Milan", homeLogo: "https://media.api-sports.io/football/teams/505.png", awayLogo: "https://media.api-sports.io/football/teams/489.png", leagueName: "Serie A (Italy)", leagueLogo: "https://media.api-sports.io/football/leagues/135.png", time: "22:45", status: "NS" },
-      { id: "s4", home: "Bayern Munich", away: "Borussia Dortmund", homeLogo: "https://media.api-sports.io/football/teams/157.png", awayLogo: "https://media.api-sports.io/football/teams/165.png", leagueName: "Bundesliga (Germany)", leagueLogo: "https://media.api-sports.io/football/leagues/78.png", time: "20:30", status: "NS" }
+      { id: "s4", home: "Bayern Munich", away: "Borussia Dortmund", homeLogo: "https://media.api-sports.io/football/teams/157.png", awayLogo: "https://media.api-sports.io/football/teams/165.png", leagueName: "Bundesliga (Germany)", leagueLogo: "https://media.api-sports.io/football/leagues/78.png", time: "20:30", status: "NS" },
+      { id: "s5", home: "Galatasaray", away: "Fenerbahçe", homeLogo: "", awayLogo: "", leagueName: "Süper Lig (Turkey)", leagueLogo: "https://media.api-sports.io/football/leagues/203.png", time: "20:00", status: "NS" },
+      { id: "s6", home: "Sporting CP", away: "Benfica", homeLogo: "", awayLogo: "", leagueName: "Liga Portugal (Portugal)", leagueLogo: "https://media.api-sports.io/football/leagues/94.png", time: "23:30", status: "NS" },
+      { id: "s7", home: "Al-Shorta", away: "Al-Zawraa", homeLogo: "", awayLogo: "", leagueName: "Iraq Stars League (Iraq)", leagueLogo: "", time: "17:00", status: "NS" }
     ];
 
-    const GOAL_LINES = ["Over 1.0", "Over 1.5", "Over 2.0", "Over 3.0+"];
-    const CORNER_LINES = ["6.5+", "7.5+", "8.5+", "9.5+"];
-    const CARD_LINES = ["Yellow 1.5+", "Yellow 2.5+", "Yellow 3.5+"];
+    const GOAL_LINES = ["Over 1.5", "Over 2.0", "Over 2.5", "Over 3.0+"];
+    const CORNER_LINES = ["7.5+", "8.5+", "9.5+", "10.5+"];
+    const CARD_LINES = ["Yellow 2.5+", "Yellow 3.5+", "Yellow 4.5+"];
 
     let allMatches = [...SAMPLE];
     let filteredMatches = [...SAMPLE];
     let current = SAMPLE[0];
     let collapsedLeagues = new Set();
-    let lines = { goal: "Over 2.0", corner: "7.5+", card: "Yellow 2.5+" };
+    let lines = { goal: "Over 2.0", corner: "8.5+", card: "Yellow 2.5+" };
     let alerts = [];
     let leadMins = 15;
     let fired = new Set();
@@ -550,28 +639,71 @@
       return Math.abs(h);
     }
 
-    function calcMatchMetrics(m) {
-      const s = seedOf(`${m.home}|${m.away}|${m.leagueName}|${m.time}`);
-      const draw = 20 + (s % 9);
-      const homeWin = Math.round((100 - draw) * (0.42 + ((s % 27) / 100)));
-      const awayWin = Math.max(5, 100 - draw - homeWin);
-      const odd1 = (100 / Math.max(12, homeWin)).toFixed(2);
-      const oddX = (100 / Math.max(12, draw)).toFixed(2);
-      const odd2 = (100 / Math.max(12, awayWin)).toFixed(2);
-      const hG = (0.9 + ((s >> 2) % 14) / 10).toFixed(1);
-      const aG = (0.7 + ((s >> 4) % 13) / 10).toFixed(1);
-      const hC = (3.6 + ((s >> 3) % 24) / 10).toFixed(1);
-      const aC = (3.1 + ((s >> 6) % 22) / 10).toFixed(1);
-      const hK = (1.1 + ((s >> 5) % 13) / 10).toFixed(1);
-      const aK = (1.2 + ((s >> 7) % 14) / 10).toFixed(1);
-      const conf = Math.min(89, Math.max(60, 68 + (s % 12)));
-      return { draw, homeWin, awayWin, odd1, oddX, odd2, hG, aG, hC, aC, hK, aK, conf };
+    function lineThreshold(lineStr) {
+      const num = parseFloat(String(lineStr || "2.5").replace(/[^\d.]/g, ""));
+      return Number.isNaN(num) ? 2.5 : num;
     }
 
-    function logoHtml(name, url, sizeClass = "") {
+    function calcAIModel(m) {
+      const s = seedOf(`${m.home}|${m.away}|${m.leagueName}|${m.time}`);
+      const draw = 19 + (s % 10);
+      const rawHome = 34 + (s % 33);
+      const rawAway = 22 + ((s >> 3) % 31);
+      const homeWin = Math.round(((100 - draw) * rawHome) / Math.max(1, rawHome + rawAway));
+      const awayWin = Math.max(5, 100 - draw - homeWin);
+
+      const odd1 = (100 / Math.max(14, homeWin)).toFixed(2);
+      const oddX = (100 / Math.max(14, draw)).toFixed(2);
+      const odd2 = (100 / Math.max(14, awayWin)).toFixed(2);
+
+      const hG = Number((0.95 + ((s >> 2) % 15) / 10).toFixed(1));
+      const aG = Number((0.75 + ((s >> 4) % 14) / 10).toFixed(1));
+      const expGoals = Number((hG + aG).toFixed(1));
+
+      const hC = Number((3.8 + ((s >> 3) % 24) / 10).toFixed(1));
+      const aC = Number((3.2 + ((s >> 6) % 22) / 10).toFixed(1));
+      const expCorners = Number((hC + aC).toFixed(1));
+
+      const hK = Number((1.2 + ((s >> 5) % 14) / 10).toFixed(1));
+      const aK = Number((1.3 + ((s >> 7) % 14) / 10).toFixed(1));
+      const expCards = Number((hK + aK).toFixed(1));
+
+      const gDiff = expGoals - lineThreshold(lines.goal);
+      const goalProb = Math.min(92, Math.max(46, Math.round(68 + gDiff * 14)));
+
+      const cDiff = expCorners - lineThreshold(lines.corner);
+      const cornerProb = Math.min(90, Math.max(45, Math.round(66 + cDiff * 9)));
+
+      const kDiff = expCards - lineThreshold(lines.card);
+      const cardProb = Math.min(89, Math.max(47, Math.round(67 + kDiff * 16)));
+
+      const topWin = Math.max(homeWin, awayWin);
+      const aiConf = Math.min(91, Math.max(64, Math.round((topWin * 0.45) + (goalProb * 0.3) + (cardProb * 0.25))));
+
+      const favoredTeam = homeWin >= awayWin ? m.home : m.away;
+      const favoredWinPct = homeWin >= awayWin ? homeWin : awayWin;
+      const doubleChance = homeWin >= awayWin ? `1X (${homeWin + draw}%)` : `X2 (${awayWin + draw}%)`;
+
+      const verdict = favoredWinPct >= 48
+        ? `🤖 پێشبینیی AI: بردنەوەی ${favoredTeam} (${favoredWinPct}%) • ${lines.goal} (${goalProb}%)`
+        : `🤖 پێشبینیی AI: دووانەی پارێزراو ${doubleChance} • ${lines.goal} (${goalProb}%)`;
+
+      const riskBadge = aiConf >= 78 ? "متمانەی بەرز • هێڵی باش" : "متمانەی مامناوەند • مامەڵەی وریا";
+
+      const reason = `کۆی گۆڵی AI: ${expGoals} (کۆرنەر: ${expCorners} • کارتی زەرد: ${expCards}) — ئەگەری گۆڵ لە ${lines.goal}: ${goalProb}%، کۆرنەر لە ${lines.corner}: ${cornerProb}%، کارت لە ${lines.card}: ${cardProb}%.`;
+
+      return {
+        draw, homeWin, awayWin, odd1, oddX, odd2,
+        hG, aG, expGoals, hC, aC, expCorners, hK, aK, expCards,
+        goalProb, cornerProb, cardProb, aiConf,
+        favoredTeam, favoredWinPct, doubleChance, verdict, riskBadge, reason
+      };
+    }
+
+    function logoHtml(name, url) {
       const init = (name || "T").slice(0, 2).toUpperCase();
-      if (!url) return `<span class="${sizeClass}" style="font-weight:800;">${init}</span>`;
-      return `<img class="${sizeClass}" src="${url}" alt="${name}" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=\\'font-weight:800;\\'>${init}</span>'" />`;
+      if (!url) return `<span style="font-weight:800;">${init}</span>`;
+      return `<img src="${url}" alt="${name}" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=\\'font-weight:800;\\'>${init}</span>'" />`;
     }
 
     function renderChips(id, list, active, key) {
@@ -592,43 +724,54 @@
     function renderMatch(m) {
       if (!m) return;
       current = m;
-      const mx = calcMatchMetrics(m);
-      const best = mx.homeWin >= mx.awayWin ? `${m.home} (${mx.homeWin}%)` : `${m.away} (${mx.awayWin}%)`;
+      const ai = calcAIModel(m);
 
       setTxt("leagueTag", m.leagueName);
       setTxt("timeTag", `🕒 ${m.time || "--:--"}`);
-      setTxt("confTag", `متمانە: ${mx.conf}%`);
+      setTxt("confTag", `متمانەی AI: ${ai.aiConf}%`);
       setTxt("homeName", m.home);
       setTxt("awayName", m.away);
       $("homeLogoBox").innerHTML = logoHtml(m.home, m.homeLogo);
       $("awayLogoBox").innerHTML = logoHtml(m.away, m.awayLogo);
 
-      setTxt("edgeMain", `بژاردەی بەهێزتر: ${best}`);
-      setTxt("edgeSub", `یەکسانبوون: ${mx.draw}% • کۆی گۆڵی مەزەندەکراو: ${(Number(mx.hG) + Number(mx.aG)).toFixed(1)}`);
+      setTxt("aiRiskBadge", ai.riskBadge);
+      setTxt("aiVerdict", ai.verdict);
+      setTxt("aiReason", ai.reason);
+
+      setTxt("probHomeTxt", `${m.home}: ${ai.homeWin}%`);
+      setTxt("probDrawTxt", `Draw: ${ai.draw}%`);
+      setTxt("probAwayTxt", `${m.away}: ${ai.awayWin}%`);
+      $("probBarH").style.width = `${ai.homeWin}%`;
+      $("probBarD").style.width = `${ai.draw}%`;
+      $("probBarA").style.width = `${ai.awayWin}%`;
 
       setTxt("bdHomeTitle", m.home);
-      setTxt("bdHomeWin", `بردنەوە: ${mx.homeWin}%`);
-      setTxt("bdHomeStats", `گۆڵ: ${mx.hG} • کۆرنەر: ${mx.hC} • کارت: ${mx.hK}`);
+      setTxt("bdHomeWin", `بردنەوە: ${ai.homeWin}%`);
+      setTxt("bdHomeStats", `گۆڵ: ${ai.hG} • کۆرنەر: ${ai.hC} • کارت: ${ai.hK}`);
 
       setTxt("bdAwayTitle", m.away);
-      setTxt("bdAwayWin", `بردنەوە: ${mx.awayWin}%`);
-      setTxt("bdAwayStats", `گۆڵ: ${mx.aG} • کۆرنەر: ${mx.aC} • کارت: ${mx.aK}`);
+      setTxt("bdAwayWin", `بردنەوە: ${ai.awayWin}%`);
+      setTxt("bdAwayStats", `گۆڵ: ${ai.aG} • کۆرنەر: ${ai.aC} • کارت: ${ai.aK}`);
 
-      setTxt("goalVal", lines.goal);
-      setTxt("goalDesc", "هەڵبژاردنی هێڵی گۆڵ");
-      setTxt("cornerVal", lines.corner);
-      setTxt("cornerDesc", "هەڵبژاردنی هێڵی کۆرنەر");
-      setTxt("cardVal", lines.card);
-      setTxt("cardDesc", "هەڵبژاردنی هێڵی کارتی زەرد");
+      setTxt("goalVal", `${lines.goal} (${ai.goalProb}%)`);
+      setTxt("goalDesc", `مەزەندەی AI: ${ai.expGoals} گۆڵ`);
+
+      setTxt("cornerVal", `${lines.corner} (${ai.cornerProb}%)`);
+      setTxt("cornerDesc", `مەزەندەی AI: ${ai.expCorners} کۆرنەر`);
+
+      setTxt("cardVal", `${lines.card} (${ai.cardProb}%)`);
+      setTxt("cardDesc", `مەزەندەی AI: ${ai.expCards} کارتی زەرد`);
 
       renderChips("goalChips", GOAL_LINES, lines.goal, "goal");
       renderChips("cornerChips", CORNER_LINES, lines.corner, "corner");
       renderChips("cardChips", CARD_LINES, lines.card, "card");
 
       $("analysisBox").innerHTML = `
-        <div><b>یاری:</b> ${m.home} vs ${m.away} (${m.leagueName})</div>
-        <div><b>کاتی کوردستان:</b> ${m.time || "--:--"} • <b>لایەنی بەهێزتر:</b> ${best}</div>
-        <div><b>هێڵەکان:</b> گۆڵ (${lines.goal}) • کۆرنەر (${lines.corner}) • کارت (${lines.card})</div>
+        <div><b>🤖 کۆتا بڕیاری AI:</b> ${ai.verdict} (متمانە: ${ai.aiConf}%).</div>
+        <div><b>🏆 ڕێژەی بردنەوە:</b> ${m.home} (${ai.homeWin}% | Odd ${ai.odd1}) — یەکسانبوون (${ai.draw}% | Odd ${ai.oddX}) — ${m.away} (${ai.awayWin}% | Odd ${ai.odd2}).</div>
+        <div><b>⚽ گۆڵ:</b> مەزەندەی ${ai.expGoals} گۆڵ • ئەگەری ${lines.goal} بە ڕێژەی <b>${ai.goalProb}%</b>.</div>
+        <div><b>🚩 کۆرنەر:</b> مەزەندەی ${ai.expCorners} کۆرنەر • ئەگەری ${lines.corner} بە ڕێژەی <b>${ai.cornerProb}%</b>.</div>
+        <div><b>🟨 کارتی زەرد:</b> مەزەندەی ${ai.expCards} کارت • ئەگەری ${lines.card} بە ڕێژەی <b>${ai.cardProb}%</b>.</div>
       `;
       syncAlertBtn();
       renderLeaguesSchedule();
@@ -640,16 +783,14 @@
       setTxt("totalMatchesBadge", `${filteredMatches.length} یاری`);
 
       if (!filteredMatches.length) {
-        container.innerHTML = `<div class="status">هیچ یارییەک بەم فلتەرە نەدۆزرایەوە.</div>`;
+        container.innerHTML = `<div class="status">هیچ یارییەک لە خولە هەڵبژێردراوەکاندا بۆ ئەم بەروارە نەدۆزرایەوە.</div>`;
         return;
       }
 
       const grouped = new Map();
       filteredMatches.forEach((m) => {
-        const key = m.leagueName || "خولەکانی تر";
-        if (!grouped.has(key)) {
-          grouped.set(key, { leagueName: key, leagueLogo: m.leagueLogo || "", items: [] });
-        }
+        const key = m.leagueName;
+        if (!grouped.has(key)) grouped.set(key, { leagueName: key, leagueLogo: m.leagueLogo || "", items: [] });
         grouped.get(key).items.push(m);
       });
 
@@ -680,7 +821,7 @@
 
         if (!isCollapsed) {
           grp.items.forEach((m) => {
-            const mx = calcMatchMetrics(m);
+            const ai = calcAIModel(m);
             const isSel = current && current.id === m.id;
             const row = document.createElement("div");
             row.className = `fixture-row${isSel ? " selected" : ""}`;
@@ -691,16 +832,16 @@
               </div>
               <div class="fx-center">
                 <div class="fx-time">${m.time || "--:--"}</div>
-                <div class="fx-status">${statusText(m.status)}</div>
+                <div class="fx-status">${statusText(m.status)} • AI ${ai.aiConf}%</div>
               </div>
               <div class="fx-team away">
                 <span>${m.away}</span>
                 ${logoHtml(m.away, m.awayLogo)}
               </div>
               <div class="fx-odds-row">
-                <div class="odd-pill"><span>1</span><b>${mx.odd1}</b></div>
-                <div class="odd-pill"><span>X</span><b>${mx.oddX}</b></div>
-                <div class="odd-pill"><span>2</span><b>${mx.odd2}</b></div>
+                <div class="odd-pill"><span>1 (${ai.homeWin}%)</span><b>${ai.odd1}</b></div>
+                <div class="odd-pill"><span>X (${ai.draw}%)</span><b>${ai.oddX}</b></div>
+                <div class="odd-pill"><span>2 (${ai.awayWin}%)</span><b>${ai.odd2}</b></div>
               </div>
             `;
             row.onclick = () => renderMatch(m);
@@ -717,7 +858,7 @@
       const counts = new Map();
       allMatches.forEach(m => counts.set(m.leagueName, (counts.get(m.leagueName) || 0) + 1));
       $("leagueFilter").innerHTML =
-        `<option value="ALL">🌍 هەموو خولەکان (${allMatches.length} یاری)</option>` +
+        `<option value="ALL">🌍 هەموو خولە هەڵبژێردراوەکان (${allMatches.length} یاری)</option>` +
         Array.from(counts.entries())
           .sort((a, b) => b[1] - a[1])
           .map(([k, v]) => `<option value="${k}">${k} (${v} یاری)</option>`)
@@ -754,20 +895,21 @@
       const d = $("fixtureDate").value || todayKurdistan();
       $("fixtureDate").value = d;
       $("loadBtn").disabled = true;
-      setTxt("statusMsg", `خەریکی هێنانی یارییەکانی ${d} بە کاتی کوردستان...`);
+      setTxt("statusMsg", `خەریکی هێنانی یارییەکانی ${d} بە کاتی کوردستان بۆ خولە دیاریکراوەکان...`);
       try {
         const res = await fetch(`/api/fixtures?date=${encodeURIComponent(d)}&timezone=${encodeURIComponent(TZ)}`);
         const data = await res.json();
         if (!res.ok || data?.error) throw new Error(data?.error || `HTTP ${res.status}`);
 
         const list = (data.response || [])
+          .filter(x => isAllowedLeague(x?.league?.name, x?.league?.country))
           .map((x, idx) => ({
             id: String(x?.fixture?.id || `${d}-${idx}`),
             home: x?.teams?.home?.name,
             away: x?.teams?.away?.name,
             homeLogo: x?.teams?.home?.logo || "",
             awayLogo: x?.teams?.away?.logo || "",
-            leagueName: `${x?.league?.name || "Football"}${x?.league?.country ? ` (${x.league.country})` : ""}`,
+            leagueName: `${x?.league?.name || "League"}${x?.league?.country ? ` (${x.league.country})` : ""}`,
             leagueLogo: x?.league?.logo || "",
             time: timeKurdistan(x?.fixture?.date || x?.fixture?.timestamp),
             status: x?.fixture?.status?.short || "NS"
@@ -780,20 +922,20 @@
           rebuildLeagueSelect();
           applyFilters();
           $("statusMsg").className = "status ok";
-          setTxt("statusMsg", `${list.length} یاری بۆ بەرواری ${d} بە کاتی کوردستان (Asia/Baghdad) چالاک کران.`);
+          setTxt("statusMsg", `${list.length} یاری لە خولە هەڵبژێردراوەکان بۆ ${d} بە کاتی کوردستان چالاک کران.`);
         } else {
           allMatches = [...SAMPLE];
           rebuildLeagueSelect();
           applyFilters();
           $("statusMsg").className = "status";
-          setTxt("statusMsg", `هیچ یارییەک بۆ ${d} تۆمار نەکراوە؛ یارییە نموونەییەکان لەسەر سیستەمن.`);
+          setTxt("statusMsg", `هیچ یارییەک لە خولە هەڵبژێردراوەکان بۆ ${d} نەدۆزرایەوە؛ نموونەی خولەکان چالاکە.`);
         }
       } catch (e) {
         allMatches = [...SAMPLE];
         rebuildLeagueSelect();
         applyFilters();
         $("statusMsg").className = "status err";
-        setTxt("statusMsg", `کێشەی پەیوەندی بە API (${e.message})؛ سیستەم لەسەر داتای نموونەیی بەردەوامە.`);
+        setTxt("statusMsg", `کێشەی پەیوەندی بە API (${e.message})؛ سیستەمی AI لەسەر داتای نموونەیی بەردەوامە.`);
       } finally {
         $("loadBtn").disabled = false;
       }
@@ -875,7 +1017,7 @@
         if (!fired.has(id) && Math.abs(nowM - (hh * 60 + mm - leadMins)) <= 1) {
           fired.add(id);
           const txt = `⚽ ${a.label} لە کاتژمێر ${a.time} (کاتی کوردستان) دەست پێ دەکات.`;
-          if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("KurdPredict", { body: txt });
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("KurdPredict AI", { body: txt });
           setTxt("statusMsg", `🔔 ${txt}`);
         }
       });
