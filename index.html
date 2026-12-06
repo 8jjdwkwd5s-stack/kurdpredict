@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="KurdPredict AI" />
-  <title>KurdPredict AI — یاریی ڕۆژانە و پێشبینیی AI</title>
+  <title>KurdPredict AI — یاریی ڕۆژانە و پێشبینیی زیرەک</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,9 +14,9 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 18px 14px 48px;
+      padding: 18px 14px 52px;
     }
-    .container { max-width: 920px; margin: 0 auto; }
+    .container { max-width: 900px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -28,8 +28,8 @@
       font-weight: 700;
       margin-bottom: 8px;
     }
-    h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
-    .subtitle { color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+    h1 { font-size: 25px; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #94a3b8; font-size: 13.5px; line-height: 1.65; margin-bottom: 16px; }
 
     .box, .card {
       background: #131a26;
@@ -52,6 +52,12 @@
       margin-bottom: 12px;
       align-items: center;
     }
+    .day-switcher {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     input, select {
       flex: 1 1 190px;
       min-width: 0;
@@ -69,26 +75,16 @@
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 12.5px;
+      padding: 10px 13px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
     .small-btn.active-day {
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.22);
       color: #38bdf8;
       border-color: #38bdf8;
-    }
-    .small-btn.active-alert {
-      background: rgba(16, 185, 129, 0.18);
-      color: #34d399;
-      border-color: #34d399;
-    }
-    .small-btn.goal-active {
-      background: rgba(250, 204, 21, 0.18);
-      color: #facc15;
-      border-color: #facc15;
     }
     .main-btn {
       width: 100%;
@@ -96,20 +92,13 @@
       border-radius: 10px;
       padding: 12px 15px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       background: #10b981;
       color: #06281e;
       margin-bottom: 8px;
     }
-    .main-btn.ai {
-      background: linear-gradient(90deg, #0284c7, #10b981);
-      color: #ffffff;
-      margin-top: 10px;
-      margin-bottom: 0;
-    }
-    .status { font-size: 12.5px; color: #94a3b8; line-height: 1.55; }
-    .status.ok { color: #34d399; }
+    .status { font-size: 12.5px; color: #34d399; line-height: 1.55; }
 
     .section-title {
       font-size: 14.5px;
@@ -126,7 +115,7 @@
       background: #0b0f17;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       overflow: hidden;
     }
     .league-header {
@@ -134,37 +123,15 @@
       background: #101724;
       border: none;
       color: #f8fafc;
-      padding: 12px 14px;
+      padding: 11px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
       cursor: pointer;
       text-align: right;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
-    }
-    .league-header-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-    .league-header-left img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-      background: #ffffff;
-      border-radius: 6px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .league-name-txt { overflow-wrap: anywhere; }
-    .league-header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
     }
     .count-badge {
       background: rgba(56, 189, 248, 0.16);
@@ -183,7 +150,6 @@
       padding: 12px 14px;
       border-top: 1px solid #1a2436;
       cursor: pointer;
-      transition: background 0.15s ease;
     }
     .fixture-row:hover { background: #121b2b; }
     .fixture-row.selected {
@@ -199,215 +165,37 @@
       font-weight: 700;
     }
     .fx-team.away { justify-content: flex-end; text-align: left; }
-    .fx-team img {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
+    .fx-team span { overflow-wrap: anywhere; }
+    .crest-sm {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
       flex-shrink: 0;
     }
-    .fx-team span { overflow-wrap: anywhere; }
-    .fx-center { text-align: center; min-width: 84px; }
-    .fx-time {
-      font-size: 13px;
-      font-weight: 800;
-      color: #34d399;
-      direction: ltr;
+    .crest-lg {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
     }
+    .fx-center { text-align: center; min-width: 82px; }
+    .fx-time { font-size: 13px; font-weight: 800; color: #34d399; direction: ltr; }
     .fx-status { font-size: 11px; color: #94a3b8; margin-top: 2px; }
-    .fx-odds-row {
-      grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px dashed #1e293b;
-      font-size: 11.5px;
-    }
-    .odd-pill {
-      background: #131a26;
-      border: 1px solid #263449;
-      border-radius: 8px;
-      padding: 5px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      color: #cbd5e1;
-      font-weight: 700;
-    }
-    .odd-pill b { color: #34d399; }
-
-    .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-      background: #0b0f17;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid #1e293b;
-    }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: #94a3b8;
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: #1e293b; color: #f8fafc; }
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; }
-
-    .ai-box {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .ai-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .ai-badge {
-      background: rgba(56, 189, 248, 0.2);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 999px;
-      padding: 3px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .ai-verdict {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #34d399;
-      margin-bottom: 5px;
-    }
-    .ai-sub { font-size: 12.5px; color: #cbd5e1; line-height: 1.55; }
-
-    .prob-bar-wrap {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .prob-labels {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .prob-track {
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      background: #1e293b;
-    }
-    .prob-h { background: #10b981; }
-    .prob-d { background: #94a3b8; }
-    .prob-a { background: #38bdf8; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .form-card {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .form-title {
-      font-size: 13px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .form-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-    .f-pill {
-      padding: 3px 8px;
-      border-radius: 7px;
-      font-size: 11.5px;
-      font-weight: 800;
-    }
-    .f-w { background: rgba(16, 185, 129, 0.22); color: #34d399; }
-    .f-d { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .f-l { background: rgba(248, 113, 113, 0.2); color: #f87171; }
-    .recent-scores {
-      font-size: 11.5px;
-      color: #94a3b8;
-      line-height: 1.6;
-      direction: ltr;
-      text-align: right;
-    }
-
-    .stat-compare-row {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .stat-compare-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .stat-bars {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      height: 7px;
-    }
-    .bar-l { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-end; }
-    .bar-r { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-start; }
-    .bar-fill-h { background: #10b981; height: 100%; }
-    .bar-fill-a { background: #38bdf8; height: 100%; }
-
-    .players-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .player-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 0;
-      border-top: 1px solid #1a2436;
-      font-size: 12.5px;
-    }
-    .player-row:first-of-type { border-top: none; }
-    .p-mid { color: #94a3b8; font-weight: 700; text-align: center; }
-    .p-val { font-weight: 800; color: #f8fafc; }
-    .p-val.right { text-align: left; }
 
     .top-bar {
       display: flex;
@@ -439,28 +227,80 @@
       padding: 14px 10px;
       margin-bottom: 14px;
     }
-    .team-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-    .logo-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 14px;
-      background: #131a26;
-      border: 1px solid #334155;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      padding: 6px;
-    }
-    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .team-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
     .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-    .vs { font-weight: 800; color: #94a3b8; }
+    .vs { font-weight: 800; color: #94a3b8; font-size: 16px; }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+      background: #0b0f17;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      padding: 10px 8px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .tab-btn.active {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #38bdf8;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .ai-box {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .ai-verdict { font-size: 15.5px; font-weight: 800; color: #34d399; margin-bottom: 6px; }
+    .ai-sub { font-size: 12.5px; color: #cbd5e1; line-height: 1.6; }
+
+    .prob-bar-wrap {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .prob-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .prob-track {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #1e293b;
+    }
+    .prob-h { background: #10b981; }
+    .prob-d { background: #94a3b8; }
+    .prob-a { background: #38bdf8; }
 
     .grid-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 14px;
     }
     .mini-box {
       background: #0b0f17;
@@ -468,127 +308,126 @@
       border-radius: 12px;
       padding: 12px;
       text-align: center;
-      min-width: 0;
     }
     .mini-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
     .mini-val { font-size: 14.5px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
-    .mini-desc { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+    .mini-desc { font-size: 11.5px; color: #94a3b8; }
 
-    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
-    .chip {
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .form-card {
       background: #0b0f17;
-      color: #e2e8f0;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .chip.active {
-      background: rgba(56, 189, 248, 0.18);
-      color: #38bdf8;
-      border-color: #38bdf8;
-    }
-
-    .sub-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
-    .sub-item {
-      background: #0b0f17;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .sub-x {
-      background: none;
-      border: none;
-      color: #f87171;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .analysis {
-      display: none;
-      margin-top: 12px;
-      background: #0b0f17;
-      border: 1px dashed #334155;
+      border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 14px;
-      font-size: 13.5px;
-      line-height: 1.85;
-      color: #cbd5e1;
-      overflow-wrap: anywhere;
+      padding: 12px;
     }
+    .form-title { font-size: 13px; font-weight: 800; margin-bottom: 10px; }
+    .form-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .f-pill { padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 800; }
+    .f-w { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .f-d { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .f-l { background: rgba(248, 113, 113, 0.2); color: #f87171; }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #131a26;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .recent-item b { color: #38bdf8; direction: ltr; }
+
+    .stat-row {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 7px; }
+    .bar-l { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-end; }
+    .bar-r { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-start; }
+    .bar-h { background: #10b981; height: 100%; }
+    .bar-a { background: #38bdf8; height: 100%; }
+
+    .players-box {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-top: 1px solid #1a2436;
+      font-size: 12.5px;
+    }
+    .player-row:first-of-type { border-top: none; }
+    .p-mid { color: #94a3b8; font-weight: 700; text-align: center; }
+    .p-val { font-weight: 800; color: #f8fafc; }
+    .p-val.right { text-align: left; }
 
     @media (max-width: 600px) {
       .grid-3, .form-grid { grid-template-columns: 1fr; }
-      .fx-odds-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • یاریی تەنها ١ ڕۆژ • گۆڕانی خۆکار ڕۆژانە • کاتی کوردستان</div>
+    <div class="badge">KurdPredict AI • کاتی کوردستان (Asia/Baghdad) • هەر ڕۆژێک یاریی خۆی</div>
     <h1>KurdPredict AI</h1>
-    <p class="subtitle">تەنها یارییەکانی **هەمان ڕۆژ** دیار دەکرێن و **ڕۆژانە بە شێوەی خۆکار دەگۆڕێن** بە کاتی کوردستان (Asia/Baghdad) لەگەڵ پێشبینیی AI، ئاستی ٥ یاریی ڕابردوو، ئامار، و ئاگادارکردنەوەی یاری و گۆڵ.</p>
+    <p class="subtitle">بۆ <b>2026-12-07</b> یاریی <b>مەلەگا vs ئیشبیلیە</b> لەسەرە، و بۆ <b>2026-12-08</b> یاریی <b>بەرشەلۆنا vs مانچستەر سیتی</b> دەردەکەوێت و ڕۆژانە بە شێوەی خۆکار دەگۆڕێت.</p>
 
     <div class="box">
-      <label class="label" for="singleDayInput">بەرواری ڕۆژ (تەنها ١ ڕۆژ — خۆکارانە ڕۆژانە دەگۆڕێت):</label>
+      <label class="label" for="dayInput">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</label>
       <div class="row">
-        <input type="date" id="singleDayInput" onchange="loadSingleDay()" />
+        <input type="date" id="dayInput" onchange="loadDay()" />
       </div>
 
-      <div class="row" style="margin-bottom: 12px;">
-        <button type="button" class="small-btn" id="todayBtn" onclick="selectOffsetDay(0)">ئەمڕۆ</button>
-        <button type="button" class="small-btn" id="tomorrowBtn" onclick="selectOffsetDay(1)">سبەی</button>
+      <div class="day-switcher">
+        <button type="button" class="small-btn" id="todayBtn" onclick="setOffsetDay(0)">ئەمڕۆ</button>
+        <button type="button" class="small-btn" id="tomorrowBtn" onclick="setOffsetDay(1)">سبەی</button>
       </div>
 
-      <label class="label" for="leagueFilter">فلتەر لەناو خولەکانی ئەم ڕۆژە:</label>
+      <label class="label" for="leagueFilter">فلتەری خولەکان:</label>
       <div class="row">
-        <select id="leagueFilter" onchange="applyFilters()"></select>
+        <select id="leagueFilter" onchange="applyFilter()"></select>
       </div>
 
-      <label class="label" for="teamSearch">گەڕان بە ناوی تیم یان خول:</label>
+      <label class="label" for="searchInput">گەڕان بە ناوی یانە:</label>
       <div class="row">
-        <input type="text" id="teamSearch" placeholder="ناوی تیم بنووسە..." oninput="applyFilters()" />
-        <button type="button" class="small-btn" onclick="resetFilters()">پاککردنەوە</button>
+        <input type="text" id="searchInput" placeholder="ناوی یانە بنووسە..." oninput="applyFilter()" />
+        <button type="button" class="small-btn" onclick="clearFilter()">پاککردنەوە</button>
       </div>
 
-      <button type="button" class="main-btn" id="loadBtn" onclick="loadSingleDay()">نوێکردنەوەی یارییەکانی ئەم ڕۆژە</button>
-      <div class="status" id="statusMsg">خەریکی هێنانی یارییەکانی ڕۆژ...</div>
+      <button type="button" class="main-btn" id="reloadBtn" onclick="loadDay()">نوێکردنەوەی یارییەکانی ئەم ڕۆژە</button>
+      <div class="status" id="statusMsg">ئامادەیە.</div>
     </div>
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 یارییەکانی ڕۆژ (<span id="activeSingleDateLabel"></span>)</span>
-        <span class="status" id="totalMatchesBadge">0 یاری</span>
+        <span>🏆 یارییەکانی ڕۆژ (<span id="shownDate"></span>)</span>
+        <span class="status" id="matchCount">0 یاری</span>
       </div>
-      <div id="leaguesContainer"></div>
-    </div>
-
-    <div class="box">
-      <div class="row" style="justify-content: space-between; margin-bottom: 8px;">
-        <span style="font-size: 14px; font-weight: 800;">🔔 ئاگادارکردنەوەی یاری و گۆڵ</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="small-btn" id="alertToggleBtn" onclick="toggleAlert()">🔔 ئاگاداریی یاری</button>
-          <button type="button" class="small-btn" id="goalAlertBtn" onclick="toggleGoalAlert()">⚽ ئاگاداریی گۆڵ</button>
-          <button type="button" class="small-btn" onclick="askPerm()">مۆڵەت</button>
-        </div>
-      </div>
-      <div class="row" style="margin-bottom: 6px;">
-        <span class="status">پێش یاری:</span>
-        <select id="leadMins" style="max-width: 210px;" onchange="changeLeadMins()">
-          <option value="0">لە کاتی دەستپێکردندا</option>
-          <option value="15" selected>15 خولەک پێش یاری</option>
-          <option value="30">30 خولەک پێش یاری</option>
-          <option value="60">1 کاتژمێر پێش یاری</option>
-        </select>
-        <span class="status" id="permLabel"></span>
-      </div>
-      <div class="sub-list" id="alertsList"></div>
+      <div id="matchesList"></div>
     </div>
 
     <div class="card">
@@ -596,90 +435,54 @@
         <span class="tag" id="leagueTag">La Liga (Spain)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <span class="tag" id="timeTag">🕒 23:00</span>
-          <span class="tag sky" id="confTag">متمانەی AI: 84%</span>
+          <span class="tag sky" id="confTag">متمانەی AI: 85%</span>
         </div>
       </div>
 
       <div class="teams">
         <div class="team-col">
-          <div class="logo-box" id="homeLogoBox"></div>
+          <div id="homeCrest"></div>
           <div class="team-name" id="homeName">Málaga CF</div>
         </div>
-        <div class="vs" id="centerScoreVs">VS</div>
+        <div class="vs">VS</div>
         <div class="team-col">
-          <div class="logo-box" id="awayLogoBox"></div>
+          <div id="awayCrest"></div>
           <div class="team-name" id="awayName">Sevilla FC</div>
         </div>
       </div>
 
       <div class="tabs-bar">
-        <button type="button" class="tab-btn active" id="tabBtnAi" onclick="switchTab('ai')">🤖 پێشبینیی AI</button>
-        <button type="button" class="tab-btn" id="tabBtnForm" onclick="switchTab('form')">📋 یارییەکانی پێشوو</button>
-        <button type="button" class="tab-btn" id="tabBtnStats" onclick="switchTab('stats')">📊 ئامار و یاریزانان</button>
+        <button type="button" class="tab-btn active" id="tabBtnAi" onclick="openTab('ai')">🤖 پێشبینیی AI</button>
+        <button type="button" class="tab-btn" id="tabBtnForm" onclick="openTab('form')">📋 یارییەکانی پێشوو</button>
+        <button type="button" class="tab-btn" id="tabBtnStats" onclick="openTab('stats')">📊 ئامار و یاریزانان</button>
       </div>
 
       <div class="tab-panel active" id="panelAi">
         <div class="ai-box">
-          <div class="ai-header">
-            <span style="font-size: 12.5px; font-weight: 800; color: #7dd3fc;">🤖 بڕیاری پێشبینیی زیرەک بە AI</span>
-            <span class="ai-badge" id="aiRiskBadge">متمانەی بەرز</span>
-          </div>
-          <div class="ai-verdict" id="aiVerdict">پێشبینیی AI چالاکە</div>
-          <div class="ai-sub" id="aiReason">شیکاریی گۆڵ، کۆرنەر، و کارتی زەرد.</div>
+          <div class="ai-verdict" id="aiVerdict">پێشبینیی زیرەک بە AI</div>
+          <div class="ai-sub" id="aiDetails">شیکاریی گۆڵ، کۆرنەر، و کارت.</div>
         </div>
 
         <div class="prob-bar-wrap">
           <div class="prob-labels">
-            <span id="probHomeTxt" style="color:#34d399;">Home: 45%</span>
-            <span id="probDrawTxt" style="color:#cbd5e1;">Draw: 22%</span>
-            <span id="probAwayTxt" style="color:#38bdf8;">Away: 33%</span>
+            <span id="pHome" style="color:#34d399;">Home: 45%</span>
+            <span id="pDraw" style="color:#cbd5e1;">Draw: 25%</span>
+            <span id="pAway" style="color:#38bdf8;">Away: 30%</span>
           </div>
           <div class="prob-track">
-            <div class="prob-h" id="probBarH" style="width:45%;"></div>
-            <div class="prob-d" id="probBarD" style="width:22%;"></div>
-            <div class="prob-a" id="probBarA" style="width:33%;"></div>
+            <div class="prob-h" id="barH" style="width:45%;"></div>
+            <div class="prob-d" id="barD" style="width:25%;"></div>
+            <div class="prob-a" id="barA" style="width:30%;"></div>
           </div>
         </div>
 
         <div class="grid-3">
           <div class="mini-box">
-            <div class="mini-title">⚽ گۆڵ (AI)</div>
-            <div class="mini-val" id="goalVal">Over 2.5</div>
-            <div class="mini-desc" id="goalDesc">ئەگەری گۆڵ</div>
+            <div class="mini-title">⚽ گۆڵ</div>
+            <div class="mini-val" id="valGoal">Over 2.5</div>
+            <div class="mini-desc" id="descGoal">مەزەندەی AI</div>
           </div>
           <div class="mini-box">
-            <div class="mini-title">🚩 کۆرنەر (AI)</div>
-            <div class="mini-val" id="cornerVal">8.5+</div>
-            <div class="mini-desc" id="cornerDesc">ئەگەری کۆرنەر</div>
-          </div>
-          <div class="mini-box">
-            <div class="mini-title">🟨 کارتی زەرد (AI)</div>
-            <div class="mini-val" id="cardVal">Yellow 2.5+</div>
-            <div class="mini-desc" id="cardDesc">ئەگەری کارت</div>
-          </div>
-        </div>
-
-        <label class="label">تاقیکردنەوەی هێڵی گۆڵ:</label>
-        <div class="chips" id="goalChips"></div>
-
-        <label class="label">تاقیکردنەوەی هێڵی کۆرنەر:</label>
-        <div class="chips" id="cornerChips"></div>
-
-        <label class="label">تاقیکردنەوەی هێڵی کارتی زەرد:</label>
-        <div class="chips" id="cardChips"></div>
-
-        <button type="button" class="main-btn ai" onclick="toggleAnalysis()">شیکاریی تەواوی AI</button>
-        <div class="analysis" id="analysisBox"></div>
-      </div>
-
-      <div class="tab-panel" id="panelForm">
-        <div class="form-grid">
-          <div class="form-card">
-            <div class="form-title">
-              <span id="formHomeName">Málaga CF</span>
-              <span class="status">دوایین ٥ یاری</span>
-            </div>
-            <div class="form-pills" id="formHomePills"></div>
-            <div class="recent-scores" id="formHomeScores"></div>
-          </div>
-          <div class="form-card">
+            <div class="mini-title">🚩 کۆرنەر</div>
+            <div class="mini-val" id="valCorner">8.5+</div>
+            <div class="mini-desc" id="descCorner">مەزە
