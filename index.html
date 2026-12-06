@@ -115,7 +115,7 @@
       background: #0b0f17;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       overflow: hidden;
     }
     .league-header {
@@ -141,12 +141,14 @@
       font-size: 12px;
       font-weight: 800;
     }
+
+    /* ڕێکخستنی ئاسۆیی هاوشێوەی وێنەکە: تیمی یەکەم <- کات -> تیمی دووەم */
     .fixture-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.2fr);
       align-items: center;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 13px 14px;
       border-top: 1px solid #1a2436;
       cursor: pointer;
     }
@@ -155,24 +157,36 @@
       background: rgba(16, 185, 129, 0.12);
       border-right: 3px solid #34d399;
     }
-    .fx-team {
+    .fx-side {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       min-width: 0;
       font-size: 13.5px;
-      font-weight: 700;
+      font-weight: 800;
     }
-    .fx-team.away { justify-content: flex-end; text-align: left; }
-    .fx-team span { overflow-wrap: anywhere; }
+    .fx-side.home { justify-content: flex-start; text-align: right; }
+    .fx-side.away { justify-content: flex-end; text-align: left; }
+    .fx-side span { overflow-wrap: anywhere; }
+
+    .fx-time-box {
+      background: #131a26;
+      border: 1px solid #263449;
+      border-radius: 10px;
+      padding: 6px 12px;
+      text-align: center;
+      min-width: 86px;
+    }
+    .fx-time-val { font-size: 13px; font-weight: 900; color: #f8fafc; direction: ltr; }
+    .fx-time-sub { font-size: 10.5px; color: #34d399; margin-top: 1px; }
 
     .team-img-sm {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       object-fit: contain;
       background: #ffffff;
-      padding: 3px;
+      padding: 2px;
       border: 1px solid #334155;
       flex-shrink: 0;
     }
@@ -188,13 +202,13 @@
       flex-shrink: 0;
     }
     .team-fallback-sm {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.35);
@@ -214,10 +228,6 @@
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
     }
-
-    .fx-center { text-align: center; min-width: 82px; }
-    .fx-time { font-size: 13px; font-weight: 800; color: #34d399; direction: ltr; }
-    .fx-status { font-size: 11px; color: #94a3b8; margin-top: 2px; }
 
     .top-bar {
       display: flex;
@@ -469,7 +479,7 @@
         <button type="button" class="small-btn" id="tomorrowBtn" onclick="setOffsetDay(1)">سبەی</button>
       </div>
 
-      <label class="label" for="leagueFilter">فلتەری خولەکان:</label>
+      <label class="label" for="leagueFilter">فلتەری خولەکان (تەنها خولە دیاریکراوەکان):</label>
       <div class="row">
         <select id="leagueFilter" onchange="applyFilter()"></select>
       </div>
@@ -486,7 +496,7 @@
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 یارییەکانی ڕۆژ (<span id="shownDate"></span>)</span>
+        <span>🏆 ڕیزبەندیی یارییەکانی ڕۆژ (<span id="shownDate"></span>)</span>
         <span class="status" id="matchCount">0 یاری</span>
       </div>
       <div id="matchesList"></div>
@@ -598,6 +608,7 @@
   <script>
     const TZ = "Asia/Baghdad";
 
+    /* تەنها خولە دیاریکراوەکان */
     const ALLOWED_LEAGUES = [
       "champions league", "premier league", "la liga", "serie a",
       "bundesliga", "ligue 1", "süper lig", "super lig",
@@ -960,12 +971,12 @@
           const row = document.createElement("div");
           row.className = `fixture-row${active ? " selected" : ""}`;
           row.innerHTML = `
-            <div class="fx-team">${realTeamLogo(m.home, m.homeLogo, false)}<span>${homeKu}</span></div>
-            <div class="fx-center">
-              <div class="fx-time">${m.time}</div>
-              <div class="fx-status">کاتی کوردستان</div>
+            <div class="fx-side home">${realTeamLogo(m.home, m.homeLogo, false)}<span>${homeKu}</span></div>
+            <div class="fx-time-box">
+              <div class="fx-time-val">${m.time}</div>
+              <div class="fx-time-sub">کوردستان</div>
             </div>
-            <div class="fx-team away"><span>${awayKu}</span>${realTeamLogo(m.away, m.awayLogo, false)}</div>
+            <div class="fx-side away"><span>${awayKu}</span>${realTeamLogo(m.away, m.awayLogo, false)}</div>
           `;
           row.onclick = () => renderMatchDetails(m);
           grp.appendChild(row);
@@ -978,7 +989,7 @@
       const counts = new Map();
       dayMatches.forEach(m => counts.set(m.league, (counts.get(m.league) || 0) + 1));
       $("leagueFilter").innerHTML =
-        `<option value="ALL">🌍 هەموو خولەکانی ئەم ڕۆژە (${dayMatches.length} یاری)</option>` +
+        `<option value="ALL">🌍 هەموو خولە دیاریکراوەکان (${dayMatches.length} یاری)</option>` +
         Array.from(counts.entries()).map(([k, v]) => `<option value="${k}">${k} (${v} یاری)</option>`).join("");
     }
 
@@ -1045,7 +1056,8 @@
             league: `${x?.league?.name || "League"}${x?.league?.country ? ` (${x.league.country})` : ""}`,
             time: formatKurdistanTime(x?.fixture?.date || x?.fixture?.timestamp)
           }))
-          .filter(x => x.home && x.away);
+          .filter(x => x.home && x.away)
+          .sort((a, b) => a.time.localeCompare(b.time));
 
         dayMatches = apiList.length ? apiList : getMatchesForSingleDay(d);
       } catch {
