@@ -128,7 +128,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      cursor: pointer;
       text-align: right;
       font-size: 13px;
       font-weight: 800;
@@ -195,7 +194,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 900;
       color: #ffffff;
       border: 1.5px solid rgba(255, 255, 255, 0.35);
@@ -208,7 +207,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 900;
       color: #ffffff;
       border: 2px solid rgba(255, 255, 255, 0.38);
@@ -248,11 +247,51 @@
       border: 1px solid #1e293b;
       border-radius: 14px;
       padding: 14px 10px;
+      margin-bottom: 12px;
+    }
+    .team-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .style-pill {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .vs { font-weight: 800; color: #94a3b8; font-size: 16px; }
+
+    .style-order-box {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
       margin-bottom: 14px;
     }
-    .team-col { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
-    .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
-    .vs { font-weight: 800; color: #94a3b8; font-size: 16px; }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .style-col {
+      background: #131a26;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .style-col-title { font-size: 12.5px; font-weight: 800; color: #34d399; margin-bottom: 6px; }
+    .style-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-top: 1px solid #1e293b;
+      color: #e2e8f0;
+    }
+    .style-line:first-of-type { border-top: none; }
+    .style-line b { color: #38bdf8; }
 
     .tabs-bar {
       display: grid;
@@ -409,7 +448,7 @@
     .p-val.right { text-align: left; }
 
     @media (max-width: 600px) {
-      .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .grid-3, .form-grid, .style-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -435,7 +474,7 @@
         <select id="leagueFilter" onchange="applyFilter()"></select>
       </div>
 
-      <label class="label" for="searchInput">گەڕان بە ناوی یانە:</label>
+      <label class="label" for="searchInput">گەڕان بە ناوی یانە (کوردی یان ئینگلیزی):</label>
       <div class="row">
         <input type="text" id="searchInput" placeholder="ناوی یانە بنووسە..." oninput="applyFilter()" />
         <button type="button" class="small-btn" onclick="clearFilter()">پاککردنەوە</button>
@@ -465,12 +504,28 @@
       <div class="teams">
         <div class="team-col">
           <div id="homeCrest"></div>
-          <div class="team-name" id="homeName">Málaga CF</div>
+          <div class="team-name" id="homeName">مەلەگا</div>
+          <span class="style-pill" id="homeStylePill">هێرشبەری بڵند</span>
         </div>
         <div class="vs">VS</div>
         <div class="team-col">
           <div id="awayCrest"></div>
-          <div class="team-name" id="awayName">Sevilla FC</div>
+          <div class="team-name" id="awayName">ئیشبیلیە</div>
+          <span class="style-pill" id="awayStylePill">تۆپڕاگرتن و کۆنترۆڵ</span>
+        </div>
+      </div>
+
+      <div class="style-order-box">
+        <div class="label" style="margin-bottom:2px;">🎯 تەرتیبکردنی شێوازی یاریکردنی تیمەکان:</div>
+        <div class="style-grid">
+          <div class="style-col">
+            <div class="style-col-title" id="styleHomeTitle">شێوازی مەلەگا</div>
+            <div id="styleHomeOrder"></div>
+          </div>
+          <div class="style-col">
+            <div class="style-col-title" id="styleAwayTitle">شێوازی ئیشبیلیە</div>
+            <div id="styleAwayOrder"></div>
+          </div>
         </div>
       </div>
 
@@ -488,9 +543,9 @@
 
         <div class="prob-bar-wrap">
           <div class="prob-labels">
-            <span id="pHome" style="color:#34d399;">Home: 45%</span>
-            <span id="pDraw" style="color:#cbd5e1;">Draw: 25%</span>
-            <span id="pAway" style="color:#38bdf8;">Away: 30%</span>
+            <span id="pHome" style="color:#34d399;">مەلەگا: 45%</span>
+            <span id="pDraw" style="color:#cbd5e1;">یەکسانبوون: 25%</span>
+            <span id="pAway" style="color:#38bdf8;">ئیشبیلیە: 30%</span>
           </div>
           <div class="prob-track">
             <div class="prob-h" id="barH" style="width:45%;"></div>
@@ -552,6 +607,36 @@
     function isAllowedLeague(league, country) {
       const s = `${league || ""} ${country || ""}`.toLowerCase();
       return ALLOWED_LEAGUES.some((x) => s.includes(x));
+    }
+
+    const KURDISH_TEAM_NAMES = {
+      "Málaga CF": "مەلەگا",
+      "Sevilla FC": "ئیشبیلیە",
+      "FC Barcelona": "بەرشەلۆنا",
+      "Manchester City": "مانچستەر سیتی",
+      "Arsenal": "ئارسناڵ",
+      "Liverpool": "لیڤەرپوول",
+      "Real Madrid": "ڕیال مەدرید",
+      "Inter": "ئینتەر میلان",
+      "AC Milan": "ئەی سی میلان",
+      "Bayern Munich": "بایرن میونشن",
+      "Borussia Dortmund": "بۆروسیا دۆرتمۆند",
+      "Paris Saint-Germain": "پاریس سان جێرمان",
+      "Galatasaray": "گەڵاتەسەرای",
+      "Fenerbahçe": "فەنەرباهچە",
+      "Sporting CP": "سپۆرتینگ لشبۆنە",
+      "Benfica": "بێنفیکا",
+      "Al-Shorta": "شورتە",
+      "Al-Zawraa": "زوراء"
+    };
+
+    function toKurdishTeamName(rawName) {
+      if (!rawName) return "یانە";
+      if (KURDISH_TEAM_NAMES[rawName]) return KURDISH_TEAM_NAMES[rawName];
+      const found = Object.entries(KURDISH_TEAM_NAMES).find(
+        ([en]) => en.toLowerCase() === String(rawName).toLowerCase()
+      );
+      return found ? found[1] : rawName;
     }
 
     const TEAM_LOGOS = {
@@ -626,35 +711,55 @@
     }
 
     function shortCode(name) {
-      const parts = String(name || "FC").replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/);
-      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
-      return String(name || "FC").slice(0, 3).toUpperCase();
+      const ku = toKurdishTeamName(name);
+      const latin = String(name || "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/);
+      if (latin.length >= 2 && latin[0]) return (latin[0][0] + latin[1][0]).toUpperCase();
+      if (latin.length === 1 && latin[0]) return latin[0].slice(0, 3).toUpperCase();
+      return String(ku || "FC").slice(0, 2);
     }
 
-    function realTeamLogo(name, customLogo, isLarge) {
-      const url = customLogo || TEAM_LOGOS[name] || "";
-      const pair = TEAM_COLORS[name];
+    function realTeamLogo(rawName, customLogo, isLarge) {
+      const kuName = toKurdishTeamName(rawName);
+      const url = customLogo || TEAM_LOGOS[rawName] || "";
+      const pair = TEAM_COLORS[rawName];
       const fallback = [["#0284c7", "#0f172a"], ["#059669", "#064e3b"], ["#dc2626", "#7f1d1d"], ["#7c3aed", "#3b0764"]];
-      const [c1, c2] = pair || fallback[hashCode(name) % fallback.length];
-      const code = shortCode(name);
+      const [c1, c2] = pair || fallback[hashCode(rawName) % fallback.length];
+      const code = shortCode(rawName);
       const imgCls = isLarge ? "team-img-lg" : "team-img-sm";
       const fbCls = isLarge ? "team-fallback-lg" : "team-fallback-sm";
       const fbHtml = `<div class="${fbCls}" style="background: linear-gradient(135deg, ${c1}, ${c2});">${code}</div>`;
       if (!url) return fbHtml;
-      return `<img src="${url}" alt="${name}" class="${imgCls}" referrerpolicy="no-referrer" onerror="this.outerHTML='${fbHtml.replace(/'/g, "\\'")}'" />`;
+      return `<img src="${url}" alt="${kuName}" class="${imgCls}" referrerpolicy="no-referrer" onerror="this.outerHTML='${fbHtml.replace(/'/g, "\\'")}'" />`;
     }
 
-    const OPPONENTS = ["Valencia", "Betis", "Girona", "Villarreal", "Athletic", "Lyon", "Porto", "Lazio"];
+    const PLAYSTYLES = [
+      "تۆپڕاگرتن و کۆنترۆڵ",
+      "هێرشبەری بڵند",
+      "هێرشی پێچەوانەی خێرا",
+      "بەرگریی تۆکمە و ڕێکخراو"
+    ];
 
-    function makeLastFive(team, offset, strong) {
-      const h = hashCode(`${team}_${offset}`);
+    function getOrderedTeamStyles(rawName) {
+      const h = hashCode(`style_${rawName}`);
+      const base = [62, 54, 46, 38];
+      return PLAYSTYLES.map((styleName, idx) => {
+        const shift = ((h >> (idx * 3)) % 14) - 5;
+        const score = Math.min(92, Math.max(25, base[idx] + shift));
+        return { styleName, score };
+      }).sort((a, b) => b.score - a.score);
+    }
+
+    const OPPONENTS_KU = ["ڤالێنسیا", "بێتیس", "جیرۆنا", "ڤیاڕیاڵ", "ئەتلەتیک بیلباو", "لیۆن", "پۆرتۆ", "لاتزیۆ"];
+
+    function makeLastFive(rawName, offset, strong) {
+      const h = hashCode(`${rawName}_${offset}`);
       const list = [];
       for (let i = 0; i < 5; i++) {
         const p = (h >> (i * 2)) % 10;
         const res = strong ? (p < 6 ? "W" : p < 8 ? "D" : "L") : (p < 4 ? "W" : p < 7 ? "D" : "L");
         const g1 = res === "W" ? 2 + (p % 2) : res === "D" ? 1 : (p % 2);
         const g2 = res === "W" ? (p % 2) : res === "D" ? 1 : g1 + 1;
-        list.push({ res, opp: OPPONENTS[(h + i * 2) % OPPONENTS.length], score: `${g1} - ${g2}` });
+        list.push({ res, opp: OPPONENTS_KU[(h + i * 2) % OPPONENTS_KU.length], score: `${g1} - ${g2}` });
       }
       return list;
     }
@@ -675,12 +780,18 @@
       const cornerLine = Number(cExp) >= 9.0 ? "9.5+" : "8.5+";
       const cardLine = Number(kExp) >= 3.2 ? "Yellow 3.5+" : "Yellow 2.5+";
 
-      const leader = homePct >= awayPct ? m.home : m.away;
+      const homeKu = toKurdishTeamName(m.home);
+      const awayKu = toKurdishTeamName(m.away);
+      const leader = homePct >= awayPct ? homeKu : awayKu;
       const leaderPct = Math.max(homePct, awayPct);
       const conf = Math.min(91, Math.max(68, Math.round(leaderPct * 0.65 + (100 - draw) * 0.35)));
 
+      const homeStyles = getOrderedTeamStyles(m.home);
+      const awayStyles = getOrderedTeamStyles(m.away);
+
       return {
-        homePct, draw, awayPct, conf,
+        homeKu, awayKu, homePct, draw, awayPct, conf,
+        homeStyles, awayStyles,
         verdict: `🤖 پێشبینیی زیرەک: ${leader} (${leaderPct}%) • ${goalLine}`,
         details: `کۆی گۆڵی مەزەندەکراو: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`,
         goalLine, gExp, cornerLine, cExp, cardLine, kExp,
@@ -733,16 +844,27 @@
       setTxt("leagueTag", m.league);
       setTxt("timeTag", `🕒 ${m.time}`);
       setTxt("confTag", `متمانەی AI: ${ai.conf}%`);
-      setTxt("homeName", m.home);
-      setTxt("awayName", m.away);
+      setTxt("homeName", ai.homeKu);
+      setTxt("awayName", ai.awayKu);
       $("homeCrest").innerHTML = realTeamLogo(m.home, m.homeLogo, true);
       $("awayCrest").innerHTML = realTeamLogo(m.away, m.awayLogo, true);
 
+      setTxt("homeStylePill", ai.homeStyles[0].styleName);
+      setTxt("awayStylePill", ai.awayStyles[0].styleName);
+      setTxt("styleHomeTitle", `شێوازی ${ai.homeKu}`);
+      setTxt("styleAwayTitle", `شێوازی ${ai.awayKu}`);
+      $("styleHomeOrder").innerHTML = ai.homeStyles
+        .map((s, idx) => `<div class="style-line"><span>#${idx + 1} ${s.styleName}</span><b>${s.score}%</b></div>`)
+        .join("");
+      $("styleAwayOrder").innerHTML = ai.awayStyles
+        .map((s, idx) => `<div class="style-line"><span>#${idx + 1} ${s.styleName}</span><b>${s.score}%</b></div>`)
+        .join("");
+
       setTxt("aiVerdict", ai.verdict);
       setTxt("aiDetails", ai.details);
-      setTxt("pHome", `${m.home}: ${ai.homePct}%`);
-      setTxt("pDraw", `Draw: ${ai.draw}%`);
-      setTxt("pAway", `${m.away}: ${ai.awayPct}%`);
+      setTxt("pHome", `${ai.homeKu}: ${ai.homePct}%`);
+      setTxt("pDraw", `یەکسانبوون: ${ai.draw}%`);
+      setTxt("pAway", `${ai.awayKu}: ${ai.awayPct}%`);
       $("barH").style.width = `${ai.homePct}%`;
       $("barD").style.width = `${ai.draw}%`;
       $("barA").style.width = `${ai.awayPct}%`;
@@ -754,13 +876,13 @@
       setTxt("valCard", ai.cardLine);
       setTxt("descCard", `مەزەندە: ${ai.kExp} کارت`);
 
-      setTxt("fHomeTitle", `${m.home} — دوایین ٥ یاری`);
+      setTxt("fHomeTitle", `${ai.homeKu} — دوایین ٥ یاری`);
       $("fHomePills").innerHTML = ai.formH.map(x => `<span class="f-pill f-${x.res.toLowerCase()}">${x.res} (${x.score})</span>`).join("");
-      $("fHomeItems").innerHTML = ai.formH.map((x, i) => `<div class="recent-item"><span>#${i + 1} vs ${x.opp}</span><b>${x.score}</b></div>`).join("");
+      $("fHomeItems").innerHTML = ai.formH.map((x, i) => `<div class="recent-item"><span>#${i + 1} بەرامبەر ${x.opp}</span><b>${x.score}</b></div>`).join("");
 
-      setTxt("fAwayTitle", `${m.away} — دوایین ٥ یاری`);
+      setTxt("fAwayTitle", `${ai.awayKu} — دوایین ٥ یاری`);
       $("fAwayPills").innerHTML = ai.formA.map(x => `<span class="f-pill f-${x.res.toLowerCase()}">${x.res} (${x.score})</span>`).join("");
-      $("fAwayItems").innerHTML = ai.formA.map((x, i) => `<div class="recent-item"><span>#${i + 1} vs ${x.opp}</span><b>${x.score}</b></div>`).join("");
+      $("fAwayItems").innerHTML = ai.formA.map((x, i) => `<div class="recent-item"><span>#${i + 1} بەرامبەر ${x.opp}</span><b>${x.score}</b></div>`).join("");
 
       const rows = [
         { label: "خاوەندارێتی تۆپ (%)", h: ai.possH, a: ai.possA, max: 100 },
@@ -790,9 +912,9 @@
       $("playersBox").innerHTML = `
         <div class="label" style="margin-bottom:6px;">⭐ یاریزانە دیارەکان</div>
         <div class="player-row">
-          <span class="p-val">هێرشبەری سەرەکی (${m.home}) • ${4 + (s % 6)} گۆڵ</span>
+          <span class="p-val">هێرشبەری سەرەکی (${ai.homeKu}) • ${4 + (s % 6)} گۆڵ</span>
           <span class="p-mid">گۆڵکردن</span>
-          <span class="p-val right">هێرشبەری سەرەکی (${m.away}) • ${3 + ((s >> 2) % 6)} گۆڵ</span>
+          <span class="p-val right">هێرشبەری سەرەکی (${ai.awayKu}) • ${3 + ((s >> 2) % 6)} گۆڵ</span>
         </div>
         <div class="player-row">
           <span class="p-val">دروستکەری هەل • ${3 + ((s >> 3) % 5)} ئەسیست</span>
@@ -833,15 +955,17 @@
         `;
         items.forEach((m) => {
           const active = selectedMatch && selectedMatch.id === m.id;
+          const homeKu = toKurdishTeamName(m.home);
+          const awayKu = toKurdishTeamName(m.away);
           const row = document.createElement("div");
           row.className = `fixture-row${active ? " selected" : ""}`;
           row.innerHTML = `
-            <div class="fx-team">${realTeamLogo(m.home, m.homeLogo, false)}<span>${m.home}</span></div>
+            <div class="fx-team">${realTeamLogo(m.home, m.homeLogo, false)}<span>${homeKu}</span></div>
             <div class="fx-center">
               <div class="fx-time">${m.time}</div>
               <div class="fx-status">کاتی کوردستان</div>
             </div>
-            <div class="fx-team away"><span>${m.away}</span>${realTeamLogo(m.away, m.awayLogo, false)}</div>
+            <div class="fx-team away"><span>${awayKu}</span>${realTeamLogo(m.away, m.awayLogo, false)}</div>
           `;
           row.onclick = () => renderMatchDetails(m);
           grp.appendChild(row);
@@ -868,8 +992,15 @@
       const q = ($("searchInput").value || "").trim().toLowerCase();
       const lg = $("leagueFilter").value || "ALL";
       visibleMatches = dayMatches.filter((m) => {
+        const homeKu = toKurdishTeamName(m.home).toLowerCase();
+        const awayKu = toKurdishTeamName(m.away).toLowerCase();
         const okL = lg === "ALL" || m.league === lg;
-        const okQ = !q || m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.league.toLowerCase().includes(q);
+        const okQ = !q ||
+          m.home.toLowerCase().includes(q) ||
+          m.away.toLowerCase().includes(q) ||
+          homeKu.includes(q) ||
+          awayKu.includes(q) ||
+          m.league.toLowerCase().includes(q);
         return okL && okQ;
       });
       renderMatchesList();
