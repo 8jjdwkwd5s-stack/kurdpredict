@@ -16,7 +16,7 @@
       min-height: 100vh;
       padding: 18px 14px 52px;
     }
-    .container { max-width: 900px; margin: 0 auto; }
+    .container { max-width: 920px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -167,9 +167,9 @@
     .fx-team.away { justify-content: flex-end; text-align: left; }
     .fx-team span { overflow-wrap: anywhere; }
     .crest-sm {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -180,9 +180,9 @@
       flex-shrink: 0;
     }
     .crest-lg {
-      width: 60px;
-      height: 60px;
-      border-radius: 16px;
+      width: 62px;
+      height: 62px;
+      border-radius: 17px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -325,164 +325,4 @@
       padding: 12px;
     }
     .form-title { font-size: 13px; font-weight: 800; margin-bottom: 10px; }
-    .form-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-    .f-pill { padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 800; }
-    .f-w { background: rgba(16, 185, 129, 0.22); color: #34d399; }
-    .f-d { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
-    .f-l { background: rgba(248, 113, 113, 0.2); color: #f87171; }
-    .recent-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
-    }
-    .recent-item b { color: #38bdf8; direction: ltr; }
-
-    .stat-row {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .stat-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 7px; }
-    .bar-l { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-end; }
-    .bar-r { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-start; }
-    .bar-h { background: #10b981; height: 100%; }
-    .bar-a { background: #38bdf8; height: 100%; }
-
-    .players-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
-    .player-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 0;
-      border-top: 1px solid #1a2436;
-      font-size: 12.5px;
-    }
-    .player-row:first-of-type { border-top: none; }
-    .p-mid { color: #94a3b8; font-weight: 700; text-align: center; }
-    .p-val { font-weight: 800; color: #f8fafc; }
-    .p-val.right { text-align: left; }
-
-    @media (max-width: 600px) {
-      .grid-3, .form-grid { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="badge">KurdPredict AI • کاتی کوردستان (Asia/Baghdad) • هەر ڕۆژێک یاریی خۆی</div>
-    <h1>KurdPredict AI</h1>
-    <p class="subtitle">بۆ <b>2026-12-07</b> یاریی <b>مەلەگا vs ئیشبیلیە</b> لەسەرە، و بۆ <b>2026-12-08</b> یاریی <b>بەرشەلۆنا vs مانچستەر سیتی</b> دەردەکەوێت و ڕۆژانە بە شێوەی خۆکار دەگۆڕێت.</p>
-
-    <div class="box">
-      <label class="label" for="dayInput">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</label>
-      <div class="row">
-        <input type="date" id="dayInput" onchange="loadDay()" />
-      </div>
-
-      <div class="day-switcher">
-        <button type="button" class="small-btn" id="todayBtn" onclick="setOffsetDay(0)">ئەمڕۆ</button>
-        <button type="button" class="small-btn" id="tomorrowBtn" onclick="setOffsetDay(1)">سبەی</button>
-      </div>
-
-      <label class="label" for="leagueFilter">فلتەری خولەکان:</label>
-      <div class="row">
-        <select id="leagueFilter" onchange="applyFilter()"></select>
-      </div>
-
-      <label class="label" for="searchInput">گەڕان بە ناوی یانە:</label>
-      <div class="row">
-        <input type="text" id="searchInput" placeholder="ناوی یانە بنووسە..." oninput="applyFilter()" />
-        <button type="button" class="small-btn" onclick="clearFilter()">پاککردنەوە</button>
-      </div>
-
-      <button type="button" class="main-btn" id="reloadBtn" onclick="loadDay()">نوێکردنەوەی یارییەکانی ئەم ڕۆژە</button>
-      <div class="status" id="statusMsg">ئامادەیە.</div>
-    </div>
-
-    <div class="box">
-      <div class="section-title">
-        <span>🏆 یارییەکانی ڕۆژ (<span id="shownDate"></span>)</span>
-        <span class="status" id="matchCount">0 یاری</span>
-      </div>
-      <div id="matchesList"></div>
-    </div>
-
-    <div class="card">
-      <div class="top-bar">
-        <span class="tag" id="leagueTag">La Liga (Spain)</span>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="tag" id="timeTag">🕒 23:00</span>
-          <span class="tag sky" id="confTag">متمانەی AI: 85%</span>
-        </div>
-      </div>
-
-      <div class="teams">
-        <div class="team-col">
-          <div id="homeCrest"></div>
-          <div class="team-name" id="homeName">Málaga CF</div>
-        </div>
-        <div class="vs">VS</div>
-        <div class="team-col">
-          <div id="awayCrest"></div>
-          <div class="team-name" id="awayName">Sevilla FC</div>
-        </div>
-      </div>
-
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" id="tabBtnAi" onclick="openTab('ai')">🤖 پێشبینیی AI</button>
-        <button type="button" class="tab-btn" id="tabBtnForm" onclick="openTab('form')">📋 یارییەکانی پێشوو</button>
-        <button type="button" class="tab-btn" id="tabBtnStats" onclick="openTab('stats')">📊 ئامار و یاریزانان</button>
-      </div>
-
-      <div class="tab-panel active" id="panelAi">
-        <div class="ai-box">
-          <div class="ai-verdict" id="aiVerdict">پێشبینیی زیرەک بە AI</div>
-          <div class="ai-sub" id="aiDetails">شیکاریی گۆڵ، کۆرنەر، و کارت.</div>
-        </div>
-
-        <div class="prob-bar-wrap">
-          <div class="prob-labels">
-            <span id="pHome" style="color:#34d399;">Home: 45%</span>
-            <span id="pDraw" style="color:#cbd5e1;">Draw: 25%</span>
-            <span id="pAway" style="color:#38bdf8;">Away: 30%</span>
-          </div>
-          <div class="prob-track">
-            <div class="prob-h" id="barH" style="width:45%;"></div>
-            <div class="prob-d" id="barD" style="width:25%;"></div>
-            <div class="prob-a" id="barA" style="width:30%;"></div>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <div class="mini-box">
-            <div class="mini-title">⚽ گۆڵ</div>
-            <div class="mini-val" id="valGoal">Over 2.5</div>
-            <div class="mini-desc" id="descGoal">مەزەندەی AI</div>
-          </div>
-          <div class="mini-box">
-            <div class="mini-title">🚩 کۆرنەر</div>
-            <div class="mini-val" id="valCorner">8.5+</div>
-            <div class="mini-desc" id="descCorner">مەزە
+    .form-pills { display: flex; gap:
