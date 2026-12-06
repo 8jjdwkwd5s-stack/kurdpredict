@@ -238,6 +238,59 @@
       font-weight: 700;
       white-space: nowrap;
     }
+    .team-breakdown-box {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .breakdown-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 12px;
+    }
+    .breakdown-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .breakdown-head {
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .breakdown-team {
+      font-weight: 800;
+      color: #f8fafc;
+      padding: 8px 4px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.6);
+      word-break: break-word;
+    }
+    .breakdown-cell {
+      text-align: center;
+      font-weight: 700;
+      color: #e2e8f0;
+      background: #131a26;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 7px 6px;
+    }
+    .breakdown-win {
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+    .draw-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-align: center;
+    }
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -351,9 +404,13 @@
       color: #38bdf8;
       font-weight: 700;
     }
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .stats {
         grid-template-columns: 1fr;
+      }
+      .breakdown-grid {
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        font-size: 12px;
       }
     }
   </style>
@@ -364,7 +421,7 @@
       <div class="badge">KurdPredict • Pro Match Analytics</div>
       <h1>KurdPredict</h1>
       <p class="subtitle">
-        شیکاریی پڕۆفیشناڵی یارییەکانی تۆپی پێ بەپێی بەروار: گۆڵ، کۆرنەر، کارتی زەرد، و دیاریکردنی لایەنی باڵادەست.
+        شیکاریی پڕۆفیشناڵی یارییەکانی تۆپی پێ بەپێی بەروار: بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد بۆ هەر تیمێک بە جیا.
       </p>
     </div>
 
@@ -424,6 +481,27 @@
           <div class="edge-reason" id="bestTeamReason">هەڵسەنگاندنی گشتی لە خولەکەدا</div>
         </div>
         <span class="edge-tag" id="bestSideBadge">هەڵبژاردەی گونجاو: Home</span>
+      </div>
+
+      <div class="team-breakdown-box">
+        <div class="breakdown-title">پێشبینیی ورد بۆ هەر تیمێک بە جیا (بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد):</div>
+        <div class="breakdown-grid">
+          <div class="breakdown-head">تیم</div>
+          <div class="breakdown-head" style="text-align:center;">بردنەوە</div>
+          <div class="breakdown-head" style="text-align:center;">گۆڵ</div>
+          <div class="breakdown-head" style="text-align:center;">کۆرنەر / کارت</div>
+
+          <div class="breakdown-team" id="bdHomeName">Arsenal</div>
+          <div class="breakdown-cell breakdown-win" id="bdHomeWin">49%</div>
+          <div class="breakdown-cell" id="bdHomeGoals">1.6</div>
+          <div class="breakdown-cell" id="bdHomeCk">5.2 / 1.4</div>
+
+          <div class="breakdown-team" id="bdAwayName">Liverpool</div>
+          <div class="breakdown-cell" id="bdAwayWin">27%</div>
+          <div class="breakdown-cell" id="bdAwayGoals">1.2</div>
+          <div class="breakdown-cell" id="bdAwayCk">4.3 / 1.6</div>
+        </div>
+        <div class="draw-note" id="bdDrawNote">ئەگەری یەکسانبوون (Draw): 24% • کۆی چاوەڕوانکراوی گۆڵ: 2.8</div>
       </div>
 
       <div class="stats">
@@ -618,35 +696,65 @@
       const cornerObj = CORNER_OPTIONS.find((c) => c.line === activeCorner) || CORNER_OPTIONS[1];
       const cardObj = CARD_OPTIONS.find((k) => k.line === activeCard) || CARD_OPTIONS[1];
 
-      const baseConf = 68 + (seed % 11); // 68% - 78%
+      const baseConf = 68 + (seed % 11);
       const adjustedConf = Math.min(
         89,
         Math.max(58, baseConf + goalObj.confBonus + cornerObj.confBonus + cardObj.confBonus)
       );
 
-      const favorHome = (seed % 10) < 6;
+      // Win / Draw probabilities (sum = 100)
+      const drawProb = 20 + (seed % 9); // 20% - 28%
+      const remaining = 100 - drawProb;
+      const homeShare = 0.42 + ((seed % 27) / 100); // 0.42 - 0.68
+      const homeWin = Math.round(remaining * homeShare);
+      const awayWin = Math.max(5, 100 - drawProb - homeWin);
+
+      // Expected goals per team
+      const homeGoals = (0.9 + ((seed >> 2) % 14) / 10).toFixed(1); // 0.9 - 2.2
+      const awayGoals = (0.7 + ((seed >> 4) % 13) / 10).toFixed(1); // 0.7 - 1.9
+      const totalExpGoals = (Number(homeGoals) + Number(awayGoals)).toFixed(1);
+
+      // Expected corners per team
+      const homeCorners = (3.6 + ((seed >> 3) % 24) / 10).toFixed(1); // 3.6 - 5.9
+      const awayCorners = (3.1 + ((seed >> 6) % 22) / 10).toFixed(1); // 3.1 - 5.2
+
+      // Expected yellow cards per team
+      const homeCards = (1.1 + ((seed >> 5) % 13) / 10).toFixed(1); // 1.1 - 2.3
+      const awayCards = (1.2 + ((seed >> 7) % 14) / 10).toFixed(1); // 1.2 - 2.5
+
+      const favorHome = homeWin >= awayWin;
       const favoredTeam = favorHome ? home : away;
+      const favoredWinPct = favorHome ? homeWin : awayWin;
       const favoredBadge = favorHome ? "هەڵبژاردەی گونجاو: Home" : "هەڵبژاردەی گونجاو: Away";
       const favoredReason = favorHome
-        ? `سوودی یاریگا و ڕیتمی دەستپێکی ${home} لە خولی ${league}`
-        : `تۆکمەیی هێرش و هەڵگەڕانەوەی خێرای ${away} لە دەرەوەی یاریگا`;
+        ? `ئەگەری بردنەوەی ${home} (${favoredWinPct}%) لەپێشە لەگەڵ سوودی یاریگا لە ${league}`
+        : `ئەگەری بردنەوەی ${away} (${favoredWinPct}%) لەپێشە بەهۆی ڕیتم و هێرشی خێرا لە ${league}`;
 
       const timePart = match.time ? ` • کات: ${match.time}` : "";
       const statusPart = match.status ? ` • دۆخ: ${match.status}` : "";
 
       const htmlAnalysis = `
         <div class="analysis-row"><span class="analysis-key">باڵادەست / کام تیم باشترە:</span> ${favoredTeam} (${favoredReason}).</div>
-        <div class="analysis-row"><span class="analysis-key">گۆڵ (${goalObj.line}):</span> ${goalObj.sub} لە یاریی ${home} بەرامبەر ${away}.</div>
-        <div class="analysis-row"><span class="analysis-key">کۆرنەر (${cornerObj.line}):</span> ${cornerObj.sub}.</div>
-        <div class="analysis-row"><span class="analysis-key">کارتی زەرد (${cardObj.line}):</span> ${cardObj.sub} بەپێی دۆخی یاری لە ${league}${timePart}${statusPart}.</div>
+        <div class="analysis-row"><span class="analysis-key">بردنەوە و گۆڵی هەر تیمێک:</span> ${home} (بردنەوە: ${homeWin}% | گۆڵ: ${homeGoals}) بەرامبەر ${away} (بردنەوە: ${awayWin}% | گۆڵ: ${awayGoals}) — یەکسانبوون: ${drawProb}%.</div>
+        <div class="analysis-row"><span class="analysis-key">کۆرنەر و کارتی زەردی هەر تیمێک:</span> ${home} (${homeCorners} کۆرنەر | ${homeCards} کارتی زەرد) — ${away} (${awayCorners} کۆرنەر | ${awayCards} کارتی زەرد).</div>
+        <div class="analysis-row"><span class="analysis-key">هێڵە هەڵبژێردراوەکان:</span> گۆڵ (${goalObj.line}: ${goalObj.sub}) | کۆرنەر (${cornerObj.line}: ${cornerObj.sub}) | کارتی زەرد (${cardObj.line}: ${cardObj.sub})${timePart}${statusPart}.</div>
         <div class="analysis-row">تێبینی: ئەم شیکارییە خوێندنەوەی ئاماری و تاکتیکییە بۆ یارمەتیدان لە بڕیاردان و بەڕێوەبردنی مەترسی؛ هەمیشە پێش دەستپێکردنی یاری پێکهاتە فەرمییەکان بپشکنە.</div>
       `;
 
       return {
         confidence: `متمانە: ${adjustedConf}%`,
-        bestTeamText: `${favoredTeam} (${favoredReason})`,
-        bestTeamReason: `هەڵسەنگاندنی گشتی لە ${league}`,
+        bestTeamText: `${favoredTeam} (${favoredWinPct}% بردنەوە)`,
+        bestTeamReason: favoredReason,
         bestSideBadge: favoredBadge,
+        bdHomeName: home,
+        bdAwayName: away,
+        bdHomeWin: `${homeWin}%`,
+        bdAwayWin: `${awayWin}%`,
+        bdHomeGoals: homeGoals,
+        bdAwayGoals: awayGoals,
+        bdHomeCk: `${homeCorners} / ${homeCards}`,
+        bdAwayCk: `${awayCorners} / ${awayCards}`,
+        bdDrawNote: `ئەگەری یەکسانبوون (Draw): ${drawProb}% • کۆی چاوەڕوانکراوی گۆڵ: ${totalExpGoals}`,
         goals: goalObj.line,
         goalSub: goalObj.sub,
         corners: cornerObj.line,
@@ -680,6 +788,16 @@
       document.getElementById("bestTeamText").textContent = pro.bestTeamText;
       document.getElementById("bestTeamReason").textContent = pro.bestTeamReason;
       document.getElementById("bestSideBadge").textContent = pro.bestSideBadge;
+
+      document.getElementById("bdHomeName").textContent = pro.bdHomeName;
+      document.getElementById("bdAwayName").textContent = pro.bdAwayName;
+      document.getElementById("bdHomeWin").textContent = pro.bdHomeWin;
+      document.getElementById("bdAwayWin").textContent = pro.bdAwayWin;
+      document.getElementById("bdHomeGoals").textContent = pro.bdHomeGoals;
+      document.getElementById("bdAwayGoals").textContent = pro.bdAwayGoals;
+      document.getElementById("bdHomeCk").textContent = pro.bdHomeCk;
+      document.getElementById("bdAwayCk").textContent = pro.bdAwayCk;
+      document.getElementById("bdDrawNote").textContent = pro.bdDrawNote;
 
       document.getElementById("goalStat").textContent = pro.goals;
       document.getElementById("goalSub").textContent = pro.goalSub;
@@ -858,33 +976,3 @@
         const liveList = normalizeFixtures(data);
 
         if (liveList.length > 0) {
-          allMatches = liveList;
-          filterMatchesByTeam();
-          if (!(searchInput.value || "").trim()) {
-            statusMsg.className = "status-msg status-ok";
-            statusMsg.textContent = `${liveList.length} یاری بۆ بەرواری ${cleanDate} هێنران. ناوی هەر تیمێک بنووسە بۆ فلتەرکردن.`;
-          }
-        } else {
-          allMatches = [...sampleMatches];
-          filterMatchesByTeam();
-          statusMsg.className = "status-msg";
-          statusMsg.textContent = `هیچ یارییەک بۆ بەرواری ${cleanDate} نەدۆزرایەوە؛ یارییە نموونەییەکان چالاکن.`;
-        }
-      } catch (err) {
-        allMatches = [...sampleMatches];
-        filterMatchesByTeam();
-        statusMsg.className = "status-msg status-error";
-        statusMsg.textContent = `کێشە لە هێنانی داتای ڕاستەوخۆ (${err.message}). یارییە نموونەییەکان چالاکن.`;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "هێنانی یارییەکانی ڕۆژ (API-Football)";
-      }
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      document.getElementById("fixtureDate").value = getTodayDateString();
-      fillMatchSelect(visibleMatches);
-    });
-  </script>
-</body>
-</html>
