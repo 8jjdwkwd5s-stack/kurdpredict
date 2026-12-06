@@ -1,48 +1,79 @@
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
   }
 
-  const apiKey = process.env.API_FOOTBALL_KEY || process.env.FOOTBALL_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "API key is missing in Vercel environment variables" });
-  }
+  const timeZone = "Asia/Baghdad";
 
-  const now = new Date();
-  const fallbackDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(
-    now.getDate()
-  ).padStart(2, "0")}`;
+  const getBaghdadDate = () => {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+    const y = parts.find((p) => p.type === "year")?.value || "2026";
+    const m = parts.find((p) => p.type === "month")?.value || "12";
+    const d = parts.find((p) => p.type === "day")?.value || "07";
+    return `${y}-${m}-${d}`;
+  };
 
   const rawDate = typeof req.query?.date === "string" ? req.query.date.trim() : "";
-  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : fallbackDate;
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getBaghdadDate();
 
-  const rawTz = typeof req.query?.timezone === "string" ? req.query.timezone.trim() : "";
-  const safeTz = rawTz && /^[A-Za-z_/+ -]{2,50}$/.test(rawTz) ? rawTz : "Asia/Baghdad";
+  const apiKey =
+    process.env.API_FOOTBALL_KEY ||
+    process.env.FOOTBALL_API_KEY ||
+    process.env.RAPIDAPI_KEY ||
+    "";
+
+  if (!apiKey) {
+    return res.status(500).json({
+      error: "کلیلی API لە Environment Variablesـی Vercel دانەنراوە (API_FOOTBALL_KEY یان FOOTBALL_API_KEY)."
+    });
+  }
+
+  const useRapidApi = Boolean(process.env.RAPIDAPI_KEY && !process.env.API_FOOTBALL_KEY && !process.env.FOOTBALL_API_KEY);
+  const baseUrl = useRapidApi
+    ? "https://api-football-v1.p.rapidapi.com/v3/fixtures"
+    : "https://v3.football.api-sports.io/fixtures";
+
+  const headers = useRapidApi
+    ? {
+        "x-rapidapi-key": apiKey,
+        "x-rapidapi-host": "api-football-v1.p.rapidapi.com"
+      }
+    : {
+        "x-apisports-key": apiKey
+      };
 
   try {
-    const endpoint = new URL("https://v3.football.api-sports.io/fixtures");
-    endpoint.searchParams.set("date", validDate);
-    endpoint.searchParams.set("timezone", safeTz);
+    const url = `${baseUrl}?date=${encodeURIComponent(date)}&timezone=${encodeURIComponent(timeZone)}`;
+    const upstreamRes = await fetch(url, { headers });
+    const data = await upstreamRes.json();
 
-    const apiRes = await fetch(endpoint.toString(), {
-      method: "GET",
-      headers: {
-        "x-apisports-key": apiKey
-      }
-    });
+    if (!upstreamRes.ok) {
+      return res.status(upstreamRes.status).json({
+        error: data?.message || `هەڵەی API-Football (HTTP ${upstreamRes.status})`,
+        errors: data?.errors || null
+      });
+    }
 
-    const data = await apiRes.json();
-
-    if (!apiRes.ok) {
-      return res.status(apiRes.status).json({
-        error: data?.message || `API-Football error (${apiRes.status})`
+    if (data?.errors && typeof data.errors === "object" && Object.keys(data.errors).length > 0) {
+      return res.status(400).json({
+        error: Object.values(data.errors)[0],
+        errors: data.errors
       });
     }
 
     return res.status(200).json(data);
   } catch (err) {
     return res.status(500).json({
-      error: err?.message || "Failed to fetch fixtures"
+      error: err?.message || "کێشە لە پەیوەندیکردن بە سێرڤەری API-Football"
     });
   }
 }
