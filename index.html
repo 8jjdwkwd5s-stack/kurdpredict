@@ -154,8 +154,44 @@
       text-align: center;
       margin-bottom: 18px;
     }
+    .team-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .team-logo-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 6px;
+    }
+    .team-logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .team-initial {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
     #teamA, #teamB {
-      font-size: 18px;
+      font-size: 16px;
       font-weight: 800;
       word-break: break-word;
     }
@@ -258,9 +294,19 @@
         <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
       </div>
       <div class="teams">
-        <span id="teamA">Arsenal</span>
+        <div class="team-box">
+          <div class="team-logo-wrap" id="teamALogoWrap">
+            <img id="teamALogo" class="team-logo-img" alt="لۆگۆی یانەی یەکەم" />
+          </div>
+          <span id="teamA">Arsenal</span>
+        </div>
         <span class="vs">VS</span>
-        <span id="teamB">Liverpool</span>
+        <div class="team-box">
+          <div class="team-logo-wrap" id="teamBLogoWrap">
+            <img id="teamBLogo" class="team-logo-img" alt="لۆگۆی یانەی دووەم" />
+          </div>
+          <span id="teamB">Liverpool</span>
+        </div>
       </div>
       <div class="stats">
         <div class="stat-box">
@@ -286,6 +332,8 @@
       {
         home: "Arsenal",
         away: "Liverpool",
+        homeLogo: "https://media.api-sports.io/football/teams/42.png",
+        awayLogo: "https://media.api-sports.io/football/teams/40.png",
         leagueName: "Premier League",
         league: "Premier League • شیکاری نموونەیی",
         time: "19:30",
@@ -299,6 +347,8 @@
       {
         home: "Real Madrid",
         away: "Barcelona",
+        homeLogo: "https://media.api-sports.io/football/teams/541.png",
+        awayLogo: "https://media.api-sports.io/football/teams/529.png",
         leagueName: "La Liga",
         league: "La Liga • شیکاری نموونەیی",
         time: "23:00",
@@ -338,6 +388,26 @@
       return getTodayDateString();
     }
 
+    function renderTeamLogo(wrapId, imgId, teamName, logoUrl) {
+      const wrap = document.getElementById(wrapId);
+      if (!wrap) return;
+
+      const cleanName = (teamName || "Team").trim();
+      const initial = cleanName.charAt(0).toUpperCase() || "T";
+
+      if (!logoUrl) {
+        wrap.innerHTML = `<span class="team-initial">${initial}</span>`;
+        return;
+      }
+
+      wrap.innerHTML = `<img id="${imgId}" class="team-logo-img" alt="${cleanName}" />`;
+      const img = document.getElementById(imgId);
+      img.onerror = () => {
+        wrap.innerHTML = `<span class="team-initial">${initial}</span>`;
+      };
+      img.src = logoUrl;
+    }
+
     function buildSmartAnalysis(match) {
       const timePart = match.time ? ` | کات: ${match.time}` : "";
       const statusPart = match.status ? ` | دۆخ: ${match.status}` : "";
@@ -350,6 +420,8 @@
       document.getElementById("confidenceBadge").textContent = match.confidence || "متمانە: 74%";
       document.getElementById("teamA").textContent = match.home || "Home";
       document.getElementById("teamB").textContent = match.away || "Away";
+      renderTeamLogo("teamALogoWrap", "teamALogo", match.home, match.homeLogo);
+      renderTeamLogo("teamBLogoWrap", "teamBLogo", match.away, match.awayLogo);
       document.getElementById("goalStat").textContent = match.goals || "Over 2.5";
       document.getElementById("cornerStat").textContent = match.corners || "9.5+";
       document.getElementById("cardStat").textContent = match.cards || "3.5+";
@@ -448,6 +520,17 @@
 
           if (!home || !away) return null;
 
+          const homeLogo =
+            item?.teams?.home?.logo ||
+            item?.home?.logo ||
+            item?.homeTeam?.logo ||
+            "";
+          const awayLogo =
+            item?.teams?.away?.logo ||
+            item?.away?.logo ||
+            item?.awayTeam?.logo ||
+            "";
+
           const baseLeague =
             item?.league?.name ||
             item?.competition?.name ||
@@ -471,6 +554,8 @@
             id: item?.fixture?.id || item?.id || `match-${i}`,
             home,
             away,
+            homeLogo,
+            awayLogo,
             leagueName,
             league: `${leagueName} • داتای ڕاستەوخۆ`,
             time,
