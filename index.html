@@ -11,7 +11,7 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 44px;
     }
     .container {
       max-width: 840px;
@@ -39,7 +39,7 @@
     .subtitle {
       color: #94a3b8;
       font-size: 14.5px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
     .selector-box {
       background: #131a26;
@@ -66,8 +66,8 @@
     input[type="date"],
     input[type="text"],
     select {
-      flex: 1;
-      min-width: 170px;
+      flex: 1 1 200px;
+      min-width: 0;
       width: 100%;
       background: #0b0f17;
       color: #f8fafc;
@@ -76,12 +76,6 @@
       padding: 11px 13px;
       font-size: 14px;
       outline: none;
-      margin-bottom: 12px;
-    }
-    .controls-row input[type="date"],
-    .controls-row input[type="text"],
-    .controls-row select {
-      margin-bottom: 0;
     }
     input[type="date"]:focus,
     input[type="text"]:focus,
@@ -98,6 +92,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .clear-btn:hover {
       background: #334155;
@@ -124,6 +119,9 @@
       color: #34d399;
       border-color: #34d399;
     }
+    .match-select-wrap {
+      margin-bottom: 14px;
+    }
     .api-btn {
       width: 100%;
       border: none;
@@ -147,7 +145,8 @@
     .status-msg {
       font-size: 13px;
       color: #94a3b8;
-      line-height: 1.5;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
     }
     .status-error {
       color: #f87171;
@@ -205,7 +204,7 @@
       font-size: 13px;
       color: #e2e8f0;
       font-weight: 700;
-      word-break: break-word;
+      overflow-wrap: anywhere;
     }
     .top-right-meta {
       display: flex;
@@ -589,37 +588,133 @@
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge">KurdPredict • Match Center</div>
+      <div class="badge">KurdPredict • کاتی کوردستان (Asia/Baghdad)</div>
       <h1>KurdPredict</h1>
       <p class="subtitle">
-        هێنانی یارییەکان بە کاتی دروست و ناوی تەواوی تیمەکان لەگەڵ شیکاریی گۆڵ، کۆرنەر، کارتی زەرد، و ئەگەری بردنەوە.
+        هێنانی یارییەکان بە کاتی کوردستان و عێراق (`Asia/Baghdad`) و ناوی تەواوی تیمەکان لەگەڵ شیکاریی گۆڵ، کۆرنەر، کارتی زەرد، و ئەگەری بردنەوە.
       </p>
     </div>
 
     <div class="selector-box">
       <label class="selector-label" for="fixtureDate">هەڵبژاردنی بەروار (تەواوی یارییەکانی ڕۆژ):</label>
       <div class="controls-row">
-        <input type="date" id="fixtureDate" onchange="onDateChange()" />
+        <input type="date" id="fixtureDate" value="2026-12-07" onchange="onDateChange()" />
       </div>
 
       <label class="selector-label" for="leagueFilter">فلتەری خول و دەوریەکان:</label>
       <div class="controls-row">
         <select id="leagueFilter" onchange="onLeagueSelectChange()">
-          <option value="ALL">هەموو خول و دەوریەکان</option>
+          <option value="ALL">🌍 هەموو خول و دەوریەکان (4 یاری)</option>
+          <option value="Premier League (England)">Premier League (England)</option>
+          <option value="La Liga (Spain)">La Liga (Spain)</option>
+          <option value="Serie A (Italy)">Serie A (Italy)</option>
+          <option value="Bundesliga (Germany)">Bundesliga (Germany)</option>
         </select>
       </div>
 
-      <div class="league-quick-bar" id="leagueQuickBar"></div>
+      <div class="league-quick-bar" id="leagueQuickBar">
+        <button type="button" class="league-pill active" onclick="quickSelectLeague('ALL')">🌍 هەموو خولەکان</button>
+        <button type="button" class="league-pill" onclick="quickSelectLeague('Premier League')">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</button>
+        <button type="button" class="league-pill" onclick="quickSelectLeague('La Liga')">🇪🇸 La Liga</button>
+        <button type="button" class="league-pill" onclick="quickSelectLeague('Serie A')">🇮🇹 Serie A</button>
+        <button type="button" class="league-pill" onclick="quickSelectLeague('Bundesliga')">🇩🇪 Bundesliga</button>
+        <button type="button" class="league-pill" onclick="quickSelectLeague('Champions League')">🏆 Champions League</button>
+      </div>
 
       <label class="selector-label" for="teamSearch">گەڕانی خێرا بە ناوی تیم یان خول:</label>
       <div class="controls-row">
         <input
           type="text"
           id="teamSearch"
-          placeholder="ناوی تیم بنووسە بۆ دۆزینەوەی خێرا (بۆ نموونە: Arsenal, Liverpool, Real Madrid)..."
+          placeholder="ناوی تیم بنووسە بۆ دۆزینەوەی خێرا..."
           oninput="applyFilters()"
         />
         <button class="clear-btn" type="button" onclick="clearSearchAndLeague()">پاککردنەوە</button>
       </div>
 
-      <label class="selector-label" for="matchSelect">هەڵبژاردنی یاری (بە
+      <div class="match-select-wrap">
+        <label class="selector-label" for="matchSelect">هەڵبژاردنی یاری (بە ڕیزبەندیی کاتی کوردستان):</label>
+        <select id="matchSelect" onchange="changeMatch()">
+          <option value="0">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Arsenal vs Liverpool — Premier League (England) [19:30]</option>
+          <option value="1">🇪🇸 Real Madrid vs Barcelona — La Liga (Spain) [23:00]</option>
+          <option value="2">🇮🇹 Inter vs AC Milan — Serie A (Italy) [22:45]</option>
+          <option value="3">🇩🇪 Bayern Munich vs Borussia Dortmund — Bundesliga (Germany) [20:30]</option>
+        </select>
+      </div>
+
+      <button class="api-btn" id="loadFixturesBtn" type="button" onclick="loadTodayFixtures()">
+        هێنانی یارییەکانی ڕۆژ (API-Football • کاتی کوردستان)
+      </button>
+      <div class="status-msg" id="statusMsg">
+        دۆخی ئێستا: داتای نموونەیی چالاکە. بەروار هەڵبژێرە و دوگمەی سەرەوە دابگرە بۆ هێنانی هەموو یارییەکان بە کاتی کوردستان (`Asia/Baghdad`).
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="match-top">
+        <div class="league-badge-box" id="leagueBadgeBox">
+          <span class="league-emoji-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
+          <span id="leagueInfo">Premier League (England)</span>
+        </div>
+        <div class="top-right-meta">
+          <span class="match-time-pill" id="matchTimeBadge">🕒 19:30</span>
+          <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
+        </div>
+      </div>
+
+      <div class="teams">
+        <div class="team-box">
+          <span class="team-role">خاوەن یاریگا (Home)</span>
+          <div class="team-logo-wrap" id="teamALogoWrap">
+            <span class="team-initial">AR</span>
+          </div>
+          <span id="teamA">Arsenal</span>
+        </div>
+        <div class="center-match-info">
+          <span class="vs">VS</span>
+          <span class="status-chip" id="matchStatusBadge">چاوەڕوانکراو</span>
+        </div>
+        <div class="team-box">
+          <span class="team-role">میوان (Away)</span>
+          <div class="team-logo-wrap" id="teamBLogoWrap">
+            <span class="team-initial">LI</span>
+          </div>
+          <span id="teamB">Liverpool</span>
+        </div>
+      </div>
+
+      <div class="edge-banner">
+        <div>
+          <div class="edge-title">پێشبینیی لایەنی بەهێزتر بۆ بڕیاردان:</div>
+          <div class="edge-team" id="bestTeamText">Arsenal (باڵادەستیی ڕیتم و هێرش)</div>
+          <div class="edge-reason" id="bestTeamReason">خوێندنەوەی ئاماری و تاکتیکی لە خولەکەدا</div>
+        </div>
+        <span class="edge-tag" id="bestSideBadge">بژاردە: Home</span>
+      </div>
+
+      <div class="team-breakdown-box">
+        <div class="breakdown-title">خوێندنەوەی جیاوازی هەردوو تیم (بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد):</div>
+        <div class="team-cards-grid">
+          <div class="team-stat-card">
+            <div class="team-stat-header">
+              <span class="team-stat-name" id="bdHomeName">Arsenal</span>
+              <span class="win-pill" id="bdHomeWin">بردنەوە: 45%</span>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-metric">
+                <div class="mini-label">⚽ گۆڵ</div>
+                <div class="mini-val val-goal" id="bdHomeGoals">1.6</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label">🚩 کۆرنەر</div>
+                <div class="mini-val val-corner" id="bdHomeCorners">5.2</div>
+              </div>
+              <div class="mini-metric">
+                <div class="mini-label"><span class="yellow-card-icon"></span> کارت</div>
+                <div class="mini-val val-card" id="bdHomeCards">1.4</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="team-stat-card">
+            <div class="team-stat-header
