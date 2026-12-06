@@ -1,8 +1,17 @@
+<!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KurdPredict — سیستەمی یاری و ئاگادارکردنەوەی ڕۆژانە</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KurdPredict" />
+  <link
+    id="dynamic-manifest"
+    rel="manifest"
+    href="data:application/manifest+json,%7B%22name%22%3A%22KurdPredict%22%2C%22short_name%22%3A%22KurdPredict%22%2C%22start_url%22%3A%22%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f17%22%2C%22theme_color%22%3A%22%230b0f17%22%7D"
+  />
+  <title>KurdPredict — سیستەمی یاری و شیکاری</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -10,15 +19,9 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 20px 14px 48px;
+      padding: 18px 14px 44px;
     }
-    .container {
-      max-width: 860px;
-      margin: 0 auto;
-    }
-    .header {
-      margin-bottom: 18px;
-    }
+    .container { max-width: 860px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -30,1038 +33,385 @@
       font-weight: 700;
       margin-bottom: 8px;
     }
-    h1 {
-      font-size: 27px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .subtitle {
-      color: #94a3b8;
-      font-size: 14.5px;
-      line-height: 1.65;
-    }
-    .selector-box {
+    h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: #94a3b8; font-size: 14px; line-height: 1.6; margin-bottom: 16px; }
+
+    .box, .card {
       background: #131a26;
       border: 1px solid #1e293b;
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      padding: 16px;
+      margin-bottom: 14px;
     }
-    .selector-label {
+    .label {
       display: block;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       color: #cbd5e1;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
     }
-    .controls-row {
+    .row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 13px;
+      margin-bottom: 12px;
       align-items: center;
     }
-    input[type="date"],
-    input[type="text"],
-    select {
-      flex: 1 1 200px;
+    input, select {
+      flex: 1 1 190px;
       min-width: 0;
       width: 100%;
       background: #0b0f17;
       color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 11px 13px;
+      padding: 10px 12px;
       font-size: 14px;
       outline: none;
     }
-    input[type="date"]:focus,
-    input[type="text"]:focus,
-    select:focus {
-      border-color: #38bdf8;
-    }
-    .clear-btn {
+    .small-btn {
       background: #1e293b;
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 13px;
+      padding: 10px 14px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
-    .clear-btn:hover {
-      background: #334155;
-    }
-    .league-quick-bar {
+    .pills {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
-    .league-pill {
+    .pill {
       background: #0b0f17;
       color: #cbd5e1;
       border: 1px solid #334155;
       border-radius: 999px;
-      padding: 7px 13px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .league-pill.active {
+    .pill.active {
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
       border-color: #34d399;
     }
-    .pill-count {
-      background: rgba(148, 163, 184, 0.18);
-      color: #f8fafc;
+    .pill-cnt {
+      background: rgba(148, 163, 184, 0.2);
       padding: 1px 7px;
       border-radius: 999px;
       font-size: 11px;
     }
-    .league-pill.active .pill-count {
-      background: rgba(52, 211, 153, 0.25);
-      color: #6ee7b7;
-    }
-    .match-select-wrap {
-      margin-bottom: 14px;
-    }
-    .api-btn {
+    .main-btn {
       width: 100%;
       border: none;
       border-radius: 10px;
-      padding: 12px 16px;
+      padding: 12px 15px;
       font-size: 14px;
       font-weight: 700;
+      cursor: pointer;
       background: #10b981;
       color: #06281e;
-      cursor: pointer;
-      margin-bottom: 10px;
-      transition: opacity 0.2s ease, transform 0.1s ease;
+      margin-bottom: 8px;
     }
-    .api-btn:active {
-      transform: scale(0.99);
+    .main-btn.blue {
+      background: #0284c7;
+      color: #ffffff;
+      margin-top: 10px;
+      margin-bottom: 0;
     }
-    .api-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-    .status-msg {
-      font-size: 13px;
-      color: #94a3b8;
-      line-height: 1.6;
-      overflow-wrap: anywhere;
-    }
-    .status-error {
-      color: #f87171;
-    }
-    .status-ok {
-      color: #34d399;
-    }
+    .status { font-size: 12.5px; color: #94a3b8; line-height: 1.55; }
+    .status.ok { color: #34d399; }
+    .status.err { color: #f87171; }
 
-    /* Alert / Notification Center (365Scores Style) */
-    .alert-box {
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-    }
-    .alert-top-row {
+    .alert-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .alert-heading {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #f8fafc;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .alert-actions {
-      display: flex;
       gap: 8px;
       flex-wrap: wrap;
-    }
-    .alert-btn {
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .alert-btn.active-alert {
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-    .alert-btn.perm-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border-color: #334155;
-    }
-    .alert-meta-bar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      font-size: 12px;
-      color: #94a3b8;
       margin-bottom: 10px;
     }
-    .alert-select-mini {
+    .alert-title { font-size: 14px; font-weight: 800; }
+    .alert-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .sub-list { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .sub-item {
       background: #0b0f17;
-      color: #f8fafc;
       border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 5px 9px;
-      font-size: 12px;
-      font-weight: 700;
-      width: auto;
-      flex: 0 0 auto;
-    }
-    .subscribed-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .sub-chip {
-      background: #0b0f17;
-      border: 1px solid #263449;
-      color: #e2e8f0;
       border-radius: 999px;
       padding: 5px 11px;
       font-size: 12px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
-    .sub-remove {
+    .sub-x {
       background: none;
       border: none;
       color: #f87171;
       font-weight: 800;
       cursor: pointer;
-      font-size: 13px;
-      padding: 0 2px;
     }
 
-    .card {
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.3);
-    }
-    .match-top {
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
-    .league-badge-box {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+    .tag {
       background: #0b0f17;
-      border: 1px solid #263449;
-      padding: 6px 12px;
-      border-radius: 12px;
-      max-width: 100%;
-    }
-    .league-logo-img {
-      width: 22px;
-      height: 22px;
-      object-fit: contain;
-      background: #ffffff;
-      border-radius: 6px;
-      padding: 2px;
-      flex-shrink: 0;
-    }
-    .league-flag-img {
-      width: 20px;
-      height: 14px;
-      object-fit: cover;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-    .league-emoji-flag {
-      font-size: 15px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    #leagueInfo {
-      font-size: 13px;
-      color: #e2e8f0;
-      font-weight: 700;
-      overflow-wrap: anywhere;
-    }
-    .top-right-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .match-time-pill {
-      background: rgba(148, 163, 184, 0.14);
-      color: #f8fafc;
       border: 1px solid #334155;
+      border-radius: 999px;
       padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 700;
-      direction: ltr;
-    }
-    .confidence {
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
     }
+    .tag.sky { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
+
     .teams {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-align: center;
-      margin-bottom: 18px;
-      padding: 14px 10px;
       background: #0b0f17;
       border: 1px solid #1e293b;
       border-radius: 14px;
+      padding: 14px 10px;
+      margin-bottom: 14px;
     }
-    .team-box {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .team-role {
-      font-size: 11px;
-      color: #64748b;
-      font-weight: 700;
-    }
-    .team-logo-wrap {
-      width: 64px;
-      height: 64px;
-      border-radius: 16px;
+    .team-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+    .logo-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
       background: #131a26;
       border: 1px solid #334155;
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 7px;
-      flex-shrink: 0;
+      padding: 6px;
     }
-    .team-logo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-    .team-initial {
-      width: 100%;
-      height: 100%;
-      border-radius: 11px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.2));
-      color: #f8fafc;
-      font-size: 20px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    #teamA, #teamB {
-      font-size: 15.5px;
-      font-weight: 800;
-      overflow-wrap: anywhere;
-      line-height: 1.35;
-    }
-    .center-match-info {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-    .vs {
-      color: #94a3b8;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .status-chip {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
-      white-space: nowrap;
-    }
-    .edge-banner {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.14));
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; }
+    .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .vs { font-weight: 800; color: #94a3b8; }
+
+    .edge {
+      background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .edge-title {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-    .edge-team {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: #34d399;
-      overflow-wrap: anywhere;
-    }
-    .edge-reason {
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-top: 3px;
-      overflow-wrap: anywhere;
-    }
-    .edge-tag {
-      background: rgba(16, 185, 129, 0.2);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .team-breakdown-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-    .breakdown-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-    }
-    .team-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .team-stat-card {
-      background: #131a26;
-      border: 1px solid #263449;
       border-radius: 12px;
-      padding: 12px;
-      min-width: 0;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
-    .team-stat-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid #1e293b;
-      flex-wrap: wrap;
-    }
-    .team-stat-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: #f8fafc;
-      overflow-wrap: anywhere;
-    }
-    .win-pill {
-      background: rgba(52, 211, 153, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 12px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .mini-metrics {
+    .edge-main { font-size: 15px; font-weight: 800; color: #34d399; }
+    .edge-sub { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+
+    .grid-2, .grid-3 {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-      text-align: center;
-    }
-    .mini-metric {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 9px;
-      padding: 8px 4px;
-    }
-    .mini-label {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-bottom: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-    }
-    .mini-val {
-      font-size: 13.5px;
-      font-weight: 800;
-    }
-    .val-goal { color: #38bdf8; }
-    .val-corner { color: #fb923c; }
-    .val-card { color: #facc15; }
-    .draw-summary-bar {
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12px;
-      color: #cbd5e1;
-      text-align: center;
-      line-height: 1.65;
-      overflow-wrap: anywhere;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .stat-box {
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .mini-box {
       background: #0b0f17;
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 13px 12px;
+      padding: 12px;
       text-align: center;
       min-width: 0;
     }
-    .stat-label {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      font-size: 12.5px;
-      color: #cbd5e1;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .stat-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 4px;
-    }
-    .stat-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .yellow-card-icon {
-      display: inline-block;
-      width: 11px;
-      height: 15px;
-      background: #facc15;
-      border-radius: 2px;
-      border: 1px solid #eab308;
-      flex-shrink: 0;
-    }
-    .alt-lines-box {
+    .mini-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
+    .mini-val { font-size: 14.5px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
+    .mini-desc { font-size: 11px; color: #94a3b8; line-height: 1.45; }
+
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
       background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-    .alt-lines-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 12px;
-    }
-    .alt-group {
-      margin-bottom: 10px;
-    }
-    .alt-group:last-child {
-      margin-bottom: 0;
-    }
-    .alt-group-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 6px;
-      font-weight: 700;
-    }
-    .alt-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .line-chip {
-      background: #131a26;
       color: #e2e8f0;
       border: 1px solid #334155;
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
+      padding: 6px 11px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .line-chip.active {
+    .chip.active {
       background: rgba(56, 189, 248, 0.18);
       color: #38bdf8;
       border-color: #38bdf8;
     }
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 10px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-weight: 700;
-      background: #0284c7;
-      color: #ffffff;
-      cursor: pointer;
-      transition: opacity 0.2s ease, transform 0.1s ease;
-    }
-    .btn:active {
-      transform: scale(0.99);
-    }
-    .output {
+
+    .analysis {
       display: none;
-      margin-top: 14px;
+      margin-top: 12px;
       background: #0b0f17;
       border: 1px dashed #334155;
       border-radius: 12px;
-      padding: 16px;
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.8;
       color: #cbd5e1;
-      font-size: 14px;
-      line-height: 1.85;
       overflow-wrap: anywhere;
     }
-    .analysis-row {
-      margin-bottom: 10px;
-    }
-    .analysis-row:last-child {
-      margin-bottom: 0;
-      color: #94a3b8;
-      font-size: 12.5px;
-    }
-    .analysis-key {
-      color: #38bdf8;
-      font-weight: 700;
-    }
+
     @media (max-width: 600px) {
-      .team-cards-grid,
-      .stats {
-        grid-template-columns: 1fr;
-      }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="header">
-      <div class="badge">KurdPredict • سیستەمی 365Scores • کاتی کوردستان (Asia/Baghdad)</div>
-      <h1>KurdPredict</h1>
-      <p class="subtitle">
-        نیشاندانی یارییەکانی ڕۆژ لە خولە گەورەکان بە کاتی کوردستان (`Asia/Baghdad`)، ژمارەی یارییەکانی هەر خولێک، و سیستەمی ئاگادارکردنەوەی ڕۆژانە.
-      </p>
+    <div class="badge">KurdPredict • کاتی کوردستان (Asia/Baghdad)</div>
+    <h1>KurdPredict</h1>
+    <p class="subtitle">یارییەکانی ڕۆژ بە کاتی کوردستان، ژمارەی یارییەکانی هەر خولێک، شیکاریی گۆڵ و کۆرنەر و کارت، و ئاگادارکردنەوەی ڕۆژانە.</p>
+
+    <div class="box">
+      <label class="label" for="fixtureDate">بەرواری یارییەکان:</label>
+      <div class="row">
+        <input type="date" id="fixtureDate" value="2026-12-07" />
+      </div>
+
+      <label class="label" for="leagueFilter">خول و دەوریەکان (بە ژمارەی یارییەکان):</label>
+      <div class="row">
+        <select id="leagueFilter" onchange="onLeagueChange()"></select>
+      </div>
+
+      <div class="pills" id="quickLeagues"></div>
+
+      <label class="label" for="teamSearch">گەڕان بە ناوی تیم یان خول:</label>
+      <div class="row">
+        <input type="text" id="teamSearch" placeholder="ناوی تیم بنووسە..." oninput="applyFilters()" />
+        <button type="button" class="small-btn" onclick="resetFilters()">پاککردنەوە</button>
+      </div>
+
+      <label class="label" for="matchSelect">هەڵبژاردنی یاری:</label>
+      <div class="row">
+        <select id="matchSelect" onchange="onMatchChange()"></select>
+      </div>
+
+      <button type="button" class="main-btn" id="loadBtn" onclick="loadFixtures()">هێنانی یارییەکانی ڕۆژ (کاتی کوردستان)</button>
+      <div class="status" id="statusMsg">داتای نموونەیی چالاکە؛ دوگمەی سەرەوە دابگرە بۆ یارییەکانی ڕۆژ.</div>
     </div>
 
-    <div class="selector-box">
-      <label class="selector-label" for="fixtureDate">هەڵبژاردنی بەروار (تەواوی یارییەکانی ڕۆژ):</label>
-      <div class="controls-row">
-        <input type="date" id="fixtureDate" value="2026-12-07" onchange="onDateChange()" />
-      </div>
-
-      <label class="selector-label" for="leagueFilter">فلتەری خول و دەوریەکان (بە ژمارەی یارییەکانی ڕۆژ):</label>
-      <div class="controls-row">
-        <select id="leagueFilter" onchange="onLeagueSelectChange()">
-          <option value="ALL">🌍 هەموو خول و دەوریەکان</option>
-        </select>
-      </div>
-
-      <div class="league-quick-bar" id="leagueQuickBar"></div>
-
-      <label class="selector-label" for="teamSearch">گەڕانی خێرا بە ناوی تیم یان خول:</label>
-      <div class="controls-row">
-        <input
-          type="text"
-          id="teamSearch"
-          placeholder="ناوی تیم بنووسە بۆ دۆزینەوەی خێرا..."
-          oninput="applyFilters()"
-        />
-        <button class="clear-btn" type="button" onclick="clearSearchAndLeague()">پاککردنەوە</button>
-      </div>
-
-      <div class="match-select-wrap">
-        <label class="selector-label" for="matchSelect">هەڵبژاردنی یاری (بە ڕیزبەندیی کاتی کوردستان):</label>
-        <select id="matchSelect" onchange="changeMatch()"></select>
-      </div>
-
-      <button class="api-btn" id="loadFixturesBtn" type="button" onclick="loadTodayFixtures()">
-        هێنانی یارییەکانی ڕۆژ (API-Football • کاتی کوردستان)
-      </button>
-      <div class="status-msg" id="statusMsg">
-        دۆخی ئێستا: داتای نموونەیی چالاکە. بەروار هەڵبژێرە و دوگمەی سەرەوە دابگرە بۆ هێنانی هەموو یارییەکان بە کاتی کوردستان (`Asia/Baghdad`).
-      </div>
-    </div>
-
-    <div class="alert-box">
-      <div class="alert-top-row">
-        <div class="alert-heading">🔔 ناوەندی ئاگادارکردنەوەی ڕۆژانە (Daily Match Alerts)</div>
-        <div class="alert-actions">
-          <button class="alert-btn" id="toggleMatchAlertBtn" type="button" onclick="toggleCurrentMatchAlert()">
-            🔔 ئاگادارکردنەوەی ئەم یارییە
-          </button>
-          <button class="alert-btn perm-btn" id="notifPermBtn" type="button" onclick="requestNotificationPermission()">
-            مۆڵەتی ئاگادارکردنەوە
-          </button>
+    <div class="box">
+      <div class="alert-head">
+        <div class="alert-title">🔔 ئاگادارکردنەوەی ڕۆژانە</div>
+        <div class="alert-btns">
+          <button type="button" class="small-btn" id="alertToggleBtn" onclick="toggleAlert()">🔔 ئاگادارکردنەوەی یاری</button>
+          <button type="button" class="small-btn" onclick="askPerm()">مۆڵەت</button>
         </div>
       </div>
-
-      <div class="alert-meta-bar">
-        <span>کاتی ئاگادارکردنەوە پێش یاری:</span>
-        <select class="alert-select-mini" id="leadMinutesSelect" onchange="updateLeadMinutes()">
-          <option value="0">لە کاتی دەستپێکردندا (0 خولەک)</option>
+      <div class="row" style="margin-bottom: 6px;">
+        <span class="status">پێش یاری:</span>
+        <select id="leadMins" style="max-width: 210px;" onchange="changeLeadMins()">
+          <option value="0">لە کاتی دەستپێکردندا</option>
           <option value="15" selected>15 خولەک پێش یاری</option>
           <option value="30">30 خولەک پێش یاری</option>
           <option value="60">1 کاتژمێر پێش یاری</option>
         </select>
-        <span id="alertStatusNote">ئاگادارکردنەوە چاودێریی کاتی کوردستان دەکات.</span>
+        <span class="status" id="permLabel"></span>
       </div>
-
-      <div class="subscribed-list" id="subscribedAlertsList"></div>
+      <div class="sub-list" id="alertsList"></div>
     </div>
 
     <div class="card">
-      <div class="match-top">
-        <div class="league-badge-box" id="leagueBadgeBox">
-          <span class="league-emoji-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
-          <span id="leagueInfo">Premier League (England)</span>
-        </div>
-        <div class="top-right-meta">
-          <span class="match-time-pill" id="matchTimeBadge">🕒 19:30</span>
-          <span class="confidence" id="confidenceBadge">متمانە: 78%</span>
+      <div class="top-bar">
+        <span class="tag" id="leagueTag">Premier League (England)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="tag" id="timeTag">🕒 19:30</span>
+          <span class="tag sky" id="confTag">متمانە: 78%</span>
         </div>
       </div>
 
       <div class="teams">
-        <div class="team-box">
-          <span class="team-role">خاوەن یاریگا (Home)</span>
-          <div class="team-logo-wrap" id="teamALogoWrap">
-            <span class="team-initial">AR</span>
-          </div>
-          <span id="teamA">Arsenal</span>
+        <div class="team-col">
+          <div class="logo-box" id="homeLogoBox"></div>
+          <div class="team-name" id="homeName">Arsenal</div>
         </div>
-        <div class="center-match-info">
-          <span class="vs">VS</span>
-          <span class="status-chip" id="matchStatusBadge">چاوەڕوانکراو</span>
-        </div>
-        <div class="team-box">
-          <span class="team-role">میوان (Away)</span>
-          <div class="team-logo-wrap" id="teamBLogoWrap">
-            <span class="team-initial">LI</span>
-          </div>
-          <span id="teamB">Liverpool</span>
+        <div class="vs">VS</div>
+        <div class="team-col">
+          <div class="logo-box" id="awayLogoBox"></div>
+          <div class="team-name" id="awayName">Liverpool</div>
         </div>
       </div>
 
-      <div class="edge-banner">
-        <div>
-          <div class="edge-title">پێشبینیی لایەنی بەهێزتر بۆ بڕیاردان:</div>
-          <div class="edge-team" id="bestTeamText">Arsenal (باڵادەستیی ڕیتم و هێرش)</div>
-          <div class="edge-reason" id="bestTeamReason">خوێندنەوەی ئاماری و تاکتیکی لە خولەکەدا</div>
-        </div>
-        <span class="edge-tag" id="bestSideBadge">بژاردە: Home</span>
+      <div class="edge">
+        <div class="edge-main" id="edgeMain">Arsenal</div>
+        <div class="edge-sub" id="edgeSub">شیکاریی ئەگەری بردنەوە و ڕیتمی یاری</div>
       </div>
 
-      <div class="team-breakdown-box">
-        <div class="breakdown-title">خوێندنەوەی جیاوازی هەردوو تیم (بردنەوە، گۆڵ، کۆرنەر، کارتی زەرد):</div>
-        <div class="team-cards-grid">
-          <div class="team-stat-card">
-            <div class="team-stat-header">
-              <span class="team-stat-name" id="bdHomeName">Arsenal</span>
-              <span class="win-pill" id="bdHomeWin">بردنەوە: 45%</span>
-            </div>
-            <div class="mini-metrics">
-              <div class="mini-metric">
-                <div class="mini-label">⚽ گۆڵ</div>
-                <div class="mini-val val-goal" id="bdHomeGoals">1.6</div>
-              </div>
-              <div class="mini-metric">
-                <div class="mini-label">🚩 کۆرنەر</div>
-                <div class="mini-val val-corner" id="bdHomeCorners">5.2</div>
-              </div>
-              <div class="mini-metric">
-                <div class="mini-label"><span class="yellow-card-icon"></span> کارت</div>
-                <div class="mini-val val-card" id="bdHomeCards">1.4</div>
-              </div>
-            </div>
-          </div>
-
-          <div class="team-stat-card">
-            <div class="team-stat-header">
-              <span class="team-stat-name" id="bdAwayName">Liverpool</span>
-              <span class="win-pill" id="bdAwayWin">بردنەوە: 31%</span>
-            </div>
-            <div class="mini-metrics">
-              <div class="mini-metric">
-                <div class="mini-label">⚽ گۆڵ</div>
-                <div class="mini-val val-goal" id="bdAwayGoals">1.3</div>
-              </div>
-              <div class="mini-metric">
-                <div class="mini-label">🚩 کۆرنەر</div>
-                <div class="mini-val val-corner" id="bdAwayCorners">4.6</div>
-              </div>
-              <div class="mini-metric">
-                <div class="mini-label"><span class="yellow-card-icon"></span> کارت</div>
-                <div class="mini-val val-card" id="bdAwayCards">1.6</div>
-              </div>
-            </div>
-          </div>
+      <div class="grid-2">
+        <div class="mini-box">
+          <div class="mini-title" id="bdHomeTitle">Arsenal</div>
+          <div class="mini-val" id="bdHomeWin">بردنەوە: 45%</div>
+          <div class="mini-desc" id="bdHomeStats">گۆڵ: 1.6 • کۆرنەر: 5.2 • کارت: 1.4</div>
         </div>
-        <div class="draw-summary-bar" id="bdDrawNote">
-          یەکسانبوون (Draw): 24% • کۆی گۆڵ: 2.9 • کۆی کۆرنەر: 9.8 • کۆی کارت: 3.0
+        <div class="mini-box">
+          <div class="mini-title" id="bdAwayTitle">Liverpool</div>
+          <div class="mini-val" id="bdAwayWin">بردنەوە: 31%</div>
+          <div class="mini-desc" id="bdAwayStats">گۆڵ: 1.3 • کۆرنەر: 4.6 • کارت: 1.6</div>
         </div>
       </div>
 
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-label">⚽ ئەگەری گۆڵ</div>
-          <div class="stat-val" id="goalStat">Over 2.0</div>
-          <div class="stat-sub" id="goalSub">هێڵی ئاسیایی گونجاو؛ لە کاتی ٢ گۆڵ هێڵەکە دەگەڕێتەوە و لە ٣+ دەباتەوە</div>
+      <div class="grid-3">
+        <div class="mini-box">
+          <div class="mini-title">⚽ گۆڵ</div>
+          <div class="mini-val" id="goalVal">Over 2.0</div>
+          <div class="mini-desc" id="goalDesc">هێڵی گۆڵی یاری</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label">🚩 کۆرنەر</div>
-          <div class="stat-val" id="cornerStat">7.5+</div>
-          <div class="stat-sub" id="cornerSub">گونجاو بۆ هێرشی باڵەکان و فشار دروستکردن</div>
+        <div class="mini-box">
+          <div class="mini-title">🚩 کۆرنەر</div>
+          <div class="mini-val" id="cornerVal">7.5+</div>
+          <div class="mini-desc" id="cornerDesc">هێڵی کۆرنەری یاری</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-label"><span class="yellow-card-icon"></span> کارتی زەرد</div>
-          <div class="stat-val" id="cardStat">Yellow 2.5+</div>
-          <div class="stat-sub" id="cardSub">گونجاو بۆ یارییە ڕکابەری و مامناوەندەکان</div>
-        </div>
-      </div>
-
-      <div class="alt-lines-box">
-        <div class="alt-lines-title">هەڵبژاردنی هێڵەکانی تر بۆ هەمان یاری (کلیک بکە بۆ گۆڕین و بڕیاردان):</div>
-
-        <div class="alt-group">
-          <div class="alt-group-label">⚽ گۆڵ (1، 1.5، 2، 3+):</div>
-          <div class="alt-chips" id="goalChips"></div>
-        </div>
-
-        <div class="alt-group">
-          <div class="alt-group-label">🚩 کۆرنەر (Corners):</div>
-          <div class="alt-chips" id="cornerChips"></div>
-        </div>
-
-        <div class="alt-group">
-          <div class="alt-group-label"><span class="yellow-card-icon"></span> کارتی زەرد (Yellow Cards):</div>
-          <div class="alt-chips" id="cardChips"></div>
+        <div class="mini-box">
+          <div class="mini-title">🟨 کارتی زەرد</div>
+          <div class="mini-val" id="cardVal">Yellow 2.5+</div>
+          <div class="mini-desc" id="cardDesc">هێڵی کارتی زەرد</div>
         </div>
       </div>
 
-      <button class="btn" type="button" onclick="toggleAnalysis()">بینینی شیکاریی وردی یارییەکە</button>
-      <div class="output" id="analysisBox"></div>
+      <label class="label">گۆڕینی هێڵی گۆڵ:</label>
+      <div class="chips" id="goalChips"></div>
+
+      <label class="label">گۆڕینی هێڵی کۆرنەر:</label>
+      <div class="chips" id="cornerChips"></div>
+
+      <label class="label">گۆڕینی هێڵی کارتی زەرد:</label>
+      <div class="chips" id="cardChips"></div>
+
+      <button type="button" class="main-btn blue" onclick="toggleAnalysis()">شیکاریی ورد</button>
+      <div class="analysis" id="analysisBox"></div>
     </div>
   </div>
 
   <script>
-    const KURDISTAN_TIMEZONE = "Asia/Baghdad";
-    const ALERTS_STORAGE_KEY = "kurdpredict_daily_alerts_v1";
-    const LEAD_STORAGE_KEY = "kurdpredict_alert_lead_mins_v1";
+    const TZ = "Asia/Baghdad";
+    const ALERT_KEY = "kurdpredict_alerts_simple_v1";
+    const LEAD_KEY = "kurdpredict_lead_simple_v1";
 
-    function getDateKeyInKurdistan(dateInput) {
-      const dt = dateInput instanceof Date ? dateInput : new Date(dateInput);
-      if (Number.isNaN(dt.getTime())) return "2026-12-07";
-      try {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: KURDISTAN_TIMEZONE,
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit"
-        }).formatToParts(dt);
-        const y = parts.find((p) => p.type === "year")?.value;
-        const m = parts.find((p) => p.type === "month")?.value;
-        const d = parts.find((p) => p.type === "day")?.value;
-        if (y && m && d) return `${y}-${m}-${d}`;
-      } catch {}
-      const y = dt.getUTCFullYear();
-      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
-      const d = String(dt.getUTCDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function formatTimeInKurdistan(dateOrTimestampOrString, selectedFixtureDate) {
-      if (!dateOrTimestampOrString) return "--:--";
-
-      if (typeof dateOrTimestampOrString === "string" && /^\d{1,2}:\d{2}$/.test(dateOrTimestampOrString.trim())) {
-        const [h, min] = dateOrTimestampOrString.trim().split(":");
-        return `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`;
-      }
-
-      let dt;
-      if (typeof dateOrTimestampOrString === "number") {
-        dt = new Date(dateOrTimestampOrString > 9999999999 ? dateOrTimestampOrString : dateOrTimestampOrString * 1000);
-      } else {
-        dt = new Date(dateOrTimestampOrString);
-      }
-
-      if (Number.isNaN(dt.getTime())) {
-        return String(dateOrTimestampOrString);
-      }
-
-      let hm = "";
-      try {
-        hm = dt.toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-          timeZone: KURDISTAN_TIMEZONE
-        });
-      } catch {
-        hm = dt.toLocaleTimeString("en-GB", {
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false
-        });
-      }
-
-      const matchDayKey = getDateKeyInKurdistan(dt);
-      if (selectedFixtureDate && matchDayKey && matchDayKey !== selectedFixtureDate) {
-        return `${matchDayKey.slice(5)} ${hm}`;
-      }
-      return hm;
-    }
-
-    function formatStatusLabel(statusShort) {
-      const code = (statusShort || "NS").toUpperCase();
-      if (["1H", "2H", "HT", "ET", "P", "LIVE"].includes(code)) {
-        return `ڕاستەوخۆ (${code})`;
-      }
-      if (["FT", "AET", "PEN"].includes(code)) {
-        return `تەواوبوو (${code})`;
-      }
-      if (["PST", "CANC", "ABD", "AWD", "WO"].includes(code)) {
-        return `دواخراو (${code})`;
-      }
-      return "چاوەڕوانکراو";
-    }
-
-    const sampleMatches = [
-      {
-        id: "sample-1",
-        home: "Arsenal",
-        away: "Liverpool",
-        homeLogo: "https://media.api-sports.io/football/teams/42.png",
-        awayLogo: "https://media.api-sports.io/football/teams/40.png",
-        leagueLogo: "https://media.api-sports.io/football/leagues/39.png",
-        leagueFlag: "https://media.api-sports.io/flags/gb.svg",
-        country: "England",
-        leagueName: "Premier League (England)",
-        time: "19:30",
-        status: "NS"
-      },
-      {
-        id: "sample-2",
-        home: "Real Madrid",
-        away: "Barcelona",
-        homeLogo: "https://media.api-sports.io/football/teams/541.png",
-        awayLogo: "https://media.api-sports.io/football/teams/529.png",
-        leagueLogo: "https://media.api-sports.io/football/leagues/140.png",
-        leagueFlag: "https://media.api-sports.io/flags/es.svg",
-        country: "Spain",
-        leagueName: "La Liga (Spain)",
-        time: "23:00",
-        status: "NS"
-      },
-      {
-        id: "sample-3",
-        home: "Inter",
-        away: "AC Milan",
-        homeLogo: "https://media.api-sports.io/football/teams/505.png",
-        awayLogo: "https://media.api-sports.io/football/teams/489.png",
-        leagueLogo: "https://media.api-sports.io/football/leagues/135.png",
-        leagueFlag: "https://media.api-sports.io/flags/it.svg",
-        country: "Italy",
-        leagueName: "Serie A (Italy)",
-        time: "22:45",
-        status: "NS"
-      },
-      {
-        id: "sample-4",
-        home: "Bayern Munich",
-        away: "Borussia Dortmund",
-        homeLogo: "https://media.api-sports.io/football/teams/157.png",
-        awayLogo: "https://media.api-sports.io/football/teams/165.png",
-        leagueLogo: "https://media.api-sports.io/football/leagues/78.png",
-        leagueFlag: "https://media.api-sports.io/flags/de.svg",
-        country: "Germany",
-        leagueName: "Bundesliga (Germany)",
-        time: "20:30",
-        status: "NS"
-      }
+    const SAMPLE = [
+      { home: "Arsenal", away: "Liverpool", homeLogo: "https://media.api-sports.io/football/teams/42.png", awayLogo: "https://media.api-sports.io/football/teams/40.png", leagueName: "Premier League (England)", time: "19:30" },
+      { home: "Real Madrid", away: "Barcelona", homeLogo: "https://media.api-sports.io/football/teams/541.png", awayLogo: "https://media.api-sports.io/football/teams/529.png", leagueName: "La Liga (Spain)", time: "23:00" },
+      { home: "Inter", away: "AC Milan", homeLogo: "https://media.api-sports.io/football/teams/505.png", awayLogo: "https://media.api-sports.io/football/teams/489.png", leagueName: "Serie A (Italy)", time: "22:45" },
+      { home: "Bayern Munich", away: "Borussia Dortmund", homeLogo: "https://media.api-sports.io/football/teams/157.png", awayLogo: "https://media.api-sports.io/football/teams/165.png", leagueName: "Bundesliga (Germany)", time: "20:30" }
     ];
 
-    const COUNTRY_EMOJI_MAP = {
-      England: "🏴󠁧󠁢󠁥󠁮󠁧󠁿",
-      Scotland: "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
-      Wales: "🏴󠁧󠁢󠁷󠁬󠁳󠁿",
-      Spain: "🇪🇸",
-      Italy: "🇮🇹",
-      Germany: "🇩🇪",
-      France: "🇫🇷",
-      Netherlands: "🇳🇱",
-      Portugal: "🇵🇹",
-      Turkey: "🇹🇷",
-      Brazil: "🇧🇷",
-      Argentina: "🇦🇷",
-      Chile: "🇨🇱",
-      "Saudi-Arabia": "🇸🇦",
-      Iraq: "🇮🇶",
-      World: "🌍"
-    };
-
-    const QUICK_LEAGUES = [
+    const LEAGUES = [
       { key: "ALL", label: "🌍 هەموو خولەکان" },
       { key: "Premier League", label: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League" },
       { key: "La Liga", label: "🇪🇸 La Liga" },
@@ -1070,33 +420,300 @@
       { key: "Champions League", label: "🏆 Champions League" }
     ];
 
-    const GOAL_OPTIONS = [
-      { line: "Over 1.0", sub: "ئەگەری بەرزی تۆمارکردنی لانی کەم ١ گۆڵ (گەڕانەوەی پارە لە کاتی ١ گۆڵ)", confBonus: 6 },
-      { line: "Over 1.5", sub: "گونجاو بۆ یارییە مامناوەند و هێرشبەرەکان (٢ گۆڵ یان زیاتر)", confBonus: 3 },
-      { line: "Over 2.0", sub: "هێڵی ئاسیایی گونجاو؛ لە کاتی ٢ گۆڵ هێڵەکە دەگەڕێتەوە و لە ٣+ دەباتەوە", confBonus: 0 },
-      { line: "Over 3.0+", sub: "هێڵی بەرز بۆ یارییەکانی زۆر هێرشبەر و خێرا (٣ گۆڵ و زیاتر)", confBonus: -4 }
-    ];
+    const GOAL_LINES = ["Over 1.0", "Over 1.5", "Over 2.0", "Over 3.0+"];
+    const CORNER_LINES = ["6.5+", "7.5+", "8.5+", "9.5+"];
+    const CARD_LINES = ["Yellow 1.5+", "Yellow 2.5+", "Yellow 3.5+"];
 
-    const CORNER_OPTIONS = [
-      { line: "6.5+", sub: "هێڵی کەم بۆ کۆرنەری یاری", confBonus: 5 },
-      { line: "7.5+", sub: "گونجاو بۆ هێرشی باڵەکان و فشار دروستکردن", confBonus: 2 },
-      { line: "8.5+", sub: "پێویستی بە ڕیتمی هێرشبەری بەردەوام لە هەردوو لا", confBonus: -1 },
-      { line: "9.5+", sub: "هێڵی بەرز؛ پێویستی بە کۆرنەری زۆر لە باڵەکان هەیە", confBonus: -4 }
-    ];
+    let allMatches = [...SAMPLE];
+    let filteredMatches = [...SAMPLE];
+    let current = SAMPLE[0];
+    let selectedLeague = "ALL";
+    let lines = { goal: "Over 2.0", corner: "7.5+", card: "Yellow 2.5+" };
+    let alerts = [];
+    let leadMins = 15;
+    let fired = new Set();
 
-    const CARD_OPTIONS = [
-      { line: "Yellow 1.5+", sub: "هێڵی کەم بۆ کارتی زەرد لە یارییە کێبڕکێدارەکان", confBonus: 5 },
-      { line: "Yellow 2.5+", sub: "گونجاو بۆ یارییە ڕکابەری و مامناوەندەکان", confBonus: 1 },
-      { line: "Yellow 3.5+", sub: "بەرز؛ گونجاو بۆ یاریی توند، دێربی، یان هەستیار", confBonus: -3 }
-    ];
+    const $ = (id) => document.getElementById(id);
+    const setTxt = (id, v) => { if ($(id)) $(id).textContent = v; };
 
-    let allMatches = [...sampleMatches];
-    let visibleMatches = [...sampleMatches];
-    let currentMatch = null;
-    let selectedLeagueKey = "ALL";
-    let selectedLines = { goal: "Over 2.0", corner: "7.5+", card: "Yellow 2.5+" };
-    let savedAlerts = [];
-    let leadMinutes = 15;
-    let triggeredAlertKeys = new Set();
+    function todayKurdistan() {
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+      return `${p.find(x => x.type === "year").value}-${p.find(x => x.type === "month").value}-${p.find(x => x.type === "day").value}`;
+    }
 
-    function
+    function timeKurdistan(raw) {
+      if (!raw) return "--:--";
+      if (/^\d{1,2}:\d{2}$/.test(String(raw).trim())) return String(raw).trim().padStart(5, "0");
+      const dt = new Date(typeof raw === "number" && raw < 1e12 ? raw * 1000 : raw);
+      if (Number.isNaN(dt.getTime())) return "--:--";
+      return dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: TZ });
+    }
+
+    function seedOf(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+      return Math.abs(h);
+    }
+
+    function logoHtml(name, url) {
+      const init = (name || "T").slice(0, 2).toUpperCase();
+      if (!url) return `<span style="font-weight:800;">${init}</span>`;
+      return `<img src="${url}" alt="${name}" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=\\'font-weight:800;\\'>${init}</span>'" />`;
+    }
+
+    function renderChips(id, list, active, key) {
+      $(id).innerHTML = "";
+      list.forEach((item) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `chip${item === active ? " active" : ""}`;
+        b.textContent = item;
+        b.onclick = () => {
+          lines[key] = item;
+          renderMatch(current);
+        };
+        $(id).appendChild(b);
+      });
+    }
+
+    function renderMatch(m) {
+      if (!m) return;
+      current = m;
+      const s = seedOf(`${m.home}|${m.away}|${m.leagueName}|${m.time}`);
+      const draw = 20 + (s % 9);
+      const homeWin = Math.round((100 - draw) * (0.42 + ((s % 27) / 100)));
+      const awayWin = Math.max(5, 100 - draw - homeWin);
+      const hG = (0.9 + ((s >> 2) % 14) / 10).toFixed(1);
+      const aG = (0.7 + ((s >> 4) % 13) / 10).toFixed(1);
+      const hC = (3.6 + ((s >> 3) % 24) / 10).toFixed(1);
+      const aC = (3.1 + ((s >> 6) % 22) / 10).toFixed(1);
+      const hK = (1.1 + ((s >> 5) % 13) / 10).toFixed(1);
+      const aK = (1.2 + ((s >> 7) % 14) / 10).toFixed(1);
+      const best = homeWin >= awayWin ? `${m.home} (${homeWin}%)` : `${m.away} (${awayWin}%)`;
+      const conf = Math.min(89, Math.max(60, 68 + (s % 12)));
+
+      setTxt("leagueTag", m.leagueName);
+      setTxt("timeTag", `🕒 ${m.time || "--:--"}`);
+      setTxt("confTag", `متمانە: ${conf}%`);
+      setTxt("homeName", m.home);
+      setTxt("awayName", m.away);
+      $("homeLogoBox").innerHTML = logoHtml(m.home, m.homeLogo);
+      $("awayLogoBox").innerHTML = logoHtml(m.away, m.awayLogo);
+
+      setTxt("edgeMain", `بژاردەی بەهێزتر: ${best}`);
+      setTxt("edgeSub", `یەکسانبوون: ${draw}% • کۆی گۆڵی مەزەندەکراو: ${(Number(hG) + Number(aG)).toFixed(1)}`);
+
+      setTxt("bdHomeTitle", m.home);
+      setTxt("bdHomeWin", `بردنەوە: ${homeWin}%`);
+      setTxt("bdHomeStats", `گۆڵ: ${hG} • کۆرنەر: ${hC} • کارت: ${hK}`);
+
+      setTxt("bdAwayTitle", m.away);
+      setTxt("bdAwayWin", `بردنەوە: ${awayWin}%`);
+      setTxt("bdAwayStats", `گۆڵ: ${aG} • کۆرنەر: ${aC} • کارت: ${aK}`);
+
+      setTxt("goalVal", lines.goal);
+      setTxt("goalDesc", "هەڵبژاردنی هێڵی گۆڵ");
+      setTxt("cornerVal", lines.corner);
+      setTxt("cornerDesc", "هەڵبژاردنی هێڵی کۆرنەر");
+      setTxt("cardVal", lines.card);
+      setTxt("cardDesc", "هەڵبژاردنی هێڵی کارتی زەرد");
+
+      renderChips("goalChips", GOAL_LINES, lines.goal, "goal");
+      renderChips("cornerChips", CORNER_LINES, lines.corner, "corner");
+      renderChips("cardChips", CARD_LINES, lines.card, "card");
+
+      $("analysisBox").innerHTML = `
+        <div><b>یاری:</b> ${m.home} vs ${m.away} (${m.leagueName})</div>
+        <div><b>کاتی کوردستان:</b> ${m.time || "--:--"} • <b>لایەنی بەهێزتر:</b> ${best}</div>
+        <div><b>هێڵەکان:</b> گۆڵ (${lines.goal}) • کۆرنەر (${lines.corner}) • کارت (${lines.card})</div>
+      `;
+      syncAlertBtn();
+    }
+
+    function countForLeague(key) {
+      if (key === "ALL") return allMatches.length;
+      return allMatches.filter(m => m.leagueName.toLowerCase().includes(key.toLowerCase())).length;
+    }
+
+    function rebuildLeagues() {
+      const map = new Map();
+      allMatches.forEach(m => map.set(m.leagueName, (map.get(m.leagueName) || 0) + 1));
+      $("leagueFilter").innerHTML = `<option value="ALL">🌍 هەموو خولەکان (${allMatches.length} یاری)</option>` +
+        Array.from(map.entries()).map(([k, v]) => `<option value="${k}">${k} (${v} یاری)</option>`).join("");
+      $("leagueFilter").value = selectedLeague;
+
+      $("quickLeagues").innerHTML = "";
+      LEAGUES.forEach(l => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const active = l.key === "ALL" ? selectedLeague === "ALL" : selectedLeague.toLowerCase().includes(l.key.toLowerCase());
+        b.className = `pill${active ? " active" : ""}`;
+        b.innerHTML = `${l.label} <span class="pill-cnt">${countForLeague(l.key)}</span>`;
+        b.onclick = () => {
+          selectedLeague = l.key === "ALL" ? "ALL" : (Array.from($("leagueFilter").options).find(o => o.value.toLowerCase().includes(l.key.toLowerCase()))?.value || l.key);
+          applyFilters();
+        };
+        $("quickLeagues").appendChild(b);
+      });
+    }
+
+    function onLeagueChange() {
+      selectedLeague = $("leagueFilter").value || "ALL";
+      applyFilters();
+    }
+
+    function resetFilters() {
+      $("teamSearch").value = "";
+      selectedLeague = "ALL";
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = ($("teamSearch").value || "").trim().toLowerCase();
+      filteredMatches = allMatches.filter(m => {
+        const okL = selectedLeague === "ALL" || m.leagueName.toLowerCase().includes(selectedLeague.toLowerCase());
+        const okQ = !q || m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.leagueName.toLowerCase().includes(q);
+        return okL && okQ;
+      });
+      rebuildLeagues();
+      $("matchSelect").innerHTML = filteredMatches.length
+        ? filteredMatches.map((m, i) => `<option value="${i}">${m.home} vs ${m.away} [${m.time || "--:--"}]</option>`).join("")
+        : `<option value="">هیچ یارییەک نەدۆزرایەوە</option>`;
+      renderMatch(filteredMatches[0] || null);
+    }
+
+    function onMatchChange() {
+      const idx = Number($("matchSelect").value);
+      if (!Number.isNaN(idx) && filteredMatches[idx]) renderMatch(filteredMatches[idx]);
+    }
+
+    function toggleAnalysis() {
+      $("analysisBox").style.display = $("analysisBox").style.display === "block" ? "none" : "block";
+    }
+
+    async function loadFixtures() {
+      const d = $("fixtureDate").value || todayKurdistan();
+      $("loadBtn").disabled = true;
+      setTxt("statusMsg", `خەریکی هێنانی یارییەکانی ${d} بە کاتی کوردستان...`);
+      try {
+        const res = await fetch(`/api/fixtures?date=${encodeURIComponent(d)}&timezone=${encodeURIComponent(TZ)}`);
+        const data = await res.json();
+        if (!res.ok || data?.error) throw new Error(data?.error || `HTTP ${res.status}`);
+        const list = (data.response || []).map(x => ({
+          home: x?.teams?.home?.name,
+          away: x?.teams?.away?.name,
+          homeLogo: x?.teams?.home?.logo || "",
+          awayLogo: x?.teams?.away?.logo || "",
+          leagueName: `${x?.league?.name || "Football"}${x?.league?.country ? ` (${x.league.country})` : ""}`,
+          time: timeKurdistan(x?.fixture?.date || x?.fixture?.timestamp)
+        })).filter(x => x.home && x.away).sort((a, b) => a.time.localeCompare(b.time));
+
+        if (list.length) {
+          allMatches = list;
+          applyFilters();
+          $("statusMsg").className = "status ok";
+          setTxt("statusMsg", `${list.length} یاری بۆ ${d} بە کاتی کوردستان هێنران.`);
+        } else {
+          allMatches = [...SAMPLE];
+          applyFilters();
+          setTxt("statusMsg", `هیچ یارییەک بۆ ${d} نەدۆزرایەوە؛ داتای نموونەیی چالاکە.`);
+        }
+      } catch (e) {
+        allMatches = [...SAMPLE];
+        applyFilters();
+        $("statusMsg").className = "status err";
+        setTxt("statusMsg", `هەڵە: ${e.message}`);
+      } finally {
+        $("loadBtn").disabled = false;
+      }
+    }
+
+    function loadAlerts() {
+      try { alerts = JSON.parse(localStorage.getItem(ALERT_KEY) || "[]"); } catch { alerts = []; }
+      try { leadMins = Number(localStorage.getItem(LEAD_KEY) || 15); } catch { leadMins = 15; }
+      $("leadMins").value = String(leadMins);
+      renderAlerts();
+    }
+
+    function alertKey(m) {
+      return `${$("fixtureDate").value || todayKurdistan()}|${m.home}|${m.away}|${m.time}`;
+    }
+
+    function syncAlertBtn() {
+      if (!current) return;
+      const exists = alerts.some(a => a.key === alertKey(current));
+      setTxt("alertToggleBtn", exists ? "✅ ئاگاداری چالاکە" : "🔔 ئاگادارکردنەوەی یاری");
+    }
+
+    function toggleAlert() {
+      if (!current) return;
+      const k = alertKey(current);
+      if (alerts.some(a => a.key === k)) {
+        alerts = alerts.filter(a => a.key !== k);
+      } else {
+        alerts.push({ key: k, date: $("fixtureDate").value || todayKurdistan(), label: `${current.home} vs ${current.away}`, time: current.time || "--:--" });
+      }
+      localStorage.setItem(ALERT_KEY, JSON.stringify(alerts));
+      renderAlerts();
+      syncAlertBtn();
+    }
+
+    function changeLeadMins() {
+      leadMins = Number($("leadMins").value || 15);
+      localStorage.setItem(LEAD_KEY, String(leadMins));
+      renderAlerts();
+    }
+
+    async function askPerm() {
+      if (typeof Notification !== "undefined") await Notification.requestPermission();
+      renderAlerts();
+    }
+
+    function renderAlerts() {
+      const p = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+      setTxt("permLabel", `مۆڵەت: ${p}`);
+      $("alertsList").innerHTML = "";
+      alerts.forEach(a => {
+        const el = document.createElement("span");
+        el.className = "sub-item";
+        el.innerHTML = `<span>🔔 ${a.label} (${a.time})</span>`;
+        const x = document.createElement("button");
+        x.type = "button";
+        x.className = "sub-x";
+        x.textContent = "×";
+        x.onclick = () => {
+          alerts = alerts.filter(item => item.key !== a.key);
+          localStorage.setItem(ALERT_KEY, JSON.stringify(alerts));
+          renderAlerts();
+          syncAlertBtn();
+        };
+        el.appendChild(x);
+        $("alertsList").appendChild(el);
+      });
+    }
+
+    function checkAlerts() {
+      const parts = new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date());
+      const nowM = Number(parts.find(x => x.type === "hour").value) * 60 + Number(parts.find(x => x.type === "minute").value);
+      const dKey = todayKurdistan();
+      alerts.forEach(a => {
+        if (a.date !== dKey || !/^\d{2}:\d{2}$/.test(a.time)) return;
+        const [hh, mm] = a.time.split(":").map(Number);
+        const id = `${a.key}|${leadMins}`;
+        if (!fired.has(id) && Math.abs(nowM - (hh * 60 + mm - leadMins)) <= 1) {
+          fired.add(id);
+          const txt = `⚽ ${a.label} لە کاتژمێر ${a.time} (کاتی کوردستان) دەست پێ دەکات.`;
+          if (typeof Notification !== "undefined" && Notification.permission === "granted") new Notification("KurdPredict", { body: txt });
+          setTxt("statusMsg", `🔔 ${txt}`);
+        }
+      });
+    }
+
+    $("fixtureDate").value = todayKurdistan();
+    loadAlerts();
+    applyFilters();
+    checkAlerts();
+    setInterval(checkAlerts, 30000);
+  </script>
+</body>
+</html>
