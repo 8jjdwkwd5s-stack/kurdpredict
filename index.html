@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="KurdPredict AI" />
-  <title>KurdPredict AI — سیستەمی ڕۆژانەی 365Scores و پێشبینیی AI</title>
+  <title>KurdPredict AI — یاریی ڕۆژانە و خشتەی هەفتانە</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -52,8 +52,14 @@
       margin-bottom: 12px;
       align-items: center;
     }
+    .date-pair {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
     input, select {
-      flex: 1 1 190px;
+      flex: 1 1 180px;
       min-width: 0;
       width: 100%;
       background: #0b0f17;
@@ -75,8 +81,8 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .small-btn.quick-active {
-      background: rgba(56, 189, 248, 0.18);
+    .small-btn.active-mode {
+      background: rgba(56, 189, 248, 0.2);
       color: #38bdf8;
       border-color: #38bdf8;
     }
@@ -110,7 +116,7 @@
     }
     .status { font-size: 12.5px; color: #94a3b8; line-height: 1.55; }
     .status.ok { color: #34d399; }
-    .status.err { color: #f87171; }
+    .status.warn { color: #fbbf24; }
 
     .section-title {
       font-size: 14.5px;
@@ -207,7 +213,14 @@
       flex-shrink: 0;
     }
     .fx-team span { overflow-wrap: anywhere; }
-    .fx-center { text-align: center; min-width: 84px; }
+    .fx-center { text-align: center; min-width: 98px; }
+    .fx-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 2px;
+      direction: ltr;
+    }
     .fx-time {
       font-size: 13px;
       font-weight: 800;
@@ -525,28 +538,35 @@
     }
 
     @media (max-width: 600px) {
-      .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .grid-3, .form-grid, .date-pair { grid-template-columns: 1fr; }
       .fx-odds-row { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • ئەکتیڤ بۆ هەموو ڕۆژێک (365Scores Style) • کاتی کوردستان</div>
+    <div class="badge">KurdPredict AI • یاریی ڕۆژانە + مەودای هەفتەیەک یان زیاتر • کاتی کوردستان</div>
     <h1>KurdPredict AI</h1>
-    <p class="subtitle">سیستەمی بەردەوام و ئەکتیڤ بۆ هەموو ڕۆژێک بە کاتی کوردستان (Asia/Baghdad)، پێشبینیی AI، ئاستی ٥ یاریی پێشوو، ئامار، و ئاگادارکردنەوەی یاری و گۆڵ.</p>
+    <p class="subtitle">یاریی ڕۆژانە هەمیشە ئەکتیڤە و دەتوانیت خشتەی یارییەکان بۆ **١ ڕۆژ، ٧ ڕۆژ (هەفتەیەک)، ١٤ ڕۆژ، یان هەر ماوەیەک** دیاری بکەیت و بیبینیت.</p>
 
     <div class="box">
-      <label class="label" for="fixtureDate">هەڵبژاردنی ڕۆژ (هەموو ڕۆژێک ئەکتیڤە):</label>
+      <label class="label">هەڵبژاردنی ماوەی بینینی یارییەکان:</label>
       <div class="row">
-        <input type="date" id="fixtureDate" onchange="loadFixtures()" />
+        <button type="button" class="small-btn active-mode" id="mode1Btn" onclick="setRangeMode(1)">تەنها ١ ڕۆژ</button>
+        <button type="button" class="small-btn" id="mode7Btn" onclick="setRangeMode(7)">٧ ڕۆژ (١ هەفتە)</button>
+        <button type="button" class="small-btn" id="mode14Btn" onclick="setRangeMode(14)">١٤ ڕۆژ (٢ هەفتە)</button>
+        <button type="button" class="small-btn" onclick="jumpToDate('2026-12-26')">26/12/2026</button>
       </div>
 
-      <div class="row" style="margin-bottom: 12px;">
-        <button type="button" class="small-btn" id="qTodayBtn" onclick="jumpDate(0)">ئەمڕۆ</button>
-        <button type="button" class="small-btn" id="qTomorrowBtn" onclick="jumpDate(1)">سبەی</button>
-        <button type="button" class="small-btn" id="qDec8Btn" onclick="jumpSpecificDate('2026-12-08')">8/12/2026 (UCL)</button>
-        <button type="button" class="small-btn" id="qDec26Btn" onclick="jumpSpecificDate('2026-12-26')">26/12/2026</button>
+      <div class="date-pair">
+        <div>
+          <label class="label" for="startDate">لە بەرواری (کاتی کوردستان):</label>
+          <input type="date" id="startDate" onchange="onManualDateChange()" />
+        </div>
+        <div>
+          <label class="label" for="endDate">تا بەرواری (بۆ هەفتەیەک یان زیاتر):</label>
+          <input type="date" id="endDate" onchange="onManualDateChange()" />
+        </div>
       </div>
 
       <label class="label" for="leagueFilter">فلتەر لەناو خولە هەڵبژێردراوەکان:</label>
@@ -560,13 +580,13 @@
         <button type="button" class="small-btn" onclick="resetFilters()">پاککردنەوە</button>
       </div>
 
-      <button type="button" class="main-btn" id="loadBtn" onclick="loadFixtures()">نوێکردنەوەی خشتەی ڕۆژ</button>
-      <div class="status" id="statusMsg">خەریکی چالاککردنی خشتەی ڕۆژ...</div>
+      <button type="button" class="main-btn" id="loadBtn" onclick="loadFixturesRange()">هێنانی یارییەکان بۆ ماوەی دیاریکراو</button>
+      <div class="status" id="statusMsg">خەریکی چالاککردنی خشتەی یارییەکان...</div>
     </div>
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 خولی و یارییەکانی ڕۆژ (<span id="activeDayLabel"></span>)</span>
+        <span>🏆 خشتەی یارییەکان (<span id="rangeSummaryLabel"></span>)</span>
         <span class="status" id="totalMatchesBadge">0 یاری</span>
       </div>
       <div id="leaguesContainer"></div>
@@ -598,6 +618,7 @@
       <div class="top-bar">
         <span class="tag" id="leagueTag">UEFA Champions League</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span class="tag" id="matchDateTag">📅 --</span>
           <span class="tag" id="timeTag">🕒 23:00</span>
           <span class="tag sky" id="confTag">متمانەی AI: 84%</span>
         </div>
@@ -705,9 +726,9 @@
 
   <script>
     const TZ = "Asia/Baghdad";
-    const ALERT_KEY = "kurdpredict_v6_alerts";
-    const GOAL_ALERT_KEY = "kurdpredict_v6_goal_alerts";
-    const LEAD_KEY = "kurdpredict_v6_lead";
+    const ALERT_KEY = "kurdpredict_v7_alerts";
+    const GOAL_ALERT_KEY = "kurdpredict_v7_goal_alerts";
+    const LEAD_KEY = "kurdpredict_v7_lead";
 
     const ALLOWED_LEAGUE_PATTERNS = [
       "champions league", "premier league", "la liga", "serie a",
@@ -805,51 +826,37 @@
       }
     };
 
-    const PINNED_DATES = {
-      "2026-12-08": [
-        { id: "ucl-08-1", home: "Villarreal", away: "Sabah FK", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "20:45", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-2", home: "Viking FK", away: "Feyenoord", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "20:45", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-3", home: "FC Barcelona", away: "Manchester City", homeLogo: "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/paYnEE8hcrP96neHRNofhQ_500x500.png", awayLogo: "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/z44l-a0W1v5FmgPnemV6Xw_500x500.png", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-4", home: "FC Bayern Munich", away: "SK Slavia Prague", homeLogo: "https://ssl.gstatic.com/onebox/media/sports/logos/optimized/-_cmntP5q_pHL7g5LfkRiw_500x500.png", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-5", home: "Aston Villa", away: "Paris Saint-Germain", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-6", home: "AS Roma", away: "Sporting CP", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-7", home: "Manchester United", away: "RB Leipzig", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-8", home: "AEK Athens", away: "Galatasaray", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null },
-        { id: "ucl-08-9", home: "Napoli", away: "Club Brugge", homeLogo: "", awayLogo: "", leagueName: "UEFA Champions League (Matchday 6)", leagueLogo: "https://media.api-sports.io/football/leagues/2.png", time: "23:00", status: "NS", homeGoals: null, awayGoals: null }
-      ]
-    };
-
     function seedOf(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
       return Math.abs(h);
     }
 
-    function generateActiveDaySchedule(dateStr) {
-      if (PINNED_DATES[dateStr]) return [...PINNED_DATES[dateStr]];
+    function generateDayMatches(dateStr) {
       const dt = new Date(`${dateStr}T12:00:00Z`);
-      const dow = Number.isNaN(dt.getTime()) ? 2 : dt.getUTCDay(); // 0=Sun..6=Sat
-      const s = seedOf(`schedule_${dateStr}`);
+      const dow = Number.isNaN(dt.getTime()) ? 1 : dt.getUTCDay();
+      const s = seedOf(`day_${dateStr}`);
       const out = [];
 
-      const activeKeys = [];
-      if (dow === 2 || dow === 3) activeKeys.push("ucl");
+      const keys = [];
+      if (dow === 2 || dow === 3) keys.push("ucl");
       if (dow === 6 || dow === 0) {
-        activeKeys.push("epl", "laliga", "seriea", "bundesliga", "superlig", "portugal", "iraq");
+        keys.push("epl", "laliga", "seriea", "bundesliga", "superlig", "portugal", "iraq");
       } else if (dow === 1 || dow === 5) {
-        activeKeys.push("laliga", "seriea", "bundesliga", "superlig", "portugal", "iraq");
+        keys.push("laliga", "seriea", "bundesliga", "superlig", "portugal", "iraq");
       } else {
-        activeKeys.push("epl", "seriea", "superlig", "iraq");
+        keys.push("epl", "seriea", "superlig", "iraq");
       }
 
-      activeKeys.forEach((k, lIdx) => {
+      keys.forEach((k, lIdx) => {
         const lg = LEAGUE_POOL[k];
-        const pairCount = (dow === 6 || dow === 0) ? 2 : 1;
-        for (let p = 0; p < pairCount; p++) {
+        const count = (dow === 6 || dow === 0) ? 2 : 1;
+        for (let p = 0; p < count; p++) {
           const pair = lg.pairs[(s + lIdx * 3 + p) % lg.pairs.length];
           const tm = lg.times[(s + lIdx + p) % lg.times.length];
           out.push({
             id: `${dateStr}-${k}-${p}`,
+            date: dateStr,
             home: pair[0],
             away: pair[1],
             homeLogo: "",
@@ -864,7 +871,24 @@
         }
       });
 
-      return out.sort((a, b) => a.time.localeCompare(b.time));
+      return out.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+    }
+
+    function enumerateDates(startStr, endStr) {
+      const sDt = new Date(`${startStr}T12:00:00Z`);
+      const eDt = new Date(`${endStr}T12:00:00Z`);
+      if (Number.isNaN(sDt.getTime()) || Number.isNaN(eDt.getTime())) return [todayKurdistan()];
+      const fromDt = sDt <= eDt ? sDt : eDt;
+      const toDt = sDt <= eDt ? eDt : sDt;
+      const list = [];
+      const cur = new Date(fromDt.getTime());
+      let guard = 0;
+      while (cur <= toDt && guard < 31) {
+        list.push(cur.toISOString().slice(0, 10));
+        cur.setUTCDate(cur.getUTCDate() + 1);
+        guard++;
+      }
+      return list.length ? list : [todayKurdistan()];
     }
 
     const GOAL_LINES = ["Over 1.5", "Over 2.0", "Over 2.5", "Over 3.0+"];
@@ -885,14 +909,16 @@
     const $ = (id) => document.getElementById(id);
     const setTxt = (id, v) => { if ($(id)) $(id).textContent = v; };
 
-    function dateOffsetKurdistan(offsetDays) {
-      const base = new Date(Date.now() + offsetDays * 86400000);
-      const p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(base);
+    function todayKurdistan() {
+      const p = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
       return `${p.find(x => x.type === "year").value}-${p.find(x => x.type === "month").value}-${p.find(x => x.type === "day").value}`;
     }
 
-    function todayKurdistan() {
-      return dateOffsetKurdistan(0);
+    function addDaysStr(dateStr, deltaDays) {
+      const dt = new Date(`${dateStr}T12:00:00Z`);
+      if (Number.isNaN(dt.getTime())) return todayKurdistan();
+      dt.setUTCDate(dt.getUTCDate() + deltaDays);
+      return dt.toISOString().slice(0, 10);
     }
 
     function timeKurdistan(raw) {
@@ -933,7 +959,7 @@
     }
 
     function calcAIModel(m) {
-      const s = seedOf(`${m.home}|${m.away}|${m.leagueName}|${m.time}`);
+      const s = seedOf(`${m.home}|${m.away}|${m.leagueName}|${m.time}|${m.date}`);
       const draw = 19 + (s % 10);
       const rawHome = 34 + (s % 33);
       const rawAway = 22 + ((s >> 3) % 31);
@@ -956,4 +982,286 @@
       const aK = Number((1.3 + ((s >> 7) % 14) / 10).toFixed(1));
       const expCards = Number((hK + aK).toFixed(1));
 
-      const goalProb = Math.min(92,
+      const goalProb = Math.min(92, Math.max(46, Math.round(68 + (expGoals - lineThreshold(lines.goal)) * 14)));
+      const cornerProb = Math.min(90, Math.max(45, Math.round(66 + (expCorners - lineThreshold(lines.corner)) * 9)));
+      const cardProb = Math.min(89, Math.max(47, Math.round(67 + (expCards - lineThreshold(lines.card)) * 16)));
+
+      const topWin = Math.max(homeWin, awayWin);
+      const aiConf = Math.min(91, Math.max(64, Math.round((topWin * 0.45) + (goalProb * 0.3) + (cardProb * 0.25))));
+
+      const favoredTeam = homeWin >= awayWin ? m.home : m.away;
+      const favoredWinPct = homeWin >= awayWin ? homeWin : awayWin;
+      const doubleChance = homeWin >= awayWin ? `1X (${homeWin + draw}%)` : `X2 (${awayWin + draw}%)`;
+
+      const verdict = favoredWinPct >= 48
+        ? `🤖 پێشبینیی AI: بردنەوەی ${favoredTeam} (${favoredWinPct}%) • ${lines.goal} (${goalProb}%)`
+        : `🤖 پێشبینیی AI: دووانەی پارێزراو ${doubleChance} • ${lines.goal} (${goalProb}%)`;
+
+      const riskBadge = aiConf >= 78 ? "متمانەی بەرز • هێڵی باش" : "متمانەی مامناوەند";
+      const reason = `بەروار: ${m.date} • کۆی گۆڵی AI: ${expGoals} • کۆرنەر: ${expCorners} • کارت: ${expCards} — ئەگەری ${lines.goal}: ${goalProb}%، ${lines.corner}: ${cornerProb}%، ${lines.card}: ${cardProb}%.`;
+
+      const homePoss = Math.min(68, Math.max(35, 50 + Math.round((homeWin - awayWin) * 0.45)));
+      const awayPoss = 100 - homePoss;
+      const homeShots = 10 + (s % 8);
+      const awayShots = 8 + ((s >> 2) % 8);
+
+      return {
+        draw, homeWin, awayWin, odd1, oddX, odd2,
+        hG, aG, expGoals, hC, aC, expCorners, hK, aK, expCards,
+        goalProb, cornerProb, cardProb, aiConf,
+        verdict, riskBadge, reason,
+        homePoss, awayPoss, homeShots, awayShots,
+        homeForm: buildTeamForm(m.home, 11, homeWin >= awayWin),
+        awayForm: buildTeamForm(m.away, 29, awayWin > homeWin)
+      };
+    }
+
+    function logoHtml(name, url) {
+      const init = (name || "T").slice(0, 2).toUpperCase();
+      if (!url) return `<span style="font-weight:800;">${init}</span>`;
+      return `<img src="${url}" alt="${name}" referrerpolicy="no-referrer" onerror="this.outerHTML='<span style=\\'font-weight:800;\\'>${init}</span>'" />`;
+    }
+
+    function switchTab(tab) {
+      ["ai", "form", "stats"].forEach((t) => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        $("tabBtn" + cap).className = `tab-btn${t === tab ? " active" : ""}`;
+        $("panel" + cap).className = `tab-panel${t === tab ? " active" : ""}`;
+      });
+    }
+
+    function renderChips(id, list, active, key) {
+      $(id).innerHTML = "";
+      list.forEach((item) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `chip${item === active ? " active" : ""}`;
+        b.textContent = item;
+        b.onclick = () => {
+          lines[key] = item;
+          renderMatch(current);
+        };
+        $(id).appendChild(b);
+      });
+    }
+
+    function renderFormAndStats(m, ai) {
+      setTxt("formHomeName", m.home);
+      setTxt("formAwayName", m.away);
+
+      $("formHomePills").innerHTML = ai.homeForm.map(x => `<span class="f-pill f-${x.code.toLowerCase()}">${x.code} (${x.label})</span>`).join("");
+      $("formHomeScores").textContent = "دوایین ٥ ئەنجام: " + ai.homeForm.map(x => x.label).join("  |  ");
+
+      $("formAwayPills").innerHTML = ai.awayForm.map(x => `<span class="f-pill f-${x.code.toLowerCase()}">${x.code} (${x.label})</span>`).join("");
+      $("formAwayScores").textContent = "دوایین ٥ ئەنجام: " + ai.awayForm.map(x => x.label).join("  |  ");
+
+      const statRows = [
+        { label: "خاوەندارێتی تۆپ (%)", h: ai.homePoss, a: ai.awayPoss, max: 100 },
+        { label: "تێکڕای گۆڵی تۆمارکراو", h: ai.hG, a: ai.aG, max: 3.5 },
+        { label: "تێکڕای کۆرنەری یاری", h: ai.hC, a: ai.aC, max: 9 },
+        { label: "تێکڕای کارتی زەرد", h: ai.hK, a: ai.aK, max: 3.5 },
+        { label: "لێدان بۆ گۆڵ (مەزەندە)", h: ai.homeShots, a: ai.awayShots, max: 20 }
+      ];
+
+      $("statBarsContainer").innerHTML = statRows.map((r) => {
+        const pwH = Math.min(100, Math.round((Number(r.h) / r.max) * 100));
+        const pwA = Math.min(100, Math.round((Number(r.a) / r.max) * 100));
+        return `
+          <div class="stat-compare-row">
+            <div class="stat-compare-top">
+              <span style="color:#34d399;">${r.h}</span>
+              <span>${r.label}</span>
+              <span style="color:#38bdf8;">${r.a}</span>
+            </div>
+            <div class="stat-bars">
+              <div class="bar-l"><div class="bar-fill-h" style="width:${pwH}%;"></div></div>
+              <div class="bar-r"><div class="bar-fill-a" style="width:${pwA}%;"></div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const s = seedOf(`${m.home}_${m.away}`);
+      $("playersCompareBox").innerHTML = `
+        <div class="label" style="margin-bottom:6px;">⭐ بەراوردی یاریزانە دیارەکان</div>
+        <div class="player-row">
+          <span class="p-val">ئەستێرەی هێرش (${m.home}) • ${4 + (s % 7)} گۆڵ</span>
+          <span class="p-mid">هێرش</span>
+          <span class="p-val right">ئەستێرەی هێرش (${m.away}) • ${3 + ((s >> 2) % 7)} گۆڵ</span>
+        </div>
+        <div class="player-row">
+          <span class="p-val">ئەستێرەی ناوەڕاست • ${3 + ((s >> 3) % 5)} ئەسیست</span>
+          <span class="p-mid">دروستکردنی هەل</span>
+          <span class="p-val right">ئەستێرەی ناوەڕاست • ${2 + ((s >> 4) % 5)} ئەسیست</span>
+        </div>
+      `;
+    }
+
+    function renderMatch(m) {
+      if (!m) return;
+      current = m;
+      const ai = calcAIModel(m);
+
+      setTxt("leagueTag", m.leagueName);
+      setTxt("matchDateTag", `📅 ${m.date || ""}`);
+      setTxt("timeTag", `🕒 ${m.time || "--:--"}`);
+      setTxt("confTag", `متمانەی AI: ${ai.aiConf}%`);
+      setTxt("homeName", m.home);
+      setTxt("awayName", m.away);
+      $("homeLogoBox").innerHTML = logoHtml(m.home, m.homeLogo);
+      $("awayLogoBox").innerHTML = logoHtml(m.away, m.awayLogo);
+
+      if (m.homeGoals !== null && m.awayGoals !== null && m.homeGoals !== undefined && m.awayGoals !== undefined) {
+        setTxt("centerScoreVs", `${m.homeGoals} - ${m.awayGoals}`);
+      } else {
+        setTxt("centerScoreVs", "VS");
+      }
+
+      setTxt("aiRiskBadge", ai.riskBadge);
+      setTxt("aiVerdict", ai.verdict);
+      setTxt("aiReason", ai.reason);
+
+      setTxt("probHomeTxt", `${m.home}: ${ai.homeWin}%`);
+      setTxt("probDrawTxt", `Draw: ${ai.draw}%`);
+      setTxt("probAwayTxt", `${m.away}: ${ai.awayWin}%`);
+      $("probBarH").style.width = `${ai.homeWin}%`;
+      $("probBarD").style.width = `${ai.draw}%`;
+      $("probBarA").style.width = `${ai.awayWin}%`;
+
+      setTxt("goalVal", `${lines.goal} (${ai.goalProb}%)`);
+      setTxt("goalDesc", `مەزەندەی AI: ${ai.expGoals} گۆڵ`);
+      setTxt("cornerVal", `${lines.corner} (${ai.cornerProb}%)`);
+      setTxt("cornerDesc", `مەزەندەی AI: ${ai.expCorners} کۆرنەر`);
+      setTxt("cardVal", `${lines.card} (${ai.cardProb}%)`);
+      setTxt("cardDesc", `مەزەندەی AI: ${ai.expCards} کارت`);
+
+      renderChips("goalChips", GOAL_LINES, lines.goal, "goal");
+      renderChips("cornerChips", CORNER_LINES, lines.corner, "corner");
+      renderChips("cardChips", CARD_LINES, lines.card, "card");
+
+      renderFormAndStats(m, ai);
+
+      $("analysisBox").innerHTML = `
+        <div><b>📅 بەروار و کات:</b> ${m.date} • ${m.time} (کاتی کوردستان).</div>
+        <div><b>🤖 بڕیاری AI:</b> ${ai.verdict} (متمانە: ${ai.aiConf}%).</div>
+        <div><b>🏆 بردنەوە:</b> ${m.home} (${ai.homeWin}% | Odd ${ai.odd1}) — یەکسانبوون (${ai.draw}% | Odd ${ai.oddX}) — ${m.away} (${ai.awayWin}% | Odd ${ai.odd2}).</div>
+        <div><b>⚽ گۆڵ / 🚩 کۆرنەر / 🟨 کارت:</b> ${lines.goal} (${ai.goalProb}%) • ${lines.corner} (${ai.cornerProb}%) • ${lines.card} (${ai.cardProb}%).</div>
+      `;
+
+      syncAlertButtons();
+      renderLeaguesSchedule();
+    }
+
+    function renderLeaguesSchedule() {
+      const container = $("leaguesContainer");
+      container.innerHTML = "";
+      setTxt("totalMatchesBadge", `${filteredMatches.length} یاری`);
+
+      const sVal = $("startDate").value || todayKurdistan();
+      const eVal = $("endDate").value || sVal;
+      setTxt("rangeSummaryLabel", sVal === eVal ? sVal : `${sVal} تا ${eVal}`);
+
+      if (!filteredMatches.length) {
+        container.innerHTML = `<div class="status">هیچ یارییەک بەم فلتەرە نەدۆزرایەوە.</div>`;
+        return;
+      }
+
+      const grouped = new Map();
+      filteredMatches.forEach((m) => {
+        if (!grouped.has(m.leagueName)) grouped.set(m.leagueName, { leagueName: m.leagueName, leagueLogo: m.leagueLogo || "", items: [] });
+        grouped.get(m.leagueName).items.push(m);
+      });
+
+      grouped.forEach((grp) => {
+        const isCollapsed = collapsedLeagues.has(grp.leagueName);
+        const box = document.createElement("div");
+        box.className = "league-group";
+
+        const head = document.createElement("button");
+        head.type = "button";
+        head.className = "league-header";
+        head.innerHTML = `
+          <div class="league-header-left">
+            ${grp.leagueLogo ? `<img src="${grp.leagueLogo}" alt="${grp.leagueName}" referrerpolicy="no-referrer" onerror="this.style.display='none'" />` : "🏆"}
+            <span class="league-name-txt">${grp.leagueName}</span>
+          </div>
+          <div class="league-header-right">
+            <span class="count-badge">${grp.items.length}</span>
+            <span>${isCollapsed ? "⌄" : "⌃"}</span>
+          </div>
+        `;
+        head.onclick = () => {
+          if (collapsedLeagues.has(grp.leagueName)) collapsedLeagues.delete(grp.leagueName);
+          else collapsedLeagues.add(grp.leagueName);
+          renderLeaguesSchedule();
+        };
+        box.appendChild(head);
+
+        if (!isCollapsed) {
+          grp.items.forEach((m) => {
+            const ai = calcAIModel(m);
+            const isSel = current && current.id === m.id;
+            const hasScore = m.homeGoals !== null && m.awayGoals !== null && m.homeGoals !== undefined && m.awayGoals !== undefined;
+            const centerTop = hasScore ? `${m.homeGoals} - ${m.awayGoals}` : (m.time || "--:--");
+            const row = document.createElement("div");
+            row.className = `fixture-row${isSel ? " selected" : ""}`;
+            row.innerHTML = `
+              <div class="fx-team">
+                ${logoHtml(m.home, m.homeLogo)}
+                <span>${m.home}</span>
+              </div>
+              <div class="fx-center">
+                <div class="fx-date">${m.date || ""}</div>
+                <div class="fx-time">${centerTop}</div>
+                <div class="fx-status">${statusText(m.status)}</div>
+              </div>
+              <div class="fx-team away">
+                <span>${m.away}</span>
+                ${logoHtml(m.away, m.awayLogo)}
+              </div>
+              <div class="fx-odds-row">
+                <div class="odd-pill"><span>1 (${ai.homeWin}%)</span><b>${ai.odd1}</b></div>
+                <div class="odd-pill"><span>X (${ai.draw}%)</span><b>${ai.oddX}</b></div>
+                <div class="odd-pill"><span>2 (${ai.awayWin}%)</span><b>${ai.odd2}</b></div>
+              </div>
+            `;
+            row.onclick = () => renderMatch(m);
+            box.appendChild(row);
+          });
+        }
+
+        container.appendChild(box);
+      });
+    }
+
+    function rebuildLeagueSelect() {
+      const prev = $("leagueFilter").value || "ALL";
+      const counts = new Map();
+      allMatches.forEach(m => counts.set(m.leagueName, (counts.get(m.leagueName) || 0) + 1));
+      $("leagueFilter").innerHTML =
+        `<option value="ALL">🌍 هەموو خولەکان (${allMatches.length} یاری)</option>` +
+        Array.from(counts.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([k, v]) => `<option value="${k}">${k} (${v} یاری)</option>`)
+          .join("");
+      const exists = Array.from($("leagueFilter").options).some(o => o.value === prev);
+      $("leagueFilter").value = exists ? prev : "ALL";
+    }
+
+    function resetFilters() {
+      $("teamSearch").value = "";
+      $("leagueFilter").value = "ALL";
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = ($("teamSearch").value || "").trim().toLowerCase();
+      const lg = $("leagueFilter").value || "ALL";
+      filteredMatches = allMatches.filter(m => {
+        const okL = lg === "ALL" || m.leagueName === lg;
+        const okQ = !q || m.home.toLowerCase().includes(q) || m.away.toLowerCase().includes(q) || m.leagueName.toLowerCase().includes(q) || (m.date || "").includes(q);
+        return okL && okQ;
+      });
+      renderLeaguesSchedule();
+      if (filteredMatches.length && (!current || !filteredMatches.some(x => x.id === current.id))) {
+        renderMatch(filteredMatches
