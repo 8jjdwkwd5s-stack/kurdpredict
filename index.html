@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KurdPredict — ناوەندی شیکاریی تۆپی پێ</title>
+  <title>KurdPredict — سیستەمی یاری و ئاگادارکردنەوەی ڕۆژانە</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -11,10 +11,10 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 20px 14px 44px;
+      padding: 20px 14px 48px;
     }
     .container {
-      max-width: 840px;
+      max-width: 860px;
       margin: 0 auto;
     }
     .header {
@@ -108,16 +108,30 @@
       color: #cbd5e1;
       border: 1px solid #334155;
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .league-pill.active {
       background: rgba(16, 185, 129, 0.18);
       color: #34d399;
       border-color: #34d399;
+    }
+    .pill-count {
+      background: rgba(148, 163, 184, 0.18);
+      color: #f8fafc;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+    }
+    .league-pill.active .pill-count {
+      background: rgba(52, 211, 153, 0.25);
+      color: #6ee7b7;
     }
     .match-select-wrap {
       margin-bottom: 14px;
@@ -154,6 +168,103 @@
     .status-ok {
       color: #34d399;
     }
+
+    /* Alert / Notification Center (365Scores Style) */
+    .alert-box {
+      background: #131a26;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+    }
+    .alert-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .alert-heading {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .alert-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .alert-btn {
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .alert-btn.active-alert {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .alert-btn.perm-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border-color: #334155;
+    }
+    .alert-meta-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .alert-select-mini {
+      background: #0b0f17;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      width: auto;
+      flex: 0 0 auto;
+    }
+    .subscribed-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sub-chip {
+      background: #0b0f17;
+      border: 1px solid #263449;
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sub-remove {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 13px;
+      padding: 0 2px;
+    }
+
     .card {
       background: #131a26;
       border: 1px solid #1e293b;
@@ -588,10 +699,10 @@
 <body>
   <div class="container">
     <div class="header">
-      <div class="badge">KurdPredict • کاتی کوردستان (Asia/Baghdad)</div>
+      <div class="badge">KurdPredict • سیستەمی 365Scores • کاتی کوردستان (Asia/Baghdad)</div>
       <h1>KurdPredict</h1>
       <p class="subtitle">
-        هێنانی یارییەکان بە کاتی کوردستان و عێراق (`Asia/Baghdad`) و ناوی تەواوی تیمەکان لەگەڵ شیکاریی گۆڵ، کۆرنەر، کارتی زەرد، و ئەگەری بردنەوە.
+        نیشاندانی یارییەکانی ڕۆژ لە خولە گەورەکان بە کاتی کوردستان (`Asia/Baghdad`)، ژمارەی یارییەکانی هەر خولێک، و سیستەمی ئاگادارکردنەوەی ڕۆژانە.
       </p>
     </div>
 
@@ -601,25 +712,14 @@
         <input type="date" id="fixtureDate" value="2026-12-07" onchange="onDateChange()" />
       </div>
 
-      <label class="selector-label" for="leagueFilter">فلتەری خول و دەوریەکان:</label>
+      <label class="selector-label" for="leagueFilter">فلتەری خول و دەوریەکان (بە ژمارەی یارییەکانی ڕۆژ):</label>
       <div class="controls-row">
         <select id="leagueFilter" onchange="onLeagueSelectChange()">
-          <option value="ALL">🌍 هەموو خول و دەوریەکان (4 یاری)</option>
-          <option value="Premier League (England)">Premier League (England)</option>
-          <option value="La Liga (Spain)">La Liga (Spain)</option>
-          <option value="Serie A (Italy)">Serie A (Italy)</option>
-          <option value="Bundesliga (Germany)">Bundesliga (Germany)</option>
+          <option value="ALL">🌍 هەموو خول و دەوریەکان</option>
         </select>
       </div>
 
-      <div class="league-quick-bar" id="leagueQuickBar">
-        <button type="button" class="league-pill active" onclick="quickSelectLeague('ALL')">🌍 هەموو خولەکان</button>
-        <button type="button" class="league-pill" onclick="quickSelectLeague('Premier League')">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</button>
-        <button type="button" class="league-pill" onclick="quickSelectLeague('La Liga')">🇪🇸 La Liga</button>
-        <button type="button" class="league-pill" onclick="quickSelectLeague('Serie A')">🇮🇹 Serie A</button>
-        <button type="button" class="league-pill" onclick="quickSelectLeague('Bundesliga')">🇩🇪 Bundesliga</button>
-        <button type="button" class="league-pill" onclick="quickSelectLeague('Champions League')">🏆 Champions League</button>
-      </div>
+      <div class="league-quick-bar" id="leagueQuickBar"></div>
 
       <label class="selector-label" for="teamSearch">گەڕانی خێرا بە ناوی تیم یان خول:</label>
       <div class="controls-row">
@@ -634,12 +734,7 @@
 
       <div class="match-select-wrap">
         <label class="selector-label" for="matchSelect">هەڵبژاردنی یاری (بە ڕیزبەندیی کاتی کوردستان):</label>
-        <select id="matchSelect" onchange="changeMatch()">
-          <option value="0">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Arsenal vs Liverpool — Premier League (England) [19:30]</option>
-          <option value="1">🇪🇸 Real Madrid vs Barcelona — La Liga (Spain) [23:00]</option>
-          <option value="2">🇮🇹 Inter vs AC Milan — Serie A (Italy) [22:45]</option>
-          <option value="3">🇩🇪 Bayern Munich vs Borussia Dortmund — Bundesliga (Germany) [20:30]</option>
-        </select>
+        <select id="matchSelect" onchange="changeMatch()"></select>
       </div>
 
       <button class="api-btn" id="loadFixturesBtn" type="button" onclick="loadTodayFixtures()">
@@ -648,6 +743,33 @@
       <div class="status-msg" id="statusMsg">
         دۆخی ئێستا: داتای نموونەیی چالاکە. بەروار هەڵبژێرە و دوگمەی سەرەوە دابگرە بۆ هێنانی هەموو یارییەکان بە کاتی کوردستان (`Asia/Baghdad`).
       </div>
+    </div>
+
+    <div class="alert-box">
+      <div class="alert-top-row">
+        <div class="alert-heading">🔔 ناوەندی ئاگادارکردنەوەی ڕۆژانە (Daily Match Alerts)</div>
+        <div class="alert-actions">
+          <button class="alert-btn" id="toggleMatchAlertBtn" type="button" onclick="toggleCurrentMatchAlert()">
+            🔔 ئاگادارکردنەوەی ئەم یارییە
+          </button>
+          <button class="alert-btn perm-btn" id="notifPermBtn" type="button" onclick="requestNotificationPermission()">
+            مۆڵەتی ئاگادارکردنەوە
+          </button>
+        </div>
+      </div>
+
+      <div class="alert-meta-bar">
+        <span>کاتی ئاگادارکردنەوە پێش یاری:</span>
+        <select class="alert-select-mini" id="leadMinutesSelect" onchange="updateLeadMinutes()">
+          <option value="0">لە کاتی دەستپێکردندا (0 خولەک)</option>
+          <option value="15" selected>15 خولەک پێش یاری</option>
+          <option value="30">30 خولەک پێش یاری</option>
+          <option value="60">1 کاتژمێر پێش یاری</option>
+        </select>
+        <span id="alertStatusNote">ئاگادارکردنەوە چاودێریی کاتی کوردستان دەکات.</span>
+      </div>
+
+      <div class="subscribed-list" id="subscribedAlertsList"></div>
     </div>
 
     <div class="card">
@@ -786,6 +908,8 @@
 
   <script>
     const KURDISTAN_TIMEZONE = "Asia/Baghdad";
+    const ALERTS_STORAGE_KEY = "kurdpredict_daily_alerts_v1";
+    const LEAD_STORAGE_KEY = "kurdpredict_alert_lead_mins_v1";
 
     function getDateKeyInKurdistan(dateInput) {
       const dt = dateInput instanceof Date ? dateInput : new Date(dateInput);
@@ -866,6 +990,7 @@
 
     const sampleMatches = [
       {
+        id: "sample-1",
         home: "Arsenal",
         away: "Liverpool",
         homeLogo: "https://media.api-sports.io/football/teams/42.png",
@@ -878,6 +1003,7 @@
         status: "NS"
       },
       {
+        id: "sample-2",
         home: "Real Madrid",
         away: "Barcelona",
         homeLogo: "https://media.api-sports.io/football/teams/541.png",
@@ -890,6 +1016,7 @@
         status: "NS"
       },
       {
+        id: "sample-3",
         home: "Inter",
         away: "AC Milan",
         homeLogo: "https://media.api-sports.io/football/teams/505.png",
@@ -902,6 +1029,7 @@
         status: "NS"
       },
       {
+        id: "sample-4",
         home: "Bayern Munich",
         away: "Borussia Dortmund",
         homeLogo: "https://media.api-sports.io/football/teams/157.png",
@@ -968,664 +1096,8 @@
     let currentMatch = null;
     let selectedLeagueKey = "ALL";
     let selectedLines = { goal: "Over 2.0", corner: "7.5+", card: "Yellow 2.5+" };
-
-    function setText(id, val) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
-    }
-
-    function setHtml(id, val) {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = val;
-    }
-
-    function getTodayDateString() {
-      return getDateKeyInKurdistan(new Date());
-    }
-
-    function sanitizeDateString(raw) {
-      if (typeof raw === "string") {
-        const clean = raw.trim();
-        if (/^\d{4}-\d{2}-\d{2}$/.test(clean)) {
-          return clean;
-        }
-        const m = clean.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-        if (m) {
-          return `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
-        }
-      }
-      return getTodayDateString();
-    }
-
-    function getCountryEmoji(countryName, leagueName) {
-      if (countryName && COUNTRY_EMOJI_MAP[countryName]) {
-        return COUNTRY_EMOJI_MAP[countryName];
-      }
-      const text = `${countryName || ""} ${leagueName || ""}`.toLowerCase();
-      if (text.includes("champions") || text.includes("uefa") || text.includes("world cup")) return "🏆";
-      if (text.includes("england")) return "🏴󠁧󠁢󠁥󠁮󠁧󠁿";
-      if (text.includes("spain")) return "🇪🇸";
-      if (text.includes("italy")) return "🇮🇹";
-      if (text.includes("germany")) return "🇩🇪";
-      if (text.includes("france")) return "🇫🇷";
-      if (text.includes("iraq") || text.includes("kurdistan")) return "🇮🇶";
-      return "🌐";
-    }
-
-    function createEmojiSpan(symbol) {
-      const s = document.createElement("span");
-      s.className = "league-emoji-flag";
-      s.textContent = symbol;
-      return s;
-    }
-
-    function renderLeagueVisual(match) {
-      const box = document.getElementById("leagueBadgeBox");
-      if (!box) return;
-
-      const emoji = getCountryEmoji(match.country, match.leagueName);
-      const labelText = match.leagueName || match.league || "خولی تۆپی پێ";
-
-      box.innerHTML = "";
-
-      if (match.leagueFlag) {
-        const flagImg = document.createElement("img");
-        flagImg.className = "league-flag-img";
-        flagImg.alt = match.country || "Flag";
-        flagImg.referrerPolicy = "no-referrer";
-        flagImg.onerror = () => {
-          flagImg.replaceWith(createEmojiSpan(emoji));
-        };
-        flagImg.src = match.leagueFlag;
-        box.appendChild(flagImg);
-      } else {
-        box.appendChild(createEmojiSpan(emoji));
-      }
-
-      if (match.leagueLogo) {
-        const lgImg = document.createElement("img");
-        lgImg.className = "league-logo-img";
-        lgImg.alt = labelText;
-        lgImg.referrerPolicy = "no-referrer";
-        lgImg.onerror = () => {
-          lgImg.remove();
-        };
-        lgImg.src = match.leagueLogo;
-        box.appendChild(lgImg);
-      }
-
-      const span = document.createElement("span");
-      span.id = "leagueInfo";
-      span.textContent = labelText;
-      box.appendChild(span);
-    }
-
-    function renderTeamLogo(wrapId, imgId, teamName, logoUrl) {
-      const wrap = document.getElementById(wrapId);
-      if (!wrap) return;
-
-      const cleanName = (teamName || "Team").trim();
-      const words = cleanName.split(/\s+/).filter(Boolean);
-      const initial =
-        words.length > 1
-          ? `${words[0].charAt(0)}${words[1].charAt(0)}`.toUpperCase()
-          : cleanName.slice(0, 2).toUpperCase() || "T";
-
-      const fallbackHtml = `<span class="team-initial">${initial}</span>`;
-
-      if (!logoUrl) {
-        wrap.innerHTML = fallbackHtml;
-        return;
-      }
-
-      wrap.innerHTML = `<img id="${imgId}" class="team-logo-img" alt="${cleanName}" referrerpolicy="no-referrer" />`;
-      const img = document.getElementById(imgId);
-      if (!img) {
-        wrap.innerHTML = fallbackHtml;
-        return;
-      }
-
-      let settled = false;
-      const showFallback = () => {
-        if (!settled) {
-          settled = true;
-          wrap.innerHTML = fallbackHtml;
-        }
-      };
-
-      const timer = setTimeout(showFallback, 3500);
-      img.onload = () => {
-        clearTimeout(timer);
-        settled = true;
-      };
-      img.onerror = () => {
-        clearTimeout(timer);
-        showFallback();
-      };
-      img.src = logoUrl;
-    }
-
-    function hashMatchSeed(str) {
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return Math.abs(h);
-    }
-
-    function getDefaultLinesForMatch(match) {
-      const home = match.home || "Home";
-      const away = match.away || "Away";
-      const league = match.leagueName || match.league || "Football";
-      const seed = hashMatchSeed(`${home}|${away}|${league}|${match.time || ""}`);
-
-      return {
-        goal: GOAL_OPTIONS[seed % GOAL_OPTIONS.length].line,
-        corner: CORNER_OPTIONS[(seed >> 3) % CORNER_OPTIONS.length].line,
-        card: CARD_OPTIONS[(seed >> 5) % CARD_OPTIONS.length].line
-      };
-    }
-
-    function renderChipsContainer(containerId, options, activeLine, typeKey) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
-      container.innerHTML = "";
-
-      options.forEach((opt) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `line-chip${opt.line === activeLine ? " active" : ""}`;
-        btn.textContent = opt.line;
-        btn.onclick = () => {
-          selectedLines[typeKey] = opt.line;
-          if (currentMatch) {
-            renderMatch(currentMatch, selectedLines);
-          }
-        };
-        container.appendChild(btn);
-      });
-    }
-
-    function buildProAnalytics(match, linesOverride) {
-      const home = match.home || "Home";
-      const away = match.away || "Away";
-      const league = match.leagueName || match.league || "Football";
-      const seed = hashMatchSeed(`${home}|${away}|${league}|${match.time || ""}`);
-
-      const defaults = getDefaultLinesForMatch(match);
-      const activeGoal = linesOverride?.goal || defaults.goal;
-      const activeCorner = linesOverride?.corner || defaults.corner;
-      const activeCard = linesOverride?.card || defaults.card;
-
-      const goalObj = GOAL_OPTIONS.find((g) => g.line === activeGoal) || GOAL_OPTIONS[2];
-      const cornerObj = CORNER_OPTIONS.find((c) => c.line === activeCorner) || CORNER_OPTIONS[1];
-      const cardObj = CARD_OPTIONS.find((k) => k.line === activeCard) || CARD_OPTIONS[1];
-
-      const baseConf = 68 + (seed % 11);
-      const adjustedConf = Math.min(
-        89,
-        Math.max(58, baseConf + goalObj.confBonus + cornerObj.confBonus + cardObj.confBonus)
-      );
-
-      const drawProb = 20 + (seed % 9);
-      const remaining = 100 - drawProb;
-      const homeShare = 0.42 + ((seed % 27) / 100);
-      const homeWin = Math.round(remaining * homeShare);
-      const awayWin = Math.max(5, 100 - drawProb - homeWin);
-
-      const homeGoalsNum = 0.9 + ((seed >> 2) % 14) / 10;
-      const awayGoalsNum = 0.7 + ((seed >> 4) % 13) / 10;
-      const homeGoals = homeGoalsNum.toFixed(1);
-      const awayGoals = awayGoalsNum.toFixed(1);
-      const totalExpGoals = (homeGoalsNum + awayGoalsNum).toFixed(1);
-
-      const homeCornersNum = 3.6 + ((seed >> 3) % 24) / 10;
-      const awayCornersNum = 3.1 + ((seed >> 6) % 22) / 10;
-      const homeCorners = homeCornersNum.toFixed(1);
-      const awayCorners = awayCornersNum.toFixed(1);
-      const totalExpCorners = (homeCornersNum + awayCornersNum).toFixed(1);
-
-      const homeCardsNum = 1.1 + ((seed >> 5) % 13) / 10;
-      const awayCardsNum = 1.2 + ((seed >> 7) % 14) / 10;
-      const homeCards = homeCardsNum.toFixed(1);
-      const awayCards = awayCardsNum.toFixed(1);
-      const totalExpCards = (homeCardsNum + awayCardsNum).toFixed(1);
-
-      const favorHome = homeWin >= awayWin;
-      const favoredTeam = favorHome ? home : away;
-      const favoredWinPct = favorHome ? homeWin : awayWin;
-      const favoredBadge = favorHome ? "بژاردە: Home" : "بژاردە: Away";
-      const favoredReason = favorHome
-        ? `ئەگەری بردنەوەی ${home} (${favoredWinPct}%) بەرزترە لەگەڵ سوودی یاریگا لە ${league}`
-        : `ئەگەری بردنەوەی ${away} (${favoredWinPct}%) بەرزترە بەپێی هێڵی هێرش لە ${league}`;
-
-      const timeLabel = match.time ? `🕒 کاتی کوردستان: ${match.time}` : "🕒 کاتی کوردستان: --:--";
-      const statusLabel = formatStatusLabel(match.status);
-
-      const htmlAnalysis = `
-        <div class="analysis-row"><span class="analysis-key">خوێندنەوەی لایەنی بەهێزتر:</span> ${favoredTeam} (${favoredReason}).</div>
-        <div class="analysis-row"><span class="analysis-key">🏆 بردنەوە و ⚽ گۆڵی هەر تیمێک:</span> ${home} (بردنەوە: ${homeWin}% | گۆڵ: ${homeGoals}) بەرامبەر ${away} (بردنەوە: ${awayWin}% | گۆڵ: ${awayGoals}) — یەکسانبوون: ${drawProb}%.</div>
-        <div class="analysis-row"><span class="analysis-key">🚩 کۆرنەر و 🟨 کارتی زەرد:</span> ${home} (${homeCorners} کۆرنەر | ${homeCards} کارت) — ${away} (${awayCorners} کۆرنەر | ${awayCards} کارت).</div>
-        <div class="analysis-row"><span class="analysis-key">هێڵە هەڵبژێردراوەکان:</span> گۆڵ (${goalObj.line}) | کۆرنەر (${cornerObj.line}) | کارتی زەرد (${cardObj.line}) • ${timeLabel} • دۆخ: ${statusLabel}.</div>
-        <div class="analysis-row">تێبینی: ئەم پێشبینی و ژمارانە هەڵسەنگاندنی مۆدێلی یارییەکەن بۆ یارمەتیدان لە بڕیاردانی خۆت؛ بڕیاری کۆتایی و بەڕێوەبردنی مەترسی لە ئەستۆی خۆتە.</div>
-      `;
-
-      return {
-        confidence: `متمانە: ${adjustedConf}%`,
-        timeText: match.time ? `🕒 ${match.time}` : "🕒 --:--",
-        statusText: statusLabel,
-        bestTeamText: `${favoredTeam} (${favoredWinPct}% بردنەوە)`,
-        bestTeamReason: favoredReason,
-        bestSideBadge: favoredBadge,
-        bdHomeName: home,
-        bdAwayName: away,
-        bdHomeWin: `بردنەوە: ${homeWin}%`,
-        bdAwayWin: `بردنەوە: ${awayWin}%`,
-        bdHomeGoals: homeGoals,
-        bdAwayGoals: awayGoals,
-        bdHomeCorners: homeCorners,
-        bdAwayCorners: awayCorners,
-        bdHomeCards: homeCards,
-        bdAwayCards: awayCards,
-        bdDrawNote: `یەکسانبوون (Draw): ${drawProb}% • کۆی گۆڵ: ${totalExpGoals} • کۆی کۆرنەر: ${totalExpCorners} • کۆی کارت: ${totalExpCards}`,
-        goals: goalObj.line,
-        goalSub: goalObj.sub,
-        corners: cornerObj.line,
-        cornerSub: cornerObj.sub,
-        cards: cardObj.line,
-        cardSub: cardObj.sub,
-        activeGoal,
-        activeCorner,
-        activeCard,
-        analysisHtml: htmlAnalysis
-      };
-    }
-
-    function renderMatch(match, linesOverride = null) {
-      if (!match) return;
-      currentMatch = match;
-      const pro = buildProAnalytics(match, linesOverride);
-      selectedLines = {
-        goal: pro.activeGoal,
-        corner: pro.activeCorner,
-        card: pro.activeCard
-      };
-
-      renderLeagueVisual(match);
-      setText("matchTimeBadge", pro.timeText);
-      setText("matchStatusBadge", pro.statusText);
-      setText("confidenceBadge", pro.confidence);
-      setText("teamA", match.home || "Home");
-      setText("teamB", match.away || "Away");
-      renderTeamLogo("teamALogoWrap", "teamALogo", match.home, match.homeLogo);
-      renderTeamLogo("teamBLogoWrap", "teamBLogo", match.away, match.awayLogo);
-
-      setText("bestTeamText", pro.bestTeamText);
-      setText("bestTeamReason", pro.bestTeamReason);
-      setText("bestSideBadge", pro.bestSideBadge);
-
-      setText("bdHomeName", pro.bdHomeName);
-      setText("bdAwayName", pro.bdAwayName);
-      setText("bdHomeWin", pro.bdHomeWin);
-      setText("bdAwayWin", pro.bdAwayWin);
-      setText("bdHomeGoals", pro.bdHomeGoals);
-      setText("bdAwayGoals", pro.bdAwayGoals);
-      setText("bdHomeCorners", pro.bdHomeCorners);
-      setText("bdAwayCorners", pro.bdAwayCorners);
-      setText("bdHomeCards", pro.bdHomeCards);
-      setText("bdAwayCards", pro.bdAwayCards);
-      setText("bdDrawNote", pro.bdDrawNote);
-
-      setText("goalStat", pro.goals);
-      setText("goalSub", pro.goalSub);
-      setText("cornerStat", pro.corners);
-      setText("cornerSub", pro.cornerSub);
-      setText("cardStat", pro.cards);
-      setText("cardSub", pro.cardSub);
-
-      renderChipsContainer("goalChips", GOAL_OPTIONS, pro.activeGoal, "goal");
-      renderChipsContainer("cornerChips", CORNER_OPTIONS, pro.activeCorner, "corner");
-      renderChipsContainer("cardChips", CARD_OPTIONS, pro.activeCard, "card");
-
-      setHtml("analysisBox", pro.analysisHtml);
-    }
-
-    function rebuildLeagueOptions(matches) {
-      const select = document.getElementById("leagueFilter");
-      if (!select) return;
-      const previous = selectedLeagueKey;
-      const uniqueLeagues = Array.from(
-        new Set(matches.map((m) => (m.leagueName || m.league || "").trim()).filter(Boolean))
-      ).sort((a, b) => a.localeCompare(b));
-
-      select.innerHTML = `<option value="ALL">🌍 هەموو خول و دەوریەکان (${matches.length} یاری)</option>`;
-      uniqueLeagues.forEach((lg) => {
-        const opt = document.createElement("option");
-        opt.value = lg;
-        opt.textContent = lg;
-        select.appendChild(opt);
-      });
-
-      const existsInSelect = Array.from(select.options).some((o) => o.value === previous);
-      selectedLeagueKey = existsInSelect ? previous : "ALL";
-      select.value = selectedLeagueKey;
-
-      renderQuickLeagueBar();
-    }
-
-    function renderQuickLeagueBar() {
-      const bar = document.getElementById("leagueQuickBar");
-      if (!bar) return;
-      bar.innerHTML = "";
-
-      QUICK_LEAGUES.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        const isActive =
-          item.key === "ALL"
-            ? selectedLeagueKey === "ALL"
-            : selectedLeagueKey.toLowerCase().includes(item.key.toLowerCase());
-        btn.className = `league-pill${isActive ? " active" : ""}`;
-        btn.textContent = item.label;
-        btn.onclick = () => quickSelectLeague(item.key);
-        bar.appendChild(btn);
-      });
-    }
-
-    function quickSelectLeague(key) {
-      const select = document.getElementById("leagueFilter");
-      if (key === "ALL") {
-        selectedLeagueKey = "ALL";
-        if (select) select.value = "ALL";
-      } else if (select) {
-        const matchedFull = Array.from(select.options).find((o) =>
-          o.value.toLowerCase().includes(key.toLowerCase())
-        );
-        selectedLeagueKey = matchedFull ? matchedFull.value : key;
-        if (matchedFull) {
-          select.value = matchedFull.value;
-        }
-      } else {
-        selectedLeagueKey = key;
-      }
-      renderQuickLeagueBar();
-      applyFilters();
-    }
-
-    function onLeagueSelectChange() {
-      const select = document.getElementById("leagueFilter");
-      selectedLeagueKey = select ? select.value || "ALL" : "ALL";
-      renderQuickLeagueBar();
-      applyFilters();
-    }
-
-    function clearSearchAndLeague() {
-      const searchInput = document.getElementById("teamSearch");
-      const select = document.getElementById("leagueFilter");
-      if (searchInput) searchInput.value = "";
-      selectedLeagueKey = "ALL";
-      if (select) select.value = "ALL";
-      renderQuickLeagueBar();
-      applyFilters();
-    }
-
-    function fillMatchSelect(matches) {
-      const select = document.getElementById("matchSelect");
-      if (!select) return;
-      select.innerHTML = "";
-
-      if (!matches || matches.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "هیچ یارییەک بەم فلتەرە نەدۆزرایەوە";
-        select.appendChild(opt);
-        return;
-      }
-
-      matches.forEach((m, idx) => {
-        const opt = document.createElement("option");
-        opt.value = String(idx);
-        const flag = getCountryEmoji(m.country, m.leagueName);
-        const timeText = m.time ? ` [${m.time}]` : "";
-        const leagueText = m.leagueName || m.league || "Football";
-        opt.textContent = `${flag} ${m.home} vs ${m.away} — ${leagueText}${timeText}`;
-        select.appendChild(opt);
-      });
-
-      select.value = "0";
-      renderMatch(matches[0], null);
-    }
-
-    function changeMatch() {
-      const select = document.getElementById("matchSelect");
-      if (!select) return;
-      const idx = Number(select.value);
-      if (!Number.isNaN(idx) && visibleMatches[idx]) {
-        renderMatch(visibleMatches[idx], null);
-      }
-    }
-
-    function toggleAnalysis() {
-      const box = document.getElementById("analysisBox");
-      if (!box) return;
-      const isVisible = box.style.display === "block";
-      box.style.display = isVisible ? "none" : "block";
-    }
-
-    function onDateChange() {
-      const dateInput = document.getElementById("fixtureDate");
-      if (dateInput) {
-        dateInput.value = sanitizeDateString(dateInput.value);
-      }
-    }
-
-    function applyFilters() {
-      const searchInput = document.getElementById("teamSearch");
-      const statusMsg = document.getElementById("statusMsg");
-      const query = (searchInput?.value || "").trim().toLowerCase();
-
-      visibleMatches = allMatches.filter((m) => {
-        const h = (m.home || "").toLowerCase();
-        const a = (m.away || "").toLowerCase();
-        const l = (m.leagueName || m.league || "").toLowerCase();
-
-        const matchesLeague =
-          selectedLeagueKey === "ALL" || l.includes(selectedLeagueKey.toLowerCase());
-
-        const matchesQuery =
-          !query || h.includes(query) || a.includes(query) || l.includes(query);
-
-        return matchesLeague && matchesQuery;
-      });
-
-      fillMatchSelect(visibleMatches);
-
-      if (statusMsg && (query || selectedLeagueKey !== "ALL")) {
-        const parts = [];
-        if (selectedLeagueKey !== "ALL") parts.push(`خول: ${selectedLeagueKey}`);
-        if (query) parts.push(`گەڕان: "${searchInput.value.trim()}"`);
-        statusMsg.className = "status-msg status-ok";
-        statusMsg.textContent = `${visibleMatches.length} یاری لە کۆی ${allMatches.length} یاری دۆزرایەوە (${parts.join(" | ")}).`;
-      }
-    }
-
-    function extractFixtureArray(payload) {
-      if (Array.isArray(payload)) return payload;
-      if (Array.isArray(payload?.response)) return payload.response;
-      if (Array.isArray(payload?.fixtures)) return payload.fixtures;
-      if (Array.isArray(payload?.data)) return payload.data;
-      if (Array.isArray(payload?.data?.response)) return payload.data.response;
-      return [];
-    }
-
-    function normalizeFixtures(payload, selectedFixtureDate) {
-      const list = extractFixtureArray(payload);
-
-      return list
-        .map((item, i) => {
-          const home =
-            item?.teams?.home?.name ||
-            item?.home?.name ||
-            item?.homeTeam?.name ||
-            item?.home;
-          const away =
-            item?.teams?.away?.name ||
-            item?.away?.name ||
-            item?.awayTeam?.name ||
-            item?.away;
-
-          if (!home || !away) return null;
-
-          const homeLogo =
-            item?.teams?.home?.logo ||
-            item?.home?.logo ||
-            item?.homeTeam?.logo ||
-            "";
-          const awayLogo =
-            item?.teams?.away?.logo ||
-            item?.away?.logo ||
-            item?.awayTeam?.logo ||
-            "";
-
-          const baseLeague =
-            item?.league?.name ||
-            item?.competition?.name ||
-            item?.league ||
-            "Football Match";
-          const country = item?.league?.country || "";
-          const leagueLogo = item?.league?.logo || "";
-          const leagueFlag = item?.league?.flag || "";
-          const countrySuffix = country ? ` (${country})` : "";
-          const leagueName = `${baseLeague}${countrySuffix}`;
-
-          const rawDate =
-            item?.fixture?.date ||
-            item?.fixture?.timestamp ||
-            item?.date ||
-            item?.timestamp ||
-            "";
-          const status = item?.fixture?.status?.short || item?.status || "NS";
-          const time = rawDate
-            ? formatTimeInKurdistan(rawDate, selectedFixtureDate)
-            : item?.time
-            ? formatTimeInKurdistan(item.time, selectedFixtureDate)
-            : "--:--";
-
-          return {
-            id: item?.fixture?.id || item?.id || `match-${i}`,
-            home,
-            away,
-            homeLogo,
-            awayLogo,
-            leagueLogo,
-            leagueFlag,
-            country,
-            leagueName,
-            time,
-            status
-          };
-        })
-        .filter(Boolean)
-        .sort((a, b) => {
-          const timeCmp = (a.time || "").localeCompare(b.time || "");
-          if (timeCmp !== 0) return timeCmp;
-          return (a.leagueName || "").localeCompare(b.leagueName || "");
-        });
-    }
-
-    async function loadTodayFixtures() {
-      const dateInput = document.getElementById("fixtureDate");
-      const btn = document.getElementById("loadFixturesBtn");
-      const statusMsg = document.getElementById("statusMsg");
-      const searchInput = document.getElementById("teamSearch");
-
-      const cleanDate = sanitizeDateString(dateInput?.value);
-      if (dateInput) dateInput.value = cleanDate;
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "چاوەڕێ بە... خەریکی هێنانی یارییەکانە";
-      }
-      if (statusMsg) {
-        statusMsg.className = "status-msg";
-        statusMsg.textContent = `خەریکی هێنانی یارییەکانی ڕۆژی ${cleanDate} بە کاتی کوردستان (Asia/Baghdad)...`;
-      }
-
-      try {
-        const url = `/api/fixtures?date=${encodeURIComponent(cleanDate)}&timezone=${encodeURIComponent(KURDISTAN_TIMEZONE)}`;
-        const res = await fetch(url);
-        const rawText = await res.text();
-
-        let data = null;
-        try {
-          data = JSON.parse(rawText);
-        } catch {
-          throw new Error(`وەڵامی سێرڤەر JSON نییە (HTTP ${res.status}). دڵنیابە لە فایلی api/fixtures.js و Environment Variables.`);
-        }
-
-        if (!res.ok) {
-          throw new Error(data?.error || data?.message || `HTTP ${res.status}`);
-        }
-
-        if (data?.errors && typeof data.errors === "object" && Object.keys(data.errors).length > 0) {
-          const firstErr = Object.values(data.errors)[0];
-          throw new Error(String(firstErr));
-        }
-
-        const liveList = normalizeFixtures(data, cleanDate);
-
-        if (liveList.length > 0) {
-          allMatches = liveList;
-          rebuildLeagueOptions(allMatches);
-          applyFilters();
-          if (statusMsg && !(searchInput?.value || "").trim() && selectedLeagueKey === "ALL") {
-            statusMsg.className = "status-msg status-ok";
-            statusMsg.textContent = `${liveList.length} یاری بۆ بەرواری ${cleanDate} هێنران بە کاتی کوردستان (Asia/Baghdad).`;
-          }
-        } else {
-          allMatches = [...sampleMatches];
-          rebuildLeagueOptions(allMatches);
-          applyFilters();
-          if (statusMsg) {
-            statusMsg.className = "status-msg";
-            statusMsg.textContent = `هیچ یارییەک بۆ بەرواری ${cleanDate} نەدۆزرایەوە؛ یارییە نموونەییەکان چالاکن.`;
-          }
-        }
-      } catch (err) {
-        allMatches = [...sampleMatches];
-        rebuildLeagueOptions(allMatches);
-        applyFilters();
-        if (statusMsg) {
-          statusMsg.className = "status-msg status-error";
-          statusMsg.textContent = `هەڵە لە هێنانی داتای API-Football: ${err.message} — داتای نموونەیی چالاک کرا.`;
-        }
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "هێنانی یارییەکانی ڕۆژ (API-Football • کاتی کوردستان)";
-        }
-      }
-    }
-
-    function initApp() {
-      try {
-        const dateInput = document.getElementById("fixtureDate");
-        if (dateInput) {
-          dateInput.value = getTodayDateString();
-        }
-        rebuildLeagueOptions(allMatches);
-        applyFilters();
-      } catch (e) {
-        renderMatch(sampleMatches[0], null);
-      }
-    }
-
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initApp);
-    } else {
-      initApp();
-    }
-  </script>
-</body>
-</html>
+    let savedAlerts = [];
+    let leadMinutes = 15;
+    let triggeredAlertKeys = new Set();
+
+    function
