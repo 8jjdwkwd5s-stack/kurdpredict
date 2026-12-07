@@ -233,10 +233,10 @@
       border-radius: 10px;
       padding: 6px 12px;
       text-align: center;
-      min-width: 84px;
+      min-width: 96px;
     }
     .fx-time-val { font-size: 13px; font-weight: 900; color: #f8fafc; direction: ltr; }
-    .fx-time-sub { font-size: 10.5px; color: #34d399; margin-top: 1px; }
+    .fx-time-sub { font-size: 10.5px; color: #34d399; margin-top: 1px; direction: ltr; }
 
     .team-img-sm {
       width: 30px; height: 30px; border-radius: 8px; object-fit: contain;
@@ -404,6 +404,14 @@
     .bar-a { background: #38bdf8; height: 100%; }
 
     .players-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-top: 10px; }
+    .players-together-head {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
+      background: #131a26; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 900;
+    }
+    .p-head-home { color: #34d399; text-align: right; }
+    .p-head-mid { color: #94a3b8; text-align: center; }
+    .p-head-away { color: #38bdf8; text-align: left; }
     .player-row {
       display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
       align-items: center; padding: 8px 0; border-top: 1px solid #1a2436; font-size: 12.5px;
@@ -973,6 +981,46 @@
         return list;
       }
 
+      function buildTogetherPlayers(homeKu, awayKu, seedVal) {
+        var hGoals = 4 + (seedVal % 6);
+        var aGoals = 3 + ((seedVal >> 2) % 6);
+        var hAssists = 3 + ((seedVal >> 3) % 5);
+        var aAssists = 2 + ((seedVal >> 4) % 5);
+        var hShots = 3 + ((seedVal >> 5) % 4);
+        var aShots = 2 + ((seedVal >> 6) % 4);
+        var hCards = 1 + ((seedVal >> 7) % 3);
+        var aCards = 1 + ((seedVal >> 8) % 3);
+
+        return (
+          "<div class='label' style='margin-bottom:8px;'>⭐ یاریزانەکانی هەردوو یانە پێکەوە</div>" +
+          "<div class='players-together-head'>" +
+            "<span class='p-head-home'>" + homeKu + "</span>" +
+            "<span class='p-head-mid'>بەراوردی یاریزانان</span>" +
+            "<span class='p-head-away'>" + awayKu + "</span>" +
+          "</div>" +
+          "<div class='player-row'>" +
+            "<span class='p-val'>هێرشبەری سەرەکی • " + hGoals + " گۆڵ</span>" +
+            "<span class='p-mid'>⚽ گۆڵکردن</span>" +
+            "<span class='p-val right'>هێرشبەری سەرەکی • " + aGoals + " گۆڵ</span>" +
+          "</div>" +
+          "<div class='player-row'>" +
+            "<span class='p-val'>دروستکەری هەل • " + hAssists + " ئەسیست</span>" +
+            "<span class='p-mid'>🎯 ئەسیست</span>" +
+            "<span class='p-val right'>دروستکەری هەل • " + aAssists + " ئەسیست</span>" +
+          "</div>" +
+          "<div class='player-row'>" +
+            "<span class='p-val'>باڵی هێرشبەر • " + hShots + " لێدان لە چوارچێوە</span>" +
+            "<span class='p-mid'>🔥 لێدان بۆ گۆڵ</span>" +
+            "<span class='p-val right'>باڵی هێرشبەر • " + aShots + " لێدان لە چوارچێوە</span>" +
+          "</div>" +
+          "<div class='player-row'>" +
+            "<span class='p-val'>ناوەڕاستی بەرگری • " + hCards + " کارت</span>" +
+            "<span class='p-mid'>🟨 کارتی زەرد</span>" +
+            "<span class='p-val right'>ناوەڕاستی بەرگری • " + aCards + " کارت</span>" +
+          "</div>"
+        );
+      }
+
       function analyzeMatch(m) {
         var h = hashCode([m.home, m.away, m.league, m.time].join("|"));
         var mdl = AI_MODELS_META[activeAiModel] || AI_MODELS_META.gg;
@@ -1292,11 +1340,7 @@
         }).join(""));
 
         var s = hashCode(m.home + "_" + m.away);
-        setHtml("playersBox",
-          "<div class='label' style='margin-bottom:6px;'>⭐ یاریزانە دیارەکان</div>" +
-          "<div class='player-row'><span class='p-val'>هێرشبەری سەرەکی (" + ai.homeKu + ") • " + (4 + (s % 6)) + " گۆڵ</span><span class='p-mid'>گۆڵکردن</span><span class='p-val right'>هێرشبەری سەرەکی (" + ai.awayKu + ") • " + (3 + ((s >> 2) % 6)) + " گۆڵ</span></div>" +
-          "<div class='player-row'><span class='p-val'>دروستکەری هەل • " + (3 + ((s >> 3) % 5)) + " ئەسیست</span><span class='p-mid'>ئەسیست</span><span class='p-val right'>دروستکەری هەل • " + (2 + ((s >> 4) % 5)) + " ئەسیست</span></div>"
-        );
+        setHtml("playersBox", buildTogetherPlayers(ai.homeKu, ai.awayKu, s));
 
         renderMatchesList();
       }
@@ -1314,14 +1358,24 @@
           return;
         }
 
+        var sortedMatches = visibleMatches.slice().sort(function (a, b) {
+          var tCmp = String(a.time || "").localeCompare(String(b.time || ""));
+          if (tCmp !== 0) return tCmp;
+          return TARGET_LEAGUES.indexOf(a.league) - TARGET_LEAGUES.indexOf(b.league);
+        });
+
         var byLeague = {};
-        visibleMatches.forEach(function (m) {
-          if (!byLeague[m.league]) byLeague[m.league] = [];
+        var orderedLeagueNames = [];
+        sortedMatches.forEach(function (m) {
+          if (!byLeague[m.league]) {
+            byLeague[m.league] = [];
+            orderedLeagueNames.push(m.league);
+          }
           byLeague[m.league].push(m);
         });
 
         box.innerHTML = "";
-        Object.keys(byLeague).forEach(function (lgName) {
+        orderedLeagueNames.forEach(function (lgName) {
           var items = byLeague[lgName];
           var grp = document.createElement("div");
           grp.className = "league-group";
@@ -1351,7 +1405,7 @@
 
             var timeBox = document.createElement("div");
             timeBox.className = "fx-time-box";
-            timeBox.innerHTML = "<div class='fx-time-val'>" + m.time + "</div><div class='fx-time-sub'>کوردستان</div>";
+            timeBox.innerHTML = "<div class='fx-time-val'>" + m.time + "</div><div class='fx-time-sub'>کوردستان • " + d + "</div>";
 
             var awaySide = document.createElement("div");
             awaySide.className = "fx-side away";
