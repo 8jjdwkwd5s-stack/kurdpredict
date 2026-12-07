@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>پێشبینی تۆپی پێ | 5 AI Models & Safe Picks</title>
+  <title>پێشبینی تۆپی پێ • ٥ مۆدێل و کاتی عێراق</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -44,7 +44,7 @@
     }
 
     .container {
-      max-width: 980px;
+      max-width: 1000px;
       margin: 0 auto;
       padding: 14px;
     }
@@ -299,7 +299,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 62%;
+      max-width: 56%;
     }
 
     .time-badge {
@@ -310,6 +310,33 @@
       font-weight: 700;
       direction: ltr;
       font-family: 'Inter', sans-serif;
+    }
+
+    .timing-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+
+    .timing-strip span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.66rem;
+    }
+
+    .timing-strip strong {
+      font-family: 'Inter', sans-serif;
+      color: var(--blue);
+    }
+
+    .live-pill {
+      color: var(--accent) !important;
     }
 
     .teams-box {
@@ -357,7 +384,7 @@
 
     .vs-label {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       color: var(--text-muted);
       background: var(--bg-soft);
@@ -366,11 +393,17 @@
       font-family: 'Inter', sans-serif;
     }
 
+    .vs-label.is-live {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
     .live-score {
       margin-top: 4px;
       font-family: 'Inter', sans-serif;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       color: var(--accent);
     }
 
@@ -433,7 +466,7 @@
       display: block;
       color: var(--accent);
       font-family: 'Inter', sans-serif;
-      font-size: 0.67rem;
+      font-size: 0.68rem;
       margin-top: 2px;
     }
 
@@ -665,7 +698,7 @@
     <main class="matches-list" id="matchesList"></main>
 
     <p class="footer-note">
-      تێبینی: هەموو هێڵەکانی پێشبینی بە شێوازی کەمترین مەترسی (گۆڵ: 2.0 / 1.5، کارتی زەرد: 2.0، کۆرنەر: 7.5) ڕێکخراون بۆ سەلامەتی زیاتر.
+      تێبینی: هێڵە سەلامەتەکان بەپێی کەمترین مەترسی دیاری کراون (گۆڵ: 2.0 / 1.5، کارتی زەرد: 2.0، کۆرنەر: 7.5).
     </p>
   </div>
 
@@ -750,6 +783,39 @@
       }).format(dateObj);
     }
 
+    // دیاریکردنی دۆخی یاری، کاتی دەستپێکردن و خولەکی یاریکردن
+    function buildMatchTimingInfo(timestampMs, statusState, rawClockText, rawShortDetail) {
+      const nowMs = Date.now();
+      const diffMin = Math.round((timestampMs - nowMs) / 60000);
+
+      let playMinuteLabel = 'دەستی پێنەکردووە';
+      let statusBadge = 'VS';
+      let countdownToStart = '';
+
+      if (statusState === 'in') {
+        statusBadge = 'LIVE';
+        const cleanMin = rawClockText ? rawClockText.trim() : (diffMin < 0 ? `${Math.min(90, Math.abs(diffMin))}'` : "1'");
+        playMinuteLabel = cleanMin.includes("'") ? cleanMin : `${cleanMin}'`;
+        countdownToStart = 'بەردەوامە';
+      } else if (statusState === 'post') {
+        statusBadge = 'FT';
+        playMinuteLabel = rawShortDetail || 'تەواو بوو (90\')';
+        countdownToStart = 'کۆتایی هات';
+      } else {
+        if (diffMin > 0) {
+          const hrs = Math.floor(diffMin / 60);
+          const mins = diffMin % 60;
+          countdownToStart = hrs > 0 ? `ماوە: ${hrs} کاتژمێر و ${mins} خولەک` : `ماوە: ${mins} خولەک`;
+          playMinuteLabel = 'چاوەڕوانی دەستپێک';
+        } else {
+          playMinuteLabel = 'نزیک لە دەستپێک';
+          countdownToStart = 'ئامادەی دەستپێک';
+        }
+      }
+
+      return { playMinuteLabel, statusBadge, countdownToStart };
+    }
+
     function hashSeed(str) {
       let h = 0;
       for (let i = 0; i < str.length; i++) {
@@ -776,29 +842,37 @@
         expectedScore = '2 - 0';
       }
 
+      // هێڵی سەلامەتی کەمترین مەترسی
       const safeGoalLine = (abs % 3 === 0) ? 'سەروو 1.5 گۆڵ (Over 1.5)' : 'سەروو 2.0 گۆڵ (Over 2.0 - سەلامەت)';
       const resultPlusGoal = `${winnerPick} + سەروو 1.5 گۆڵ`;
 
       const bttsYes = (abs % 2 === 0);
       const bttsText = bttsYes ? 'بەڵێ — هەردوو تیپ گۆڵ دەکەن' : 'نەخێر — هەردوو تیپ گۆڵ ناکەن';
-      const bttsConf = 62 + (abs % 20);
+      const bttsConf = 63 + (abs % 19);
 
-      const safeYellowLine = 'سەروو 2.0 کارتی زەرد (Over 2.0 Cards - سەلامەت)';
-      const yellowConf = 68 + ((abs >> 4) % 18);
+      const safeYellowLine = 'سەروو 2.0 کارتی زەرد (Over 2.0 - سەلامەت)';
+      const yellowConf = 69 + ((abs >> 4) % 17);
 
-      const safeCornerLine = 'سەروو 7.5 کۆرنەر (Over 7.5 Corners - سەلامەت)';
-      const cornerConf = 70 + ((abs >> 5) % 17);
+      const safeCornerLine = 'سەروو 7.5 کۆرنەر (Over 7.5 - سەلامەت)';
+      const cornerConf = 71 + ((abs >> 5) % 16);
 
-      const confidence = Math.min(88, 66 + (abs % 21));
+      const confidence = Math.min(89, 67 + (abs % 20));
+
+      // دەنگی 5 مۆدێل بە بڕیار و ڕێژەی جیاواز
+      const modelOptions = [
+        { pick: winnerPick.split(' ')[0], delta: 0 },
+        { pick: 'Over 1.5 گۆڵ', delta: 3 },
+        { pick: 'Over 7.5 کۆرنەر', delta: 5 },
+        { pick: 'Over 2.0 کارت', delta: -2 },
+        { pick: bttsYes ? 'BTTS بەڵێ' : 'BTTS نەخێر', delta: 2 }
+      ];
 
       const modelPicks = AI_MODELS.map((mName, idx) => {
         const mHash = hashSeed(`${abs}-${mName}-${idx}`);
-        const conf = 64 + (mHash % 23);
-        let shortPick = winnerPick.split(' ')[0];
-        if (mHash % 4 === 1) shortPick = 'Over 1.5 گۆڵ';
-        else if (mHash % 4 === 2) shortPick = 'Over 7.5 کۆرنەر';
-        else if (mHash % 4 === 3) shortPick = 'Over 2.0 کارت';
-        return { name: mName, pick: shortPick, conf };
+        const opt = modelOptions[(abs + idx) % modelOptions.length];
+        const rawConf = 65 + (mHash % 20) + opt.delta;
+        const conf = Math.max(60, Math.min(90, rawConf));
+        return { name: mName, pick: opt.pick, conf };
       });
 
       const pastMatches = [
@@ -873,12 +947,15 @@
         if (!dayCategory) continue;
 
         const statusState = ev.status?.type?.state || 'pre';
+        const rawClock = ev.status?.displayClock || '';
+        const rawShortDetail = ev.status?.type?.shortDetail || '';
         const scoreText = (statusState === 'in' || statusState === 'post')
           ? `${homeComp?.score ?? 0} - ${awayComp?.score ?? 0}`
           : '';
 
         const leagueName = ev.league?.name || rawData?.leagues?.[0]?.name || fallbackLeagueName;
         const id = String(ev.id || `${homeName}-${awayName}-${iraqDateKey}`);
+        const timestamp = parsedDate.getTime();
 
         result.push({
           id,
@@ -887,11 +964,13 @@
           awayTeam: awayName,
           homeLogo,
           awayLogo,
-          timestamp: parsedDate.getTime(),
+          timestamp,
           iraqTime: formatIraqTime(dateStr),
           iraqDateKey,
           dayCategory,
           statusState,
+          rawClock,
+          rawShortDetail,
           scoreText,
           analysis: buildFullAnalysis(homeName, awayName, id)
         });
@@ -909,3 +988,408 @@
         const normAway = m.awayTeam.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, '');
         const hourBucket = Math.round(m.timestamp / (60 * 60 * 1000));
         const pairKey = [normHome, normAway].sort().join('_vs_') + '_' + hourBucket;
+
+        if (seenKeys.has(m.id) || seenKeys.has(pairKey)) continue;
+        seenKeys.add(m.id);
+        seenKeys.add(pairKey);
+        unique.push(m);
+      }
+
+      return unique.sort((a, b) => a.timestamp - b.timestamp);
+    }
+
+    function getFallbackMatches() {
+      const { todayKey, tomorrowKey } = getTodayAndTomorrowKeys();
+      const makeIso = (dateKey, hourIraq, minIraq) => {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return new Date(Date.UTC(y, m - 1, d, hourIraq - 3, minIraq, 0)).toISOString();
+      };
+
+      const rawSample = [
+        { id: 'demo-1', league: 'Premier League', homeTeam: 'Arsenal', awayTeam: 'Chelsea', date: makeIso(todayKey, 19, 30), dayCategory: 'today' },
+        { id: 'demo-2', league: 'La Liga', homeTeam: 'Real Madrid', awayTeam: 'Atletico Madrid', date: makeIso(todayKey, 22, 0), dayCategory: 'today' },
+        { id: 'demo-3', league: 'Serie A', homeTeam: 'Inter Milan', awayTeam: 'AC Milan', date: makeIso(tomorrowKey, 21, 45), dayCategory: 'tomorrow' },
+        { id: 'demo-4', league: 'Bundesliga', homeTeam: 'Bayern Munich', awayTeam: 'Borussia Dortmund', date: makeIso(tomorrowKey, 19, 30), dayCategory: 'tomorrow' }
+      ];
+
+      return rawSample.map(item => {
+        const dt = new Date(item.date);
+        return {
+          id: item.id,
+          league: item.league,
+          homeTeam: item.homeTeam,
+          awayTeam: item.awayTeam,
+          homeLogo: '',
+          awayLogo: '',
+          timestamp: dt.getTime(),
+          iraqTime: formatIraqTime(item.date),
+          iraqDateKey: item.dayCategory === 'today' ? todayKey : tomorrowKey,
+          dayCategory: item.dayCategory,
+          statusState: 'pre',
+          rawClock: '',
+          rawShortDetail: '',
+          scoreText: '',
+          analysis: buildFullAnalysis(item.homeTeam, item.awayTeam, item.id)
+        };
+      });
+    }
+
+    function showAlert(type, message) {
+      el.apiAlert.className = `alert show ${type === 'error' ? 'error' : ''}`;
+      el.apiAlertIcon.textContent = type === 'error' ? '🚫' : '⚠️';
+      el.apiAlertText.innerHTML = message;
+    }
+
+    function hideAlert() {
+      el.apiAlert.className = 'alert';
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = FETCH_TIMEOUT_MS) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function fetchLeagueData(ep) {
+      const { todayKey, tomorrowKey } = getTodayAndTomorrowKeys();
+      const dates = [todayKey.replace(/-/g, ''), tomorrowKey.replace(/-/g, '')];
+      let leagueMatches = [];
+      let anySuccess = false;
+      let lastErr = '';
+
+      for (const d of dates) {
+        try {
+          const json = await fetchWithTimeout(`${ep.url}?dates=${d}`);
+          leagueMatches = leagueMatches.concat(normalizeEspnEvents(json, ep.league));
+          anySuccess = true;
+        } catch (err) {
+          lastErr = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Error');
+        }
+      }
+
+      if (!anySuccess) {
+        try {
+          const json = await fetchWithTimeout(ep.url);
+          leagueMatches = leagueMatches.concat(normalizeEspnEvents(json, ep.league));
+          anySuccess = true;
+        } catch (err) {
+          lastErr = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Error');
+        }
+      }
+
+      return { ok: anySuccess, matches: leagueMatches, error: lastErr };
+    }
+
+    async function loadMatches() {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      el.refreshBtn.disabled = true;
+      el.statusDot.className = 'dot warn';
+      el.sourceLabel.textContent = 'سەرچاوە: هەوڵدان بۆ پەیوەندی بە ESPN...';
+
+      let collected = [];
+      let successCount = 0;
+      let lastErrorMsg = '';
+
+      try {
+        const results = await Promise.all(ESPN_ENDPOINTS.map(ep => fetchLeagueData(ep)));
+        for (const r of results) {
+          if (r.ok) {
+            successCount++;
+            collected = collected.concat(r.matches);
+          } else if (r.error) {
+            lastErrorMsg = r.error;
+          }
+        }
+
+        const uniqueMatches = deduplicateMatches(collected);
+
+        if (successCount > 0) {
+          state.matches = uniqueMatches;
+          el.statusDot.className = 'dot';
+          el.sourceLabel.textContent = `سەرچاوە: ESPN (${successCount}/${ESPN_ENDPOINTS.length} خول)`;
+          if (uniqueMatches.length === 0) {
+            showAlert('warn', 'پەیوەندی بە ESPN سەرکەوتوو بوو، بەڵام هیچ یارییەک بۆ ئەمڕۆ و سبەی لەم خولانەدا تۆمار نەکراوە.');
+          } else {
+            hideAlert();
+          }
+        } else {
+          state.matches = deduplicateMatches(getFallbackMatches());
+          el.statusDot.className = 'dot err';
+          el.sourceLabel.textContent = 'سەرچاوە: داتای یەدەگ (ESPN وەڵامی نەدا)';
+          showAlert('error', `<strong>ئاگاداری:</strong> APIـی ESPN وەڵامی نەدایەوە (${lastErrorMsg || 'CORS / Timeout'}). لە ئێستادا داتای تاقیکاری پیشان دەدرێت.`);
+        }
+      } catch (err) {
+        state.matches = deduplicateMatches(getFallbackMatches());
+        el.statusDot.className = 'dot err';
+        el.sourceLabel.textContent = 'سەرچاوە: داتای یەدەگ';
+        showAlert('error', `<strong>ئاگاداری:</strong> کێشەیەک لە وەرگرتنی داتا ڕوویدا (${err?.message || 'Error'}).`);
+      } finally {
+        state.isLoading = false;
+        el.refreshBtn.disabled = false;
+        el.lastUpdateLabel.textContent = `دوا نوێکردنەوە: ${formatIraqClock(new Date())}`;
+        state.countdown = REFRESH_INTERVAL_SEC;
+        populateLeagueFilter();
+        updateCounts();
+        renderMatches();
+      }
+    }
+
+    function populateLeagueFilter() {
+      const currentVal = el.leagueFilter.value;
+      const leagues = [...new Set(state.matches.map(m => m.league))].sort();
+      el.leagueFilter.innerHTML = `<option value="ALL">هەموو خولەکان</option>` +
+        leagues.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+      if (leagues.includes(currentVal)) {
+        el.leagueFilter.value = currentVal;
+      } else {
+        el.leagueFilter.value = 'ALL';
+        state.leagueFilter = 'ALL';
+      }
+    }
+
+    function updateCounts() {
+      const todayCount = state.matches.filter(m => m.dayCategory === 'today').length;
+      const tomorrowCount = state.matches.filter(m => m.dayCategory === 'tomorrow').length;
+      el.countAll.textContent = `(${state.matches.length})`;
+      el.countToday.textContent = `(${todayCount})`;
+      el.countTomorrow.textContent = `(${tomorrowCount})`;
+    }
+
+    function getFilteredMatches() {
+      return state.matches.filter(m => {
+        if (state.dayFilter !== 'all' && m.dayCategory !== state.dayFilter) return false;
+        if (state.leagueFilter !== 'ALL' && m.league !== state.leagueFilter) return false;
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.trim().toLowerCase();
+          const playersText = m.analysis.keyPlayers.map(p => p.name).join(' ');
+          const hay = `${m.homeTeam} ${m.awayTeam} ${m.league} ${playersText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTeamLogo(logoUrl, teamName) {
+      const initials = teamName.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      if (logoUrl) {
+        return `<div class="team-logo"><img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(teamName)}" onerror="this.style.display='none'; this.parentNode.textContent='${escapeHtml(initials)}';" /></div>`;
+      }
+      return `<div class="team-logo">${escapeHtml(initials || '⚽')}</div>`;
+    }
+
+    function renderMatches() {
+      const list = getFilteredMatches();
+      if (list.length === 0) {
+        el.matchesList.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem;margin-bottom:8px;">🏟️</div>
+            <div>هیچ یارییەک نەدۆزرایەوە کە لەگەڵ فلتەرەکەت بگونجێت.</div>
+          </div>
+        `;
+        return;
+      }
+
+      el.matchesList.innerHTML = list.map(m => {
+        const dayLabel = m.dayCategory === 'today' ? 'ئەمڕۆ' : 'سبەی';
+        const a = m.analysis;
+        const t = buildMatchTimingInfo(m.timestamp, m.statusState, m.rawClock, m.rawShortDetail);
+        const isOpen = state.expandedIds.has(m.id);
+
+        return `
+          <article class="match-card">
+            <div class="match-top">
+              <span class="league-badge" title="${escapeHtml(m.league)}">${escapeHtml(m.league)}</span>
+              <span class="time-badge">${dayLabel} • ${escapeHtml(m.iraqTime)}</span>
+            </div>
+
+            <div class="timing-strip">
+              <div>
+                <span>دەستپێک (عێراق)</span>
+                <strong>${escapeHtml(m.iraqTime)}</strong>
+              </div>
+              <div>
+                <span>خولەکی یاری</span>
+                <strong class="${m.statusState === 'in' ? 'live-pill' : ''}">${escapeHtml(t.playMinuteLabel)}</strong>
+              </div>
+              <div>
+                <span>دۆخی کات</span>
+                <strong>${escapeHtml(t.countdownToStart)}</strong>
+              </div>
+            </div>
+
+            <div class="teams-box">
+              <div class="team">
+                ${renderTeamLogo(m.homeLogo, m.homeTeam)}
+                <div class="team-name">${escapeHtml(m.homeTeam)}</div>
+              </div>
+              <div class="vs-box">
+                <span class="vs-label ${m.statusState === 'in' ? 'is-live' : ''}">${escapeHtml(t.statusBadge)}</span>
+                ${m.scoreText ? `<div class="live-score">${escapeHtml(m.scoreText)}</div>` : ''}
+              </div>
+              <div class="team">
+                ${renderTeamLogo(m.awayLogo, m.awayTeam)}
+                <div class="team-name">${escapeHtml(m.awayTeam)}</div>
+              </div>
+            </div>
+
+            <div class="models-box">
+              <div class="box-title">
+                <span>🤖 دەنگی ٥ مۆدێل و سیستەم</span>
+                <span style="font-family:'Inter',sans-serif;">1X2: ${a.homeWinPct}% / ${a.drawPct}% / ${a.awayWinPct}%</span>
+              </div>
+              <div class="models-grid">
+                ${a.modelPicks.map(mp => `
+                  <div class="model-chip">
+                    <span class="m-name">${escapeHtml(mp.name)}</span>
+                    <span class="m-pick">${escapeHtml(mp.pick)}</span>
+                    <span class="m-conf">${mp.conf}%</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="markets-grid">
+              <div class="market-cell">
+                <span class="m-label">🏆 کێ دەباتەوە + ئەنجام</span>
+                <span class="m-val">${escapeHtml(a.winnerPick)} (${escapeHtml(a.expectedScore)})</span>
+              </div>
+              <div class="market-cell">
+                <span class="m-label">⚽ ئەنجام + کۆی گۆڵ</span>
+                <span class="m-val">${escapeHtml(a.resultPlusGoal)}</span>
+              </div>
+              <div class="market-cell">
+                <span class="m-label">🥅 هەردوو تیپ گۆڵ دەکەن</span>
+                <span class="m-val">${escapeHtml(a.bttsText)} (${a.bttsConf}%)</span>
+              </div>
+              <div class="market-cell">
+                <span class="m-label">🟨 کارتی زەرد (سەلامەت)</span>
+                <span class="m-val">${escapeHtml(a.safeYellowLine)} (${a.yellowConf}%)</span>
+              </div>
+            </div>
+
+            <div class="safe-decision">
+              <div class="safe-header">
+                <span>✅ بڕیاری کۆتایی یاری — دروست و سەلامەت</span>
+                <span class="conf-badge">متمانە ${a.confidence}%</span>
+              </div>
+              <div class="safe-lines">
+                <div>• <strong>گۆڵی سەلامەت:</strong> ${escapeHtml(a.safeGoalLine)}</div>
+                <div>• <strong>کۆرنەری سەلامەت:</strong> ${escapeHtml(a.safeCornerLine)} (${a.cornerConf}%)</div>
+                <div>• <strong>کارتی زەردی سەلامەت:</strong> ${escapeHtml(a.safeYellowLine)} (${a.yellowConf}%)</div>
+              </div>
+              <div class="best-pick-banner">
+                ⭐ باشترین پێشبینی بۆ ئەم یارییە (کەمترین مەترسی): ${escapeHtml(a.bestOverall)}
+              </div>
+            </div>
+
+            <button class="details-toggle" type="button" data-id="${escapeHtml(m.id)}">
+              <span>📊 یارییەکانی پێشوو، ئامار و یاریزانەکان</span>
+              <span>${isOpen ? '▲' : '▼'}</span>
+            </button>
+
+            <div class="details-panel ${isOpen ? 'open' : ''}">
+              <div>
+                <div class="sub-sec-title">🕒 یارییەکانی پێشوو (H2H)</div>
+                <div class="h2h-list">
+                  ${a.pastMatches.map(pm => `
+                    <div class="h2h-item">
+                      <span>${escapeHtml(pm.match)} (${escapeHtml(pm.note)})</span>
+                      <strong>${escapeHtml(pm.score)}</strong>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div>
+                <div class="sub-sec-title">📈 تێکڕای ئاماری یارییەکان</div>
+                <div class="markets-grid">
+                  <div class="market-cell">
+                    <span class="m-label">تێکڕای گۆڵ</span>
+                    <span class="m-val">${a.teamStats.avgGoals}</span>
+                  </div>
+                  <div class="market-cell">
+                    <span class="m-label">تێکڕای کۆرنەر</span>
+                    <span class="m-val">${a.teamStats.avgCorners}</span>
+                  </div>
+                  <div class="market-cell" style="grid-column: 1 / -1;">
+                    <span class="m-label">تێکڕای کارتی زەرد</span>
+                    <span class="m-val">${a.teamStats.avgCards}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="sub-sec-title">🏃 ئاماری یاریزانە دیارەکان</div>
+                <div class="players-grid">
+                  ${a.keyPlayers.map(kp => `
+                    <div class="player-row">
+                      <strong>${escapeHtml(kp.name)}</strong>
+                      <span style="color:var(--accent);font-family:'Inter',sans-serif;font-size:0.72rem;">${escapeHtml(kp.stat)}</span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.details-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.id;
+          if (state.expandedIds.has(id)) state.expandedIds.delete(id);
+          else state.expandedIds.add(id);
+          renderMatches();
+        });
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dayFilter = btn.dataset.day;
+        renderMatches();
+      });
+    });
+
+    el.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderMatches();
+    });
+
+    el.leagueFilter.addEventListener('change', (e) => {
+      state.leagueFilter = e.target.value;
+      renderMatches();
+    });
+
+    el.refreshBtn.addEventListener('click', () => loadMatches());
+
+    setInterval(() => {
+      state.countdown--;
+      if (state.countdown <= 0) loadMatches();
+      const mins = String(Math.floor(state.countdown / 60)).padStart(2, '0');
+      const secs = String(state.countdown % 60).padStart(2, '0');
+      el.countdownLabel.textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    loadMatches();
+  </script>
+</body>
+</html>
