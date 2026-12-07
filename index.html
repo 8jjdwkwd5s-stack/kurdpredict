@@ -38,6 +38,23 @@
       padding: 16px;
       margin-bottom: 14px;
     }
+    .live-clock-bar {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+    .live-clock-bar span { color: #94a3b8; font-weight: 700; }
+    .live-clock-bar b { color: #38bdf8; font-weight: 900; direction: ltr; }
+    .live-clock-bar b.date-val { color: #34d399; }
+
     .label {
       display: block;
       font-size: 13px;
@@ -100,11 +117,7 @@
     }
     .status { font-size: 12.5px; color: #34d399; line-height: 1.55; }
 
-    .fib-info-grid {
-      display: grid;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .fib-info-grid { display: grid; gap: 8px; margin-bottom: 12px; }
     .fib-info-row {
       background: #0b0f17;
       border: 1px solid #1e293b;
@@ -146,12 +159,7 @@
       color: #06281e;
       margin-bottom: 10px;
     }
-    .fib-note {
-      font-size: 12px;
-      color: #94a3b8;
-      line-height: 1.6;
-      margin-top: 4px;
-    }
+    .fib-note { font-size: 12px; color: #94a3b8; line-height: 1.6; margin-top: 4px; }
 
     .section-title {
       font-size: 14.5px;
@@ -194,7 +202,6 @@
       font-size: 12px;
       font-weight: 800;
     }
-
     .fixture-row {
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -220,7 +227,6 @@
     .fx-side.home { justify-content: flex-start; text-align: right; }
     .fx-side.away { justify-content: flex-end; text-align: left; }
     .fx-side span { overflow-wrap: anywhere; }
-
     .fx-time-box {
       background: #131a26;
       border: 1px solid #263449;
@@ -233,383 +239,149 @@
     .fx-time-sub { font-size: 10.5px; color: #34d399; margin-top: 1px; }
 
     .team-img-sm {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 2px;
-      border: 1px solid #334155;
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px; object-fit: contain;
+      background: #ffffff; padding: 2px; border: 1px solid #334155; flex-shrink: 0;
     }
     .team-img-lg {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 6px;
-      border: 2px solid #334155;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
+      width: 68px; height: 68px; border-radius: 16px; object-fit: contain;
+      background: #ffffff; padding: 6px; border: 2px solid #334155;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); flex-shrink: 0;
     }
     .team-fallback-sm {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10.5px;
-      font-weight: 900;
-      color: #ffffff;
-      border: 1.5px solid rgba(255, 255, 255, 0.35);
-      flex-shrink: 0;
+      width: 30px; height: 30px; border-radius: 8px; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 10.5px; font-weight: 900;
+      color: #ffffff; border: 1.5px solid rgba(255, 255, 255, 0.35); flex-shrink: 0;
     }
     .team-fallback-lg {
-      width: 68px;
-      height: 68px;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 900;
-      color: #ffffff;
-      border: 2px solid rgba(255, 255, 255, 0.38);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
+      width: 68px; height: 68px; border-radius: 16px; display: flex;
+      align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+      color: #ffffff; border: 2px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45); flex-shrink: 0;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .tag {
-      background: #0b0f17;
-      border: 1px solid #334155;
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
-      font-weight: 700;
-    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .tag { background: #0b0f17; border: 1px solid #334155; border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700; }
     .tag.sky { color: #38bdf8; border-color: rgba(56, 189, 248, 0.4); }
 
     .teams {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 10px;
-      text-align: center;
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      padding: 14px 10px;
-      margin-bottom: 12px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      gap: 10px; text-align: center; background: #0b0f17; border: 1px solid #1e293b;
+      border-radius: 14px; padding: 14px 10px; margin-bottom: 12px;
     }
     .team-col { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
     .team-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
     .style-pill {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 700;
+      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 999px;
+      padding: 2px 9px; font-size: 11px; font-weight: 700;
     }
     .vs { font-weight: 800; color: #94a3b8; font-size: 16px; }
 
     .models-bar {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 12px;
-      background: #0b0f17;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid #1e293b;
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 12px; background: #0b0f17; padding: 6px; border-radius: 12px; border: 1px solid #1e293b;
     }
     .model-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: #94a3b8;
-      padding: 9px 6px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
+      border: 1px solid transparent; background: transparent; color: #94a3b8;
+      padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .model-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-    }
+    .model-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
 
-    .style-order-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .style-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-top: 8px;
-    }
-    .style-col {
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 10px;
-    }
+    .style-order-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+    .style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
+    .style-col { background: #131a26; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; }
     .style-col-title { font-size: 12.5px; font-weight: 800; color: #34d399; margin-bottom: 6px; }
     .style-line {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 4px 0;
-      border-top: 1px solid #1e293b;
-      color: #e2e8f0;
+      display: flex; justify-content: space-between; font-size: 12px;
+      padding: 4px 0; border-top: 1px solid #1e293b; color: #e2e8f0;
     }
     .style-line:first-of-type { border-top: none; }
     .style-line b { color: #38bdf8; }
 
     .tabs-bar {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 14px;
-      background: #0b0f17;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1px solid #1e293b;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      margin-bottom: 14px; background: #0b0f17; padding: 6px; border-radius: 12px; border: 1px solid #1e293b;
     }
     .tab-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: #94a3b8;
-      padding: 10px 8px;
-      border-radius: 9px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
+      border: 1px solid transparent; background: transparent; color: #94a3b8;
+      padding: 10px 8px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center;
     }
-    .tab-btn.active {
-      background: #1e293b;
-      color: #f8fafc;
-      border-color: #38bdf8;
-    }
+    .tab-btn.active { background: #1e293b; color: #f8fafc; border-color: #38bdf8; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
     .prediction-lock-banner {
-      background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.4);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
-    .pred-lock-title {
-      font-size: 14.5px;
-      font-weight: 900;
-      color: #fbbf24;
-      margin-bottom: 6px;
-    }
-    .pred-lock-desc {
-      font-size: 12.5px;
-      color: #cbd5e1;
-      line-height: 1.6;
-      margin-bottom: 10px;
-    }
+    .pred-lock-title { font-size: 14.5px; font-weight: 900; color: #fbbf24; margin-bottom: 6px; }
+    .pred-lock-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 10px; }
     .pred-lock-btn {
-      border: none;
-      border-radius: 9px;
-      padding: 9px 14px;
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      background: #10b981;
-      color: #06281e;
+      border: none; border-radius: 9px; padding: 9px 14px; font-size: 12.5px;
+      font-weight: 800; cursor: pointer; background: #10b981; color: #06281e;
     }
 
     .ai-box {
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(16, 185, 129, 0.14));
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 14px; padding: 14px; margin-bottom: 12px;
     }
     .ai-verdict { font-size: 15.5px; font-weight: 800; color: #34d399; margin-bottom: 6px; }
     .ai-sub { font-size: 12.5px; color: #cbd5e1; line-height: 1.6; }
 
-    .prob-bar-wrap {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-    .prob-labels {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .prob-track {
-      height: 10px;
-      border-radius: 999px;
-      overflow: hidden;
-      display: flex;
-      background: #1e293b;
-    }
+    .prob-bar-wrap { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .prob-labels { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 800; margin-bottom: 8px; flex-wrap: wrap; }
+    .prob-track { height: 10px; border-radius: 999px; overflow: hidden; display: flex; background: #1e293b; }
     .prob-h { background: #10b981; }
     .prob-d { background: #94a3b8; }
     .prob-a { background: #38bdf8; }
 
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .mini-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .mini-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
     .mini-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
     .mini-val { font-size: 14px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
     .mini-desc { font-size: 11.5px; color: #94a3b8; }
 
-    .markets-section {
-      display: grid;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .mkt-card {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-    }
+    .markets-section { display: grid; gap: 10px; margin-bottom: 12px; }
+    .mkt-card { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; }
     .mkt-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 9px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #f8fafc;
-      flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      margin-bottom: 9px; font-size: 13px; font-weight: 800; color: #f8fafc; flex-wrap: wrap;
     }
     .mkt-badge {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 11px;
-      font-weight: 800;
+      background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800;
     }
-    .mkt-options-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .mkt-options-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
+    .mkt-options-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .mkt-options-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .mkt-pill {
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 9px 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
+      background: #131a26; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 9px 10px; display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px;
     }
-    .mkt-pill.best {
-      border-color: #10b981;
-      background: rgba(16, 185, 129, 0.12);
-    }
+    .mkt-pill.best { border-color: #10b981; background: rgba(16, 185, 129, 0.12); }
     .mkt-pill span { color: #e2e8f0; font-weight: 700; }
     .mkt-pill b { color: #38bdf8; font-weight: 900; }
     .mkt-pill.best b { color: #34d399; }
 
     .final-verdict-card {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.14));
-      border: 1px solid rgba(16, 185, 129, 0.45);
-      border-radius: 14px;
-      padding: 14px;
-      margin-top: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 14px; padding: 14px; margin-top: 4px;
     }
-    .final-title {
-      font-size: 14.5px;
-      font-weight: 900;
-      color: #34d399;
-      margin-bottom: 10px;
-    }
-    .final-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .final-title { font-size: 14.5px; font-weight: 900; color: #34d399; margin-bottom: 10px; }
+    .final-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .final-item {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 12.5px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+      background: #0b0f17; border: 1px solid #1e293b; border-radius: 10px;
+      padding: 9px 11px; font-size: 12.5px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
     .final-item span { color: #94a3b8; font-weight: 700; }
     .final-item b { color: #f8fafc; font-weight: 800; }
     .best-pick-box {
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-size: 13px;
-      font-weight: 800;
-      color: #f8fafc;
-      line-height: 1.6;
+      background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 10px; padding: 11px 12px; font-size: 13px; font-weight: 800; color: #f8fafc; line-height: 1.6;
     }
     .best-pick-box b { color: #34d399; }
 
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .form-card {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .form-card { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; }
     .form-title { font-size: 13px; font-weight: 800; margin-bottom: 10px; }
     .form-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .f-pill { padding: 4px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 800; }
@@ -617,54 +389,24 @@
     .f-d { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
     .f-l { background: rgba(248, 113, 113, 0.2); color: #f87171; }
     .recent-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #131a26;
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+      background: #131a26; border: 1px solid #1e293b; border-radius: 8px;
+      padding: 6px 9px; font-size: 12px; color: #cbd5e1; margin-bottom: 6px;
     }
     .recent-item b { color: #38bdf8; direction: ltr; }
 
-    .stat-row {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .stat-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12.5px;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
+    .stat-row { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+    .stat-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 800; margin-bottom: 6px; }
     .stat-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; height: 7px; }
     .bar-l { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-end; }
     .bar-r { background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; justify-content: flex-start; }
     .bar-h { background: #10b981; height: 100%; }
     .bar-a { background: #38bdf8; height: 100%; }
 
-    .players-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-    }
+    .players-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-top: 10px; }
     .player-row {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-      padding: 8px 0;
-      border-top: 1px solid #1a2436;
-      font-size: 12.5px;
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px;
+      align-items: center; padding: 8px 0; border-top: 1px solid #1a2436; font-size: 12.5px;
     }
     .player-row:first-of-type { border-top: none; }
     .p-mid { color: #94a3b8; font-weight: 700; text-align: center; }
@@ -679,9 +421,14 @@
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • GG Multi-Model AI • FIB Lock</div>
+    <div class="badge">KurdPredict AI • GG Multi-Model AI • کات، بەروار و یاریی هاوکات</div>
     <h1>KurdPredict AI</h1>
-    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ هەموو یاری و خولەکانی پێشوو بە دیاری و کراوەیی پیشان دەدرێن، و پێشبینییەکانی AI بە FIB (5,000 IQD بۆ ژمارەی 07508632803) قوفڵ کراون تا کاتێک کۆدەکە داخل دەکرێت.</p>
+    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ کات، بەروار و خشتەی یارییەکان پێکەوە بەستراونەتەوە و کاتێک بەرواری ڕۆژ دەگۆڕێت یان ڕۆژێکی نوێ دێت، خۆکارانە نوێ و ڕێک دەخرێنەوە.</p>
+
+    <div class="live-clock-bar">
+      <span>بەرواری ئێستای کوردستان: <b class="date-val" id="liveKurdistanDate">2026-12-07</b></span>
+      <span>کاتی ئێستای کوردستان (Asia/Baghdad): <b id="liveKurdistanClock">--:--:--</b></span>
+    </div>
 
     <div class="box" id="fibLockBox">
       <div class="fib-info-grid">
@@ -719,10 +466,10 @@
         <button type="button" class="small-btn" id="tomorrowBtn" onclick="setOffsetDay(1)">سبەی</button>
       </div>
 
-      <label class="label" for="leagueFilter">فلتەری خولەکان (تەنها خولە دیاریکراوەکان):</label>
+      <label class="label" for="leagueFilter">فلتەری خولەکان (تەنها ئەو خولانەی لەو ڕۆژەدا یارییان هەیە):</label>
       <div class="row">
         <select id="leagueFilter" onchange="applyFilter()">
-          <option value="ALL">🌍 هەموو خولە دیاریکراوەکان</option>
+          <option value="ALL">🌍 هەموو خولەکانی ئەم ڕۆژە</option>
         </select>
       </div>
 
@@ -859,8 +606,7 @@
       </div>
     </div>
   </div>
-
-  <script>
+    <script>
     (function () {
       var TZ = "Asia/Baghdad";
       var FIB_PHONE = "07508632803";
@@ -880,50 +626,22 @@
       ];
 
       var KURDISH_WEEKDAYS = [
-        "یەکشەممە",
-        "دووشەممە",
-        "سێشەممە",
-        "چوارشەممە",
-        "پێنجشەممە",
-        "هەینی",
-        "شەممە"
+        "یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"
       ];
 
       var KURDISH_TEAM_NAMES = {
-        "Málaga CF": "مەلەگا",
-        "Sevilla FC": "ئیشبیلیە",
-        "FC Barcelona": "بەرشەلۆنا",
-        "Manchester City": "مانچستەر سیتی",
-        "Arsenal": "ئارسناڵ",
-        "Liverpool": "لیڤەرپوول",
-        "Chelsea": "چێڵسی",
-        "Manchester United": "مانچستەر یونایتد",
-        "Real Madrid": "ڕیال مەدرید",
-        "Atlético Madrid": "ئەتلەتیکۆ مەدرید",
-        "Inter": "ئینتەر میلان",
-        "AC Milan": "ئەی سی میلان",
-        "Juventus": "یۆڤانتۆس",
-        "Napoli": "ناپۆلی",
-        "Bayern Munich": "بایرن میونشن",
-        "Borussia Dortmund": "بۆروسیا دۆرتمۆند",
-        "Paris Saint-Germain": "پاریس سان جێرمان",
-        "Olympique Marseille": "مارسیلیا",
-        "Al-Shorta": "شورتە",
-        "Al-Zawraa": "زوراء",
-        "Al-Quwa Al-Jawiya": "قوە جەویە",
-        "Duhok SC": "دهۆک",
-        "Galatasaray": "گەڵاتەسەرای",
-        "Fenerbahçe": "فەنەرباهچە",
-        "Beşiktaş": "بێشیکتاش",
-        "Trabzonspor": "ترابزۆن سپۆر",
-        "Sporting CP": "سپۆرتینگ لشبۆنە",
-        "Benfica": "بێنفیکا",
-        "FC Porto": "پۆرتۆ",
-        "Sporting Braga": "براگا",
-        "Al-Hilal": "هیلال",
-        "Al-Nassr": "نەسر",
-        "Al-Ittihad": "ئیتیحاد",
-        "Al-Ahli": "ئەهلی سعوودی"
+        "Málaga CF": "مەلەگا", "Sevilla FC": "ئیشبیلیە", "FC Barcelona": "بەرشەلۆنا",
+        "Manchester City": "مانچستەر سیتی", "Arsenal": "ئارسناڵ", "Liverpool": "لیڤەرپوول",
+        "Chelsea": "چێڵسی", "Manchester United": "مانچستەر یونایتد", "Real Madrid": "ڕیال مەدرید",
+        "Atlético Madrid": "ئەتلەتیکۆ مەدرید", "Inter": "ئینتەر میلان", "AC Milan": "ئەی سی میلان",
+        "Juventus": "یۆڤانتۆس", "Napoli": "ناپۆلی", "Bayern Munich": "بایرن میونشن",
+        "Borussia Dortmund": "بۆروسیا دۆرتمۆند", "Paris Saint-Germain": "پاریس سان جێرمان",
+        "Olympique Marseille": "مارسیلیا", "Al-Shorta": "شورتە", "Al-Zawraa": "زوراء",
+        "Al-Quwa Al-Jawiya": "قوە جەویە", "Duhok SC": "دهۆک", "Galatasaray": "گەڵاتەسەرای",
+        "Fenerbahçe": "فەنەرباهچە", "Beşiktaş": "بێشیکتاش", "Trabzonspor": "ترابزۆن سپۆر",
+        "Sporting CP": "سپۆرتینگ لشبۆنە", "Benfica": "بێنفیکا", "FC Porto": "پۆرتۆ",
+        "Sporting Braga": "براگا", "Al-Hilal": "هیلال", "Al-Nassr": "نەسر",
+        "Al-Ittihad": "ئیتیحاد", "Al-Ahli": "ئەهلی سعوودی"
       };
 
       function toKurdishTeamName(rawName) {
@@ -972,40 +690,23 @@
       };
 
       var TEAM_COLORS = {
-        "Málaga CF": ["#0284c7", "#0369a1"],
-        "Sevilla FC": ["#dc2626", "#7f1d1d"],
-        "FC Barcelona": ["#7c2d12", "#1e3a8a"],
-        "Manchester City": ["#38bdf8", "#0284c7"],
-        "Arsenal": ["#dc2626", "#991b1b"],
-        "Liverpool": ["#e11d48", "#881337"],
-        "Chelsea": ["#1d4ed8", "#1e3a8a"],
-        "Manchester United": ["#dc2626", "#450a0a"],
-        "Real Madrid": ["#334155", "#0f172a"],
-        "Atlético Madrid": ["#dc2626", "#1e3a8a"],
-        "Inter": ["#0284c7", "#1e3a8a"],
-        "AC Milan": ["#b91c1c", "#18181b"],
-        "Juventus": ["#334155", "#09090b"],
-        "Napoli": ["#0ea5e9", "#0369a1"],
-        "Bayern Munich": ["#dc2626", "#7f1d1d"],
-        "Borussia Dortmund": ["#ca8a04", "#18181b"],
-        "Paris Saint-Germain": ["#1d4ed8", "#991b1b"],
-        "Olympique Marseille": ["#0284c7", "#0f172a"],
-        "Al-Shorta": ["#059669", "#047857"],
-        "Al-Zawraa": ["#eab308", "#18181b"],
-        "Al-Quwa Al-Jawiya": ["#0284c7", "#1e3a8a"],
-        "Duhok SC": ["#eab308", "#1e3a8a"],
-        "Galatasaray": ["#dc2626", "#d97706"],
-        "Fenerbahçe": ["#eab308", "#1e3a8a"],
-        "Beşiktaş": ["#334155", "#09090b"],
-        "Trabzonspor": ["#881337", "#0284c7"],
-        "Sporting CP": ["#059669", "#065f46"],
-        "Benfica": ["#dc2626", "#991b1b"],
-        "FC Porto": ["#1d4ed8", "#1e3a8a"],
-        "Sporting Braga": ["#dc2626", "#7f1d1d"],
-        "Al-Hilal": ["#2563eb", "#1e40af"],
-        "Al-Nassr": ["#eab308", "#1d4ed8"],
-        "Al-Ittihad": ["#eab308", "#18181b"],
-        "Al-Ahli": ["#059669", "#065f46"]
+        "Málaga CF": ["#0284c7", "#0369a1"], "Sevilla FC": ["#dc2626", "#7f1d1d"],
+        "FC Barcelona": ["#7c2d12", "#1e3a8a"], "Manchester City": ["#38bdf8", "#0284c7"],
+        "Arsenal": ["#dc2626", "#991b1b"], "Liverpool": ["#e11d48", "#881337"],
+        "Chelsea": ["#1d4ed8", "#1e3a8a"], "Manchester United": ["#dc2626", "#450a0a"],
+        "Real Madrid": ["#334155", "#0f172a"], "Atlético Madrid": ["#dc2626", "#1e3a8a"],
+        "Inter": ["#0284c7", "#1e3a8a"], "AC Milan": ["#b91c1c", "#18181b"],
+        "Juventus": ["#334155", "#09090b"], "Napoli": ["#0ea5e9", "#0369a1"],
+        "Bayern Munich": ["#dc2626", "#7f1d1d"], "Borussia Dortmund": ["#ca8a04", "#18181b"],
+        "Paris Saint-Germain": ["#1d4ed8", "#991b1b"], "Olympique Marseille": ["#0284c7", "#0f172a"],
+        "Al-Shorta": ["#059669", "#047857"], "Al-Zawraa": ["#eab308", "#18181b"],
+        "Al-Quwa Al-Jawiya": ["#0284c7", "#1e3a8a"], "Duhok SC": ["#eab308", "#1e3a8a"],
+        "Galatasaray": ["#dc2626", "#d97706"], "Fenerbahçe": ["#eab308", "#1e3a8a"],
+        "Beşiktaş": ["#334155", "#09090b"], "Trabzonspor": ["#881337", "#0284c7"],
+        "Sporting CP": ["#059669", "#065f46"], "Benfica": ["#dc2626", "#991b1b"],
+        "FC Porto": ["#1d4ed8", "#1e3a8a"], "Sporting Braga": ["#dc2626", "#7f1d1d"],
+        "Al-Hilal": ["#2563eb", "#1e40af"], "Al-Nassr": ["#eab308", "#1d4ed8"],
+        "Al-Ittihad": ["#eab308", "#18181b"], "Al-Ahli": ["#059669", "#065f46"]
       };
 
       var DATE_OVERRIDES = {
@@ -1018,6 +719,23 @@
           { id: "2026-12-07-tr-1", home: "Galatasaray", away: "Fenerbahçe", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
           { id: "2026-12-07-pt-1", home: "Sporting CP", away: "Benfica", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" },
           { id: "2026-12-07-sa-1", home: "Al-Hilal", away: "Al-Nassr", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
+        ],
+        "2026-12-08": [
+          { id: "2026-12-08-cl-1", home: "FC Barcelona", away: "Manchester City", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "2026-12-08-cl-2", home: "Real Madrid", away: "Inter", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "2026-12-08-es-1", home: "Atlético Madrid", away: "Sevilla FC", league: "لالیگا (ئیسپانیا)", time: "21:30" },
+          { id: "2026-12-08-en-1", home: "Arsenal", away: "Liverpool", league: "پریمەرلیگ (ئینگلتەرا)", time: "22:30" },
+          { id: "2026-12-08-it-1", home: "Juventus", away: "Inter", league: "سێریا ئەی (ئیتاڵیا)", time: "20:45" },
+          { id: "2026-12-08-tr-1", home: "Beşiktaş", away: "Trabzonspor", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "2026-12-08-sa-1", home: "Al-Ittihad", away: "Al-Ahli", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
+        ],
+        "2026-12-09": [
+          { id: "2026-12-09-cl-1", home: "Bayern Munich", away: "Paris Saint-Germain", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "2026-12-09-cl-2", home: "Arsenal", away: "Borussia Dortmund", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "2026-12-09-es-1", home: "Real Madrid", away: "FC Barcelona", league: "لالیگا (ئیسپانیا)", time: "22:00" },
+          { id: "2026-12-09-en-1", home: "Manchester City", away: "Liverpool", league: "پریمەرلیگ (ئینگلتەرا)", time: "19:30" },
+          { id: "2026-12-09-pt-1", home: "FC Porto", away: "Sporting Braga", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" },
+          { id: "2026-12-09-sa-1", home: "Al-Nassr", away: "Al-Ittihad", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ]
       };
 
@@ -1032,7 +750,7 @@
           ]
         },
         "لالیگا (ئیسپانیا)": {
-          days: [0, 1, 3, 5, 6],
+          days: [0, 1, 5, 6],
           pairs: [
             ["Málaga CF", "Sevilla FC", "21:00"],
             ["Real Madrid", "FC Barcelona", "22:00"],
@@ -1040,7 +758,7 @@
           ]
         },
         "پریمەرلیگ (ئینگلتەرا)": {
-          days: [0, 1, 2, 4, 6],
+          days: [0, 1, 6],
           pairs: [
             ["Manchester United", "Chelsea", "23:00"],
             ["Arsenal", "Liverpool", "22:30"],
@@ -1048,7 +766,7 @@
           ]
         },
         "سێریا ئەی (ئیتاڵیا)": {
-          days: [0, 1, 3, 5, 6],
+          days: [0, 1, 5, 6],
           pairs: [
             ["AC Milan", "Napoli", "22:45"],
             ["Inter", "AC Milan", "22:45"],
@@ -1056,14 +774,14 @@
           ]
         },
         "لیگ وەن (فەرەنسا)": {
-          days: [0, 1, 4, 5, 6],
+          days: [0, 1, 5, 6],
           pairs: [
             ["Olympique Marseille", "Paris Saint-Germain", "22:45"],
             ["Paris Saint-Germain", "Olympique Marseille", "22:45"]
           ]
         },
         "خولی ئەستێرەکانی عێراق (عێراق)": {
-          days: [0, 1, 2, 4, 6],
+          days: [1, 4, 6],
           pairs: [
             ["Al-Shorta", "Al-Zawraa", "17:00"],
             ["Duhok SC", "Al-Quwa Al-Jawiya", "15:00"],
@@ -1071,7 +789,7 @@
           ]
         },
         "سوپەرلیگ (تورکیا)": {
-          days: [0, 1, 3, 5, 6],
+          days: [0, 1, 5, 6],
           pairs: [
             ["Galatasaray", "Fenerbahçe", "20:00"],
             ["Beşiktaş", "Trabzonspor", "20:00"],
@@ -1079,7 +797,7 @@
           ]
         },
         "لیگای پورتوگال (پورتوگال)": {
-          days: [0, 1, 3, 5, 6],
+          days: [0, 1, 5, 6],
           pairs: [
             ["Sporting CP", "Benfica", "23:15"],
             ["FC Porto", "Sporting Braga", "23:15"],
@@ -1087,7 +805,7 @@
           ]
         },
         "خولی ڕۆشنی سعوودی (سعوودیە)": {
-          days: [0, 1, 2, 4, 5, 6],
+          days: [0, 1, 4, 5, 6],
           pairs: [
             ["Al-Hilal", "Al-Nassr", "20:15"],
             ["Al-Ittihad", "Al-Ahli", "20:15"],
@@ -1097,42 +815,23 @@
       };
 
       var activeAiModel = "gg";
-
       var AI_MODELS_META = {
         gg:     { label: "GG AI",        weightHome: 0,  goalBoost: 0.0,  cornerBoost: 0.0,  cardBoost: 0.0,  confBoost: 3, note: "کۆدەنگیی گشتیی مۆدێلەکان بە هێڵی سەلامەت" },
         claude: { label: "Claude Fable", weightHome: 3,  goalBoost: -0.1, cornerBoost: 0.2,  cardBoost: 0.1,  confBoost: 4, note: "شیکاریی فۆڕم و ڕیتمی دوایین یارییەکان" },
         gemini: { label: "Gemini",       weightHome: 2,  goalBoost: 0.2,  cornerBoost: 0.5,  cardBoost: -0.1, confBoost: 5, note: "جەخت لە داتای هێرشبردن، کۆرنەر و گۆڵی سەلامەت" },
         gpt:    { label: "GPT",          weightHome: -2, goalBoost: 0.0,  cornerBoost: -0.2, cardBoost: 0.2,  confBoost: 4, note: "هەڵسەنگاندنی ئەگەرەکان و کەمکردنەوەی مەترسی" }
       };
-
-      function byId(id) {
-        return document.getElementById(id);
-      }
-
-      function setTxt(id, v) {
-        var el = byId(id);
-        if (el) el.textContent = v;
-      }
-
-      function setHtml(id, v) {
-        var el = byId(id);
-        if (el) el.innerHTML = v;
-      }
+            function byId(id) { return document.getElementById(id); }
+      function setTxt(id, v) { var el = byId(id); if (el) el.textContent = v; }
+      function setHtml(id, v) { var el = byId(id); if (el) el.innerHTML = v; }
 
       function isPredictionsUnlocked() {
-        try {
-          return window.localStorage && localStorage.getItem(UNLOCK_STORAGE_KEY) === "1";
-        } catch (e) {
-          return false;
-        }
+        try { return window.localStorage && localStorage.getItem(UNLOCK_STORAGE_KEY) === "1"; }
+        catch (e) { return false; }
       }
-
       function setPredictionsUnlocked(flag) {
-        try {
-          if (window.localStorage) {
-            localStorage.setItem(UNLOCK_STORAGE_KEY, flag ? "1" : "0");
-          }
-        } catch (e) {}
+        try { if (window.localStorage) localStorage.setItem(UNLOCK_STORAGE_KEY, flag ? "1" : "0"); }
+        catch (e) {}
       }
 
       function hashCode(str) {
@@ -1162,25 +861,34 @@
       }
 
       function getDailyFixturesByDate(dateStr) {
-        if (DATE_OVERRIDES[dateStr]) {
-          return DATE_OVERRIDES[dateStr].slice();
-        }
+        if (DATE_OVERRIDES[dateStr]) return DATE_OVERRIDES[dateStr].slice();
         var wd = getWeekdayIndex(dateStr);
-        var daySeed = hashCode("date_engine_" + dateStr);
+        var daySeed = hashCode("date_schedule_v2_" + dateStr);
+        var usedTeams = {};
+        var seenPairs = {};
         var list = [];
 
         TARGET_LEAGUES.forEach(function (lg, idx) {
           var cfg = LEAGUE_POOLS_BY_DAY[lg];
           if (!cfg || !cfg.pairs || !cfg.pairs.length) return;
-          var activeToday = cfg.days.indexOf(wd) !== -1 || (daySeed + idx) % 3 === 0;
-          if (!activeToday) return;
+          if (cfg.days.indexOf(wd) === -1) return;
+
           var pair = cfg.pairs[(daySeed + idx) % cfg.pairs.length];
+          var homeTeam = pair[0];
+          var awayTeam = pair[1];
+          var matchTime = pair[2];
+
+          if (homeTeam === awayTeam || usedTeams[homeTeam] || usedTeams[awayTeam]) return;
+          var pairKey = [homeTeam, awayTeam].sort().join("::");
+          if (seenPairs[pairKey]) return;
+
+          usedTeams[homeTeam] = true;
+          usedTeams[awayTeam] = true;
+          seenPairs[pairKey] = true;
+
           list.push({
-            id: dateStr + "-" + idx + "-" + pair[0] + "-" + pair[1],
-            home: pair[0],
-            away: pair[1],
-            league: lg,
-            time: pair[2]
+            id: dateStr + "-" + idx + "-" + homeTeam + "-" + awayTeam,
+            home: homeTeam, away: awayTeam, league: lg, time: matchTime
           });
         });
 
@@ -1227,10 +935,8 @@
       }
 
       var PLAYSTYLES = [
-        "تۆپڕاگرتن و کۆنترۆڵ",
-        "هێرشبەری بڵند",
-        "هێرشی پێچەوانەی خێرا",
-        "بەرگریی تۆکمە و ڕێکخراو"
+        "تۆپڕاگرتن و کۆنترۆڵ", "هێرشبەری بڵند",
+        "هێرشی پێچەوانەی خێرا", "بەرگریی تۆکمە و ڕێکخراو"
       ];
 
       function getOrderedTeamStyles(rawName) {
@@ -1240,9 +946,7 @@
           var shift = ((h >> (idx * 3)) % 14) - 5;
           var score = Math.min(92, Math.max(25, base[idx] + shift));
           return { styleName: styleName, score: score };
-        }).sort(function (a, b) {
-          return b.score - a.score;
-        });
+        }).sort(function (a, b) { return b.score - a.score; });
       }
 
       var OPPONENTS_KU = ["ڤالێنسیا", "بێتیس", "جیرۆنا", "ڤیاڕیاڵ", "ئەتلەتیک بیلباو", "لیۆن", "پۆرتۆ", "لاتزیۆ"];
@@ -1255,11 +959,7 @@
           var res = strong ? (p < 6 ? "W" : (p < 8 ? "D" : "L")) : (p < 4 ? "W" : (p < 7 ? "D" : "L"));
           var g1 = res === "W" ? 2 + (p % 2) : (res === "D" ? 1 : (p % 2));
           var g2 = res === "W" ? (p % 2) : (res === "D" ? 1 : g1 + 1);
-          list.push({
-            res: res,
-            opp: OPPONENTS_KU[(h + i * 2) % OPPONENTS_KU.length],
-            score: g1 + " - " + g2
-          });
+          list.push({ res: res, opp: OPPONENTS_KU[(h + i * 2) % OPPONENTS_KU.length], score: g1 + " - " + g2 });
         }
         return list;
       }
@@ -1323,41 +1023,21 @@
         var bestOverallPick = safeOutcomeLabel + " + " + safeGoalLine + " • کۆرنەر: " + cornerLine + " • کارت: " + cardLine;
 
         return {
-          homeKu: homeKu,
-          awayKu: awayKu,
-          homePct: homePct,
-          draw: draw,
-          awayPct: awayPct,
-          conf: conf,
-          homeStyles: homeStyles,
-          awayStyles: awayStyles,
+          homeKu: homeKu, awayKu: awayKu, homePct: homePct, draw: draw, awayPct: awayPct, conf: conf,
+          homeStyles: homeStyles, awayStyles: awayStyles,
           verdict: "🤖 " + mdl.label + ": " + finalSummary,
           details: mdl.note + " • " + goalAdjustedNote + " • گۆڵ: " + gExp + " • کۆرنەر: " + cExp + " • کارت: " + kExp + ".",
-          safeGoalLine: safeGoalLine,
-          safeGoalPct: safeGoalPct,
-          gExp: gExp,
-          cornerLine: cornerLine,
-          cornerPct: cornerPct,
-          cExp: cExp,
-          cardLine: cardLine,
-          cardPct: cardPct,
-          kExp: kExp,
-          dc1X: dc1X,
-          dcX2: dcX2,
-          dc12: dc12,
-          safeOutcomeLabel: safeOutcomeLabel,
-          safeOutcomePct: safeOutcomePct,
-          bothScoreYes: bothScoreYes,
-          bothScoreNo: bothScoreNo,
-          comboWinOver: comboWinOver,
-          comboDcOver: comboDcOver,
-          comboWinUnder35: comboWinUnder35,
-          finalSummary: finalSummary,
-          bestOverallPick: bestOverallPick,
+          safeGoalLine: safeGoalLine, safeGoalPct: safeGoalPct, gExp: gExp,
+          cornerLine: cornerLine, cornerPct: cornerPct, cExp: cExp,
+          cardLine: cardLine, cardPct: cardPct, kExp: kExp,
+          dc1X: dc1X, dcX2: dcX2, dc12: dc12,
+          safeOutcomeLabel: safeOutcomeLabel, safeOutcomePct: safeOutcomePct,
+          bothScoreYes: bothScoreYes, bothScoreNo: bothScoreNo,
+          comboWinOver: comboWinOver, comboDcOver: comboDcOver, comboWinUnder35: comboWinUnder35,
+          finalSummary: finalSummary, bestOverallPick: bestOverallPick,
           possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
           possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
-          shotsH: 10 + (h % 7),
-          shotsA: 8 + ((h >> 2) % 7),
+          shotsH: 10 + (h % 7), shotsA: 8 + ((h >> 2) % 7),
           formH: makeLastFive(m.home, 7, homePct >= awayPct),
           formA: makeLastFive(m.away, 19, awayPct > homePct)
         };
@@ -1416,9 +1096,7 @@
               "</div>";
           }
         }
-        if (content) {
-          content.style.display = unlocked ? "block" : "none";
-        }
+        if (content) content.style.display = unlocked ? "block" : "none";
       }
 
       var dayMatches = [];
@@ -1431,10 +1109,7 @@
         var dt = new Date(Date.now() + off * 86400000);
         try {
           var parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: TZ,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
+            timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
           }).formatToParts(dt);
           var y = parts.find(function (p) { return p.type === "year"; }).value;
           var m = parts.find(function (p) { return p.type === "month"; }).value;
@@ -1442,6 +1117,17 @@
           return y + "-" + m + "-" + d;
         } catch (e) {
           return off === 1 ? "2026-12-08" : "2026-12-07";
+        }
+      }
+
+      function kurdistanClockNow() {
+        var dt = new Date();
+        try {
+          return new Intl.DateTimeFormat("en-GB", {
+            timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+          }).format(dt);
+        } catch (e) {
+          return "--:--:--";
         }
       }
 
@@ -1470,7 +1156,6 @@
         selectedMatch = m;
         var ai = analyzeMatch(m);
         var unlocked = isPredictionsUnlocked();
-
         syncPredictionLockUi();
 
         setTxt("leagueTag", m.league);
@@ -1672,9 +1357,7 @@
             row.appendChild(homeSide);
             row.appendChild(timeBox);
             row.appendChild(awaySide);
-            row.onclick = function () {
-              renderMatchDetails(m);
-            };
+            row.onclick = function () { renderMatchDetails(m); };
             grp.appendChild(row);
           });
 
@@ -1687,14 +1370,10 @@
         if (!sel) return;
         var prevVal = sel.value || "ALL";
         var counts = {};
-        dayMatches.forEach(function (m) {
-          counts[m.league] = (counts[m.league] || 0) + 1;
-        });
-        var opts = ["<option value='ALL'>🌍 هەموو خولە دیاریکراوەکان (" + dayMatches.length + " یاری)</option>"];
+        dayMatches.forEach(function (m) { counts[m.league] = (counts[m.league] || 0) + 1; });
+        var opts = ["<option value='ALL'>🌍 هەموو خولەکانی ئەم ڕۆژە (" + dayMatches.length + " یاری)</option>"];
         TARGET_LEAGUES.forEach(function (k) {
-          if (counts[k]) {
-            opts.push("<option value='" + k + "'>" + k + " (" + counts[k] + " یاری)</option>");
-          }
+          if (counts[k]) opts.push("<option value='" + k + "'>" + k + " (" + counts[k] + " یاری)</option>");
         });
         sel.innerHTML = opts.join("");
         sel.value = counts[prevVal] ? prevVal : "ALL";
@@ -1714,19 +1393,15 @@
           var awayKu = toKurdishTeamName(m.away).toLowerCase();
           var okL = lg === "ALL" || m.league === lg;
           var okQ = !q ||
-            m.home.toLowerCase().indexOf(q) !== -1 ||
-            m.away.toLowerCase().indexOf(q) !== -1 ||
-            homeKu.indexOf(q) !== -1 ||
-            awayKu.indexOf(q) !== -1 ||
+            m.home.toLowerCase().indexOf(q) !== -1 || m.away.toLowerCase().indexOf(q) !== -1 ||
+            homeKu.indexOf(q) !== -1 || awayKu.indexOf(q) !== -1 ||
             m.league.toLowerCase().indexOf(q) !== -1;
           return okL && okQ;
         });
         renderMatchesList();
         if (visibleMatches.length) {
           var stillThere = selectedMatch && visibleMatches.some(function (x) { return x.id === selectedMatch.id; });
-          if (!stillThere) {
-            renderMatchDetails(visibleMatches[0]);
-          }
+          if (!stillThere) renderMatchDetails(visibleMatches[0]);
         }
       };
 
@@ -1752,28 +1427,33 @@
         dayMatches = getDailyFixturesByDate(d);
         rebuildFilterSelect();
         window.applyFilter();
-        setTxt("statusMsg", dayMatches.length + " یاری بۆ ڕۆژی " + d + " (" + getKurdishWeekdayName(d) + ") بە کاتی کوردستان (" + TZ + ") ئەکتیڤە و دیارە.");
+        setTxt("statusMsg", dayMatches.length + " یاری بۆ ڕۆژی " + d + " (" + getKurdishWeekdayName(d) + ") بە کاتی کوردستان (" + TZ + ") بەستراوەتەوە و ئەکتیڤە.");
         if (byId("reloadBtn")) byId("reloadBtn").disabled = false;
       };
+
+      function syncLiveKurdistanClock() {
+        var nowDay = kurdistanDate(0);
+        var nowClock = kurdistanClockNow();
+        setTxt("liveKurdistanDate", nowDay + " (" + getKurdishWeekdayName(nowDay) + ")");
+        setTxt("liveKurdistanClock", nowClock);
+
+        if (nowDay !== observedDate) {
+          var prevToday = observedDate;
+          observedDate = nowDay;
+          if (byId("dayInput") && byId("dayInput").value === prevToday) byId("dayInput").value = nowDay;
+          syncDayButtons();
+          window.loadDay();
+        }
+      }
 
       observedDate = kurdistanDate(0);
       if (byId("dayInput")) byId("dayInput").value = observedDate;
       syncDayButtons();
       syncPredictionLockUi();
+      syncLiveKurdistanClock();
       window.loadDay();
 
-      setInterval(function () {
-        var nowDay = kurdistanDate(0);
-        if (nowDay !== observedDate) {
-          var prevToday = observedDate;
-          observedDate = nowDay;
-          if (byId("dayInput") && byId("dayInput").value === prevToday) {
-            byId("dayInput").value = nowDay;
-          }
-          syncDayButtons();
-          window.loadDay();
-        }
-      }, 30000);
+      setInterval(syncLiveKurdistanClock, 1000);
     })();
   </script>
 </body>
