@@ -890,7 +890,56 @@
     function getMatchesForSingleDay(dateStr) {
       if (DAY_FIXTURES[dateStr]) return [...DAY_FIXTURES[dateStr]];
       const pick = ROTATING_DAYS[hashCode(dateStr) % ROTATING_DAYS.length];
-      return [{ id: `${dateStr}-1`, home: pick.home, away: pick.away, league: pick.league, time: pick.time }]; }  function shortCode(name) { const ku = toKurdishTeamName(name); const latin = String(name \vert{}\vert{} "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/); if (latin.length >= 2 && latin[0]) return (latin[0][0] + latin[1][0]).toUpperCase(); if (latin.length === 1 && latin[0]) return latin[0].slice(0, 3).toUpperCase(); return String(ku \vert{}\vert{} "FC").slice(0, 2); }  function createFallbackBadgeEl(rawName, isLarge) { const pair = TEAM_COLORS[rawName]; const fallback = [["#0284c7", "#0f172a"], ["#059669", "#064e3b"], ["#dc2626", "#7f1d1d"], ["#7c3aed", "#3b0764"]]; const [c1, c2] = pair \vert{}\vert{} fallback[hashCode(rawName) \% fallback.length]; const el = document.createElement("div"); el.className = isLarge ? "team-fallback-lg" : "team-fallback-sm"; el.style.background = `linear-gradient(135deg, ${c1}, ${c2})`; el.textContent = shortCode(rawName); return el; }  function appendTeamLogo(targetContainer, rawName, customLogo, isLarge) { targetContainer.innerHTML = ""; const url = customLogo \vert{}\vert{} TEAM_LOGOS[rawName] \vert{}\vert{} ""; if (!url) { targetContainer.appendChild(createFallbackBadgeEl(rawName, isLarge)); return; } const img = document.createElement("img"); img.src = url; img.alt = toKurdishTeamName(rawName); img.className = isLarge ? "team-img-lg" : "team-img-sm"; img.referrerPolicy = "no-referrer"; img.onerror = () => { targetContainer.innerHTML = ""; targetContainer.appendChild(createFallbackBadgeEl(rawName, isLarge)); }; targetContainer.appendChild(img); }  const PLAYSTYLES = [ "تۆپڕاگرتن و کۆنترۆڵ", "هێرشبەری بڵند", "هێرشی پێچەوانەی خێرا", "بەرگریی تۆکمە و ڕێکخراو" ];  function getOrderedTeamStyles(rawName) { const h = hashCode(`style_${rawName}`);
+      return [{ id: `${dateStr}-1`, home: pick.home, away: pick.away, league: pick.league, time: pick.time }];
+    }
+
+    function shortCode(name) {
+      const ku = toKurdishTeamName(name);
+      const latin = String(name || "").replace(/[^a-zA-Z0-9\s-]/g, "").trim().split(/\s+/);
+      if (latin.length >= 2 && latin[0]) return (latin[0][0] + latin[1][0]).toUpperCase();
+      if (latin.length === 1 && latin[0]) return latin[0].slice(0, 3).toUpperCase();
+      return String(ku || "FC").slice(0, 2);
+    }
+
+    function createFallbackBadgeEl(rawName, isLarge) {
+      const pair = TEAM_COLORS[rawName];
+      const fallback = [["#0284c7", "#0f172a"], ["#059669", "#064e3b"], ["#dc2626", "#7f1d1d"], ["#7c3aed", "#3b0764"]];
+      const [c1, c2] = pair || fallback[hashCode(rawName) % fallback.length];
+      const el = document.createElement("div");
+      el.className = isLarge ? "team-fallback-lg" : "team-fallback-sm";
+      el.style.background = `linear-gradient(135deg, ${c1}, ${c2})`;
+      el.textContent = shortCode(rawName);
+      return el;
+    }
+
+    function appendTeamLogo(targetContainer, rawName, customLogo, isLarge) {
+      targetContainer.innerHTML = "";
+      const url = customLogo || TEAM_LOGOS[rawName] || "";
+      if (!url) {
+        targetContainer.appendChild(createFallbackBadgeEl(rawName, isLarge));
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = toKurdishTeamName(rawName);
+      img.className = isLarge ? "team-img-lg" : "team-img-sm";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => {
+        targetContainer.innerHTML = "";
+        targetContainer.appendChild(createFallbackBadgeEl(rawName, isLarge));
+      };
+      targetContainer.appendChild(img);
+    }
+
+    const PLAYSTYLES = [
+      "تۆپڕاگرتن و کۆنترۆڵ",
+      "هێرشبەری بڵند",
+      "هێرشی پێچەوانەی خێرا",
+      "بەرگریی تۆکمە و ڕێکخراو"
+    ];
+
+    function getOrderedTeamStyles(rawName) {
+      const h = hashCode(`style_${rawName}`);
       const base = [62, 54, 46, 38];
       return PLAYSTYLES.map((styleName, idx) => {
         const shift = ((h >> (idx * 3)) % 14) - 5;
@@ -909,13 +958,13 @@
         const res = strong ? (p < 6 ? "W" : p < 8 ? "D" : "L") : (p < 4 ? "W" : p < 7 ? "D" : "L");
         const g1 = res === "W" ? 2 + (p % 2) : res === "D" ? 1 : (p % 2);
         const g2 = res === "W" ? (p % 2) : res === "D" ? 1 : g1 + 1;
-        list.push({ res, opp: OPPONENTS_KU[(h + i * 2) % OPPONENTS_KU.length], score: `${g1} -${g2}` });
+        list.push({ res, opp: OPPONENTS_KU[(h + i * 2) % OPPONENTS_KU.length], score: `${g1} - ${g2}` });
       }
       return list;
     }
 
     function analyzeMatch(m) {
-      const h = hashCode(`${m.home}\vert{}${m.away}|${m.league}\vert{}${m.time}`);
+      const h = hashCode(`${m.home}|${m.away}|${m.league}|${m.time}`);
       const mdl = AI_MODELS_META[activeAiModel] || AI_MODELS_META.gg;
 
       const draw = 20 + (h % 9);
@@ -982,7 +1031,8 @@
       /* ئەگەر بردنەوەی ڕاستەوخۆ کەمتر بێت لە 55%، بڕیارە سەلامەتەکە دەبێتە فوز و یەکسانبوون */
       const isDirectWinSafe = leaderPct >= 55;
       const safeOutcomeLabel = isDirectWinSafe
-        ? `${leader} فوز` : `${leader} فوز یان یەکسانبوون`;
+        ? `${leader} فوز`
+        : `${leader} فوز یان یەکسانبوون`;
       const safeOutcomePct = isDirectWinSafe
         ? leaderPct
         : (isHomeFav ? dc1X : dcX2);
@@ -1001,13 +1051,44 @@
 
       /* کۆتایی یاری: ئەنجامی دروست و سەلامەت + باشترین پێشبینی */
       const finalSummary = `${safeOutcomeLabel} (${safeOutcomePct}%) و ${safeGoalLine} (${safeGoalPct}%)`;
-      const bestOverallPick = `${safeOutcomeLabel} +${safeGoalLine} • کۆرنەر: ${cornerLine} • کارت: ${cardLine}`;
+      const bestOverallPick = `${safeOutcomeLabel} + ${safeGoalLine} • کۆرنەر: ${cornerLine} • کارت: ${cardLine}`;
 
       return {
         homeKu, awayKu, homePct, draw, awayPct, conf,
         homeStyles, awayStyles,
-        verdict: `🤖 ${mdl.label}:${finalSummary}`,
-        details: `${mdl.note} •${goalAdjustedNote} • گۆڵ: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`, safeGoalLine, safeGoalPct, goalAdjustedNote, gExp, cornerLine, cornerPct, cExp, cardLine, cardPct, kExp, dc1X, dcX2, dc12, safeOutcomeLabel, safeOutcomePct, bothScoreYes, bothScoreNo, comboWinOver, comboDcOver, comboWinUnder35, finalSummary, bestOverallPick, possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))), possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))), shotsH: 10 + (h \% 7), shotsA: 8 + ((h >> 2) \% 7), formH: makeLastFive(m.home, 7, homePct >= awayPct), formA: makeLastFive(m.away, 19, awayPct > homePct) }; }  let dayMatches = []; let visibleMatches = []; let selectedMatch = null; let observedDate = "";  const $ = (id) => document.getElementById(id); const setTxt = (id, v) => { if ($(id)) $(id).textContent = v; };  function kurdistanDate(offsetDays = 0) { const dt = new Date(Date.now() + offsetDays * 86400000); const parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(dt); return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
+        verdict: `🤖 ${mdl.label}: ${finalSummary}`,
+        details: `${mdl.note} • ${goalAdjustedNote} • گۆڵ: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`,
+        safeGoalLine, safeGoalPct, goalAdjustedNote, gExp,
+        cornerLine, cornerPct, cExp,
+        cardLine, cardPct, kExp,
+        dc1X, dcX2, dc12,
+        safeOutcomeLabel, safeOutcomePct,
+        bothScoreYes, bothScoreNo,
+        comboWinOver, comboDcOver, comboWinUnder35,
+        finalSummary, bestOverallPick,
+        possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
+        possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
+        shotsH: 10 + (h % 7),
+        shotsA: 8 + ((h >> 2) % 7),
+        formH: makeLastFive(m.home, 7, homePct >= awayPct),
+        formA: makeLastFive(m.away, 19, awayPct > homePct)
+      };
+    }
+
+    let dayMatches = [];
+    let visibleMatches = [];
+    let selectedMatch = null;
+    let observedDate = "";
+
+    const $ = (id) => document.getElementById(id);
+    const setTxt = (id, v) => { if ($(id)) $(id).textContent = v; };
+
+    function kurdistanDate(offsetDays = 0) {
+      const dt = new Date(Date.now() + offsetDays * 86400000);
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+      }).formatToParts(dt);
+      return `${parts.find(p => p.type === "year").value}-${parts.find(p => p.type === "month").value}-${parts.find(p => p.type === "day").value}`;
     }
 
     function formatKurdistanTime(raw) {
@@ -1021,7 +1102,8 @@
     function openTab(name) {
       ["ai", "form", "stats"].forEach((t) => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        $("tabBtn" + cap).className = `tab-btn${t === name ? " active" : ""}`; $("panel" + cap).className = `tab-panel${t === name ? " active" : ""}`;
+        $("tabBtn" + cap).className = `tab-btn${t === name ? " active" : ""}`;
+        $("panel" + cap).className = `tab-panel${t === name ? " active" : ""}`;
       });
     }
 
@@ -1031,7 +1113,8 @@
       const ai = analyzeMatch(m);
 
       setTxt("leagueTag", m.league);
-      setTxt("timeTag", `🕒 ${m.time}`); setTxt("confTag", `متمانەی AI: ${ai.conf}%`);
+      setTxt("timeTag", `🕒 ${m.time}`);
+      setTxt("confTag", `متمانەی AI: ${ai.conf}%`);
       setTxt("homeName", ai.homeKu);
       setTxt("awayName", ai.awayKu);
       appendTeamLogo($("homeCrest"), m.home, m.homeLogo, true);
@@ -1039,17 +1122,30 @@
 
       setTxt("homeStylePill", ai.homeStyles[0].styleName);
       setTxt("awayStylePill", ai.awayStyles[0].styleName);
-      setTxt("styleHomeTitle", `شێوازی ${ai.homeKu}`); setTxt("styleAwayTitle", `شێوازی ${ai.awayKu}`);
+      setTxt("styleHomeTitle", `شێوازی ${ai.homeKu}`);
+      setTxt("styleAwayTitle", `شێوازی ${ai.awayKu}`);
       $("styleHomeOrder").innerHTML = ai.homeStyles
         .map((s, idx) => `<div class="style-line"><span>#${idx + 1} ${s.styleName}</span><b>${s.score}%</b></div>`)
         .join("");
       $("styleAwayOrder").innerHTML = ai.awayStyles
-        .map((s, idx) => `<div class="style-line"><span>#${idx + 1}${s.styleName}</span><b>${s.score}\%</b></div>`) .join("");  setTxt("aiVerdict", ai.verdict); setTxt("aiDetails", ai.details); setTxt("pHome", `${ai.homeKu}: ${ai.homePct}\%`); setTxt("pDraw", `یەکسانبوون: ${ai.draw}%`);
-      setTxt("pAway", `${ai.awayKu}:${ai.awayPct}%`);
-      $("barH").style.width = `${ai.homePct}\%`; $("barD").style.width = `${ai.draw}%`;
-      $("barA").style.width = `${ai.awayPct}\%`;  setTxt("valGoal", `${ai.safeGoalLine} (${ai.safeGoalPct}\%)`); setTxt("descGoal", `مەزەندە: ${ai.gExp} گۆڵ`);
+        .map((s, idx) => `<div class="style-line"><span>#${idx + 1} ${s.styleName}</span><b>${s.score}%</b></div>`)
+        .join("");
+
+      setTxt("aiVerdict", ai.verdict);
+      setTxt("aiDetails", ai.details);
+      setTxt("pHome", `${ai.homeKu}: ${ai.homePct}%`);
+      setTxt("pDraw", `یەکسانبوون: ${ai.draw}%`);
+      setTxt("pAway", `${ai.awayKu}: ${ai.awayPct}%`);
+      $("barH").style.width = `${ai.homePct}%`;
+      $("barD").style.width = `${ai.draw}%`;
+      $("barA").style.width = `${ai.awayPct}%`;
+
+      setTxt("valGoal", `${ai.safeGoalLine} (${ai.safeGoalPct}%)`);
+      setTxt("descGoal", `مەزەندە: ${ai.gExp} گۆڵ`);
       setTxt("valCorner", `${ai.cornerLine} (${ai.cornerPct}%)`);
-      setTxt("descCorner", `مەزەندە: ${ai.cExp} کۆرنەر`); setTxt("valCard", `${ai.cardLine} (${ai.cardPct}\%)`); setTxt("descCard", `مەزەندە: ${ai.kExp} کارت`);
+      setTxt("descCorner", `مەزەندە: ${ai.cExp} کۆرنەر`);
+      setTxt("valCard", `${ai.cardLine} (${ai.cardPct}%)`);
+      setTxt("descCard", `مەزەندە: ${ai.kExp} کارت`);
 
       const best1x2 = Math.max(ai.homePct, ai.draw, ai.awayPct);
       const bestDc = Math.max(ai.dc1X, ai.dc12, ai.dcX2);
@@ -1098,4 +1194,265 @@
             <span class="mkt-badge">${ai.bothScoreYes >= ai.bothScoreNo ? "بەڵێ ئەگەری زیاترە" : "نەخێر ئەگەری زیاترە"}</span>
           </div>
           <div class="mkt-options-2">
-            <div class="mkt-pill${
+            <div class="mkt-pill${ai.bothScoreYes >= ai.bothScoreNo ? " best" : ""}">
+              <span>بەڵێ — هەردوو تیپ گۆڵ دەکەن</span><b>${ai.bothScoreYes}%</b>
+            </div>
+            <div class="mkt-pill${ai.bothScoreNo > ai.bothScoreYes ? " best" : ""}">
+              <span>نەخێر — هەردوو تیپ گۆڵ ناکەن</span><b>${ai.bothScoreNo}%</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>🎯 ئەنجام + کۆی گۆڵی یاری</span>
+            <span class="mkt-badge">${ai.safeGoalLine}</span>
+          </div>
+          <div class="mkt-options-3">
+            <div class="mkt-pill${ai.comboDcOver === bestCombo ? " best" : ""}">
+              <span>فوز یان یەکسانبوون + سەروو 1.5 گۆڵ</span><b>${ai.comboDcOver}%</b>
+            </div>
+            <div class="mkt-pill${ai.comboWinOver === bestCombo ? " best" : ""}">
+              <span>بردنەوە + ${ai.safeGoalLine}</span><b>${ai.comboWinOver}%</b>
+            </div>
+            <div class="mkt-pill${ai.comboWinUnder35 === bestCombo ? " best" : ""}">
+              <span>بردنەوە + ژێر 3.5 گۆڵ</span><b>${ai.comboWinUnder35}%</b>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("finalVerdictCard").innerHTML = `
+        <div class="final-title">✅ بڕیاری کۆتایی یاری — دروست و سەلامەت</div>
+        <div class="final-grid">
+          <div class="final-item"><span>ئەنجام و گۆڵ:</span><b>${ai.finalSummary}</b></div>
+          <div class="final-item"><span>کۆرنەری سەلامەت:</span><b>${ai.cornerLine} (${ai.cornerPct}%)</b></div>
+          <div class="final-item"><span>کارتی زەردی سەلامەت:</span><b>${ai.cardLine} (${ai.cardPct}%)</b></div>
+          <div class="final-item"><span>ئاستی متمانە:</span><b>${ai.conf}%</b></div>
+        </div>
+        <div class="best-pick-box">
+          ⭐ باشترین پێشبینی بۆ ئەم یارییە: <b>${ai.bestOverallPick}</b>
+        </div>
+      `;
+
+      setTxt("fHomeTitle", `${ai.homeKu} — دوایین ٥ یاری`);
+      $("fHomePills").innerHTML = ai.formH.map(x => `<span class="f-pill f-${x.res.toLowerCase()}">${x.res} (${x.score})</span>`).join("");
+      $("fHomeItems").innerHTML = ai.formH.map((x, i) => `<div class="recent-item"><span>#${i + 1} بەرامبەر ${x.opp}</span><b>${x.score}</b></div>`).join("");
+
+      setTxt("fAwayTitle", `${ai.awayKu} — دوایین ٥ یاری`);
+      $("fAwayPills").innerHTML = ai.formA.map(x => `<span class="f-pill f-${x.res.toLowerCase()}">${x.res} (${x.score})</span>`).join("");
+      $("fAwayItems").innerHTML = ai.formA.map((x, i) => `<div class="recent-item"><span>#${i + 1} بەرامبەر ${x.opp}</span><b>${x.score}</b></div>`).join("");
+
+      const rows = [
+        { label: "خاوەندارێتی تۆپ (%)", h: ai.possH, a: ai.possA, max: 100 },
+        { label: "لێدان بۆ گۆڵ", h: ai.shotsH, a: ai.shotsA, max: 20 },
+        { label: "مەزەندەی کۆرنەر", h: (Number(ai.cExp) / 2).toFixed(1), a: (Number(ai.cExp) / 2).toFixed(1), max: 7 },
+        { label: "مەزەندەی کارت", h: (Number(ai.kExp) / 2).toFixed(1), a: (Number(ai.kExp) / 2).toFixed(1), max: 3 }
+      ];
+      $("statsBars").innerHTML = rows.map((r) => {
+        const ph = Math.min(100, Math.round((Number(r.h) / r.max) * 100));
+        const pa = Math.min(100, Math.round((Number(r.a) / r.max) * 100));
+        return `
+          <div class="stat-row">
+            <div class="stat-top">
+              <span style="color:#34d399;">${r.h}</span>
+              <span>${r.label}</span>
+              <span style="color:#38bdf8;">${r.a}</span>
+            </div>
+            <div class="stat-bars">
+              <div class="bar-l"><div class="bar-h" style="width:${ph}%;"></div></div>
+              <div class="bar-r"><div class="bar-a" style="width:${pa}%;"></div></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const s = hashCode(`${m.home}_${m.away}`);
+      $("playersBox").innerHTML = `
+        <div class="label" style="margin-bottom:6px;">⭐ یاریزانە دیارەکان</div>
+        <div class="player-row">
+          <span class="p-val">هێرشبەری سەرەکی (${ai.homeKu}) • ${4 + (s % 6)} گۆڵ</span>
+          <span class="p-mid">گۆڵکردن</span>
+          <span class="p-val right">هێرشبەری سەرەکی (${ai.awayKu}) • ${3 + ((s >> 2) % 6)} گۆڵ</span>
+        </div>
+        <div class="player-row">
+          <span class="p-val">دروستکەری هەل • ${3 + ((s >> 3) % 5)} ئەسیست</span>
+          <span class="p-mid">ئەسیست</span>
+          <span class="p-val right">دروستکەری هەل • ${2 + ((s >> 4) % 5)} ئەسیست</span>
+        </div>
+      `;
+
+      renderMatchesList();
+    }
+
+    function renderMatchesList() {
+      const box = $("matchesList");
+      const d = $("dayInput").value || kurdistanDate(0);
+      setTxt("shownDate", d);
+      setTxt("matchCount", `${visibleMatches.length} یاری`);
+
+      if (!visibleMatches.length) {
+        box.innerHTML = `<div class="status">هیچ یارییەک بەم فلتەرە بۆ ئەم ڕۆژە نییە.</div>`;
+        return;
+      }
+
+      const byLeague = new Map();
+      visibleMatches.forEach((m) => {
+        if (!byLeague.has(m.league)) byLeague.set(m.league, []);
+        byLeague.get(m.league).push(m);
+      });
+
+      box.innerHTML = "";
+      byLeague.forEach((items, lgName) => {
+        const grp = document.createElement("div");
+        grp.className = "league-group";
+
+        const head = document.createElement("div");
+        head.className = "league-header";
+        head.innerHTML = `<span>🏆 ${lgName}</span><span class="count-badge">${items.length}</span>`;
+        grp.appendChild(head);
+
+        items.forEach((m) => {
+          const active = selectedMatch && selectedMatch.id === m.id;
+          const homeKu = toKurdishTeamName(m.home);
+          const awayKu = toKurdishTeamName(m.away);
+
+          const row = document.createElement("div");
+          row.className = `fixture-row${active ? " selected" : ""}`;
+
+          const homeSide = document.createElement("div");
+          homeSide.className = "fx-side home";
+          const hLogoWrap = document.createElement("span");
+          hLogoWrap.style.display = "inline-flex";
+          appendTeamLogo(hLogoWrap, m.home, m.homeLogo, false);
+          const hNameSpan = document.createElement("span");
+          hNameSpan.textContent = homeKu;
+          homeSide.appendChild(hLogoWrap);
+          homeSide.appendChild(hNameSpan);
+
+          const timeBox = document.createElement("div");
+          timeBox.className = "fx-time-box";
+          timeBox.innerHTML = `<div class="fx-time-val">${m.time}</div><div class="fx-time-sub">کوردستان</div>`;
+
+          const awaySide = document.createElement("div");
+          awaySide.className = "fx-side away";
+          const aNameSpan = document.createElement("span");
+          aNameSpan.textContent = awayKu;
+          const aLogoWrap = document.createElement("span");
+          aLogoWrap.style.display = "inline-flex";
+          appendTeamLogo(aLogoWrap, m.away, m.awayLogo, false);
+          awaySide.appendChild(aNameSpan);
+          awaySide.appendChild(aLogoWrap);
+
+          row.appendChild(homeSide);
+          row.appendChild(timeBox);
+          row.appendChild(awaySide);
+          row.onclick = () => renderMatchDetails(m);
+          grp.appendChild(row);
+        });
+        box.appendChild(grp);
+      });
+    }
+
+    function rebuildFilterSelect() {
+      const counts = new Map();
+      dayMatches.forEach(m => counts.set(m.league, (counts.get(m.league) || 0) + 1));
+      $("leagueFilter").innerHTML =
+        `<option value="ALL">🌍 هەموو خولە دیاریکراوەکان (${dayMatches.length} یاری)</option>` +
+        Array.from(counts.entries()).map(([k, v]) => `<option value="${k}">${k} (${v} یاری)</option>`).join("");
+    }
+
+    function clearFilter() {
+      $("searchInput").value = "";
+      $("leagueFilter").value = "ALL";
+      applyFilter();
+    }
+
+    function applyFilter() {
+      const q = ($("searchInput").value || "").trim().toLowerCase();
+      const lg = $("leagueFilter").value || "ALL";
+      visibleMatches = dayMatches.filter((m) => {
+        const homeKu = toKurdishTeamName(m.home).toLowerCase();
+        const awayKu = toKurdishTeamName(m.away).toLowerCase();
+        const okL = lg === "ALL" || m.league === lg;
+        const okQ = !q ||
+          m.home.toLowerCase().includes(q) ||
+          m.away.toLowerCase().includes(q) ||
+          homeKu.includes(q) ||
+          awayKu.includes(q) ||
+          m.league.toLowerCase().includes(q);
+        return okL && okQ;
+      });
+      renderMatchesList();
+      if (visibleMatches.length) {
+        if (!selectedMatch || !visibleMatches.some(x => x.id === selectedMatch.id)) {
+          renderMatchDetails(visibleMatches[0]);
+        }
+      }
+    }
+
+    function syncDayButtons() {
+      const v = $("dayInput").value;
+      $("todayBtn").className = `small-btn${v === kurdistanDate(0) ? " active-day" : ""}`;
+      $("tomorrowBtn").className = `small-btn${v === kurdistanDate(1) ? " active-day" : ""}`;
+    }
+
+    function setOffsetDay(offset) {
+      $("dayInput").value = kurdistanDate(offset);
+      syncDayButtons();
+      loadDay();
+    }
+
+    async function loadDay() {
+      const d = $("dayInput").value || kurdistanDate(0);
+      $("dayInput").value = d;
+      syncDayButtons();
+      $("reloadBtn").disabled = true;
+
+      try {
+        const res = await fetch(`/api/fixtures?date=${encodeURIComponent(d)}&timezone=${encodeURIComponent(TZ)}`);
+        const data = await res.json();
+        if (!res.ok || data?.error) throw new Error("جێگرەوە");
+
+        const apiList = (data.response || [])
+          .filter(x => isAllowedLeague(x?.league?.name))
+          .map((x, idx) => ({
+            id: String(x?.fixture?.id || `${d}-${idx}`),
+            home: x?.teams?.home?.name,
+            away: x?.teams?.away?.name,
+            homeLogo: x?.teams?.home?.logo || "",
+            awayLogo: x?.teams?.away?.logo || "",
+            league: `${x?.league?.name || "خول"}${x?.league?.country ? ` (${x.league.country})` : ""}`,
+            time: formatKurdistanTime(x?.fixture?.date || x?.fixture?.timestamp)
+          }))
+          .filter(x => x.home && x.away)
+          .sort((a, b) => a.time.localeCompare(b.time));
+
+        dayMatches = apiList.length ? apiList : getMatchesForSingleDay(d);
+      } catch {
+        dayMatches = getMatchesForSingleDay(d);
+      }
+
+      rebuildFilterSelect();
+      applyFilter();
+      setTxt("statusMsg", `یارییەکانی ڕۆژی ${d} بە کاتی کوردستان (${TZ}) چالاکە.`);
+      $("reloadBtn").disabled = false;
+    }
+
+    observedDate = kurdistanDate(0);
+    $("dayInput").value = observedDate;
+    syncDayButtons();
+    loadDay();
+
+    setInterval(() => {
+      const nowDay = kurdistanDate(0);
+      if (nowDay !== observedDate) {
+        observedDate = nowDay;
+        $("dayInput").value = nowDay;
+        syncDayButtons();
+        loadDay();
+      }
+    }, 60000);
+  </script>
+</body>
+</html>
