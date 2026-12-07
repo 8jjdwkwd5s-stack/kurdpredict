@@ -48,6 +48,7 @@
       padding: 14px;
     }
 
+    /* Header */
     .header {
       background: rgba(17, 24, 39, 0.88);
       backdrop-filter: blur(14px);
@@ -160,9 +161,15 @@
       transition: 0.2s ease;
     }
 
-    .btn:hover { background: #273549; }
-    .btn:active { transform: scale(0.97); }
+    .btn:hover {
+      background: #273549;
+    }
 
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Alert Banner */
     .alert {
       display: none;
       background: var(--warn-soft);
@@ -186,6 +193,7 @@
       color: #fecaca;
     }
 
+    /* Tabs & Controls */
     .controls {
       display: flex;
       flex-direction: column;
@@ -252,6 +260,7 @@
       border-color: var(--accent);
     }
 
+    /* Matches Grid */
     .matches-list {
       display: grid;
       grid-template-columns: 1fr;
@@ -354,7 +363,9 @@
       line-height: 1.3;
     }
 
-    .vs-box { text-align: center; }
+    .vs-box {
+      text-align: center;
+    }
 
     .vs-label {
       display: inline-block;
@@ -375,6 +386,7 @@
       color: var(--accent);
     }
 
+    /* Prediction Box */
     .prediction-box {
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(16, 185, 129, 0.22);
@@ -462,7 +474,7 @@
           </div>
         </div>
         <button class="btn" id="refreshBtn" type="button">
-          <span>🔄</span>
+          <span id="refreshIcon">🔄</span>
           <span>نوێکردنەوە</span>
         </button>
       </div>
@@ -520,8 +532,7 @@
 
   <script>
     const IRAQ_TZ = 'Asia/Baghdad';
-    const REFRESH_INTERVAL_SEC = 300;
-    const FETCH_TIMEOUT_MS = 4000;
+    const REFRESH_INTERVAL_SEC = 300; // 5 minutes
 
     const ESPN_ENDPOINTS = [
       { league: 'Premier League', url: 'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard' },
@@ -537,8 +548,7 @@
       dayFilter: 'all',
       leagueFilter: 'ALL',
       searchQuery: '',
-      countdown: REFRESH_INTERVAL_SEC,
-      isLoading: false
+      countdown: REFRESH_INTERVAL_SEC
     };
 
     const el = {
@@ -616,7 +626,7 @@
       const awayWin = Math.max(10, 100 - homeWin - draw);
 
       let pickText = '';
-      const confidence = Math.min(89, 60 + (abs % 28));
+      let confidence = 60 + (abs % 28);
 
       if (homeWin >= awayWin && homeWin >= draw) {
         pickText = `بردنەوەی ${homeTeam}`;
@@ -628,7 +638,14 @@
 
       const overUnder = (abs % 2 === 0) ? 'Over 2.5 گۆڵ' : 'Under 2.5 گۆڵ';
 
-      return { pickText, confidence, homeWin, draw, awayWin, overUnder };
+      return {
+        pickText,
+        confidence: Math.min(89, confidence),
+        homeWin,
+        draw,
+        awayWin,
+        overUnder
+      };
     }
 
     function normalizeEspnEvents(rawData, fallbackLeagueName) {
@@ -697,7 +714,9 @@
         const hourBucket = Math.round(m.timestamp / (60 * 60 * 1000));
         const pairKey = [normHome, normAway].sort().join('_vs_') + '_' + hourBucket;
 
-        if (seenKeys.has(m.id) || seenKeys.has(pairKey)) continue;
+        if (seenKeys.has(m.id) || seenKeys.has(pairKey)) {
+          continue;
+        }
         seenKeys.add(m.id);
         seenKeys.add(pairKey);
         unique.push(m);
@@ -710,14 +729,43 @@
       const { todayKey, tomorrowKey } = getTodayAndTomorrowKeys();
       const makeIso = (dateKey, hourIraq, minIraq) => {
         const [y, m, d] = dateKey.split('-').map(Number);
-        return new Date(Date.UTC(y, m - 1, d, hourIraq - 3, minIraq, 0)).toISOString();
+        const utcDate = new Date(Date.UTC(y, m - 1, d, hourIraq - 3, minIraq, 0));
+        return utcDate.toISOString();
       };
 
       const rawSample = [
-        { id: 'demo-1', league: 'Premier League', homeTeam: 'Arsenal', awayTeam: 'Chelsea', date: makeIso(todayKey, 19, 30), dayCategory: 'today' },
-        { id: 'demo-2', league: 'La Liga', homeTeam: 'Real Madrid', awayTeam: 'Atletico Madrid', date: makeIso(todayKey, 22, 0), dayCategory: 'today' },
-        { id: 'demo-3', league: 'Serie A', homeTeam: 'Inter Milan', awayTeam: 'AC Milan', date: makeIso(tomorrowKey, 21, 45), dayCategory: 'tomorrow' },
-        { id: 'demo-4', league: 'Bundesliga', homeTeam: 'Bayern Munich', awayTeam: 'Borussia Dortmund', date: makeIso(tomorrowKey, 19, 30), dayCategory: 'tomorrow' }
+        {
+          id: 'demo-1',
+          league: 'Premier League',
+          homeTeam: 'Arsenal',
+          awayTeam: 'Chelsea',
+          date: makeIso(todayKey, 19, 30),
+          dayCategory: 'today'
+        },
+        {
+          id: 'demo-2',
+          league: 'La Liga',
+          homeTeam: 'Real Madrid',
+          awayTeam: 'Atletico Madrid',
+          date: makeIso(todayKey, 22, 0),
+          dayCategory: 'today'
+        },
+        {
+          id: 'demo-3',
+          league: 'Serie A',
+          homeTeam: 'Inter Milan',
+          awayTeam: 'AC Milan',
+          date: makeIso(tomorrowKey, 21, 45),
+          dayCategory: 'tomorrow'
+        },
+        {
+          id: 'demo-4',
+          league: 'Bundesliga',
+          homeTeam: 'Bayern Munich',
+          awayTeam: 'Borussia Dortmund',
+          date: makeIso(tomorrowKey, 19, 30),
+          dayCategory: 'tomorrow'
+        }
       ];
 
       return rawSample.map(item => {
@@ -750,104 +798,96 @@
       el.apiAlert.className = 'alert';
     }
 
-    async function fetchWithTimeout(url, timeoutMs = FETCH_TIMEOUT_MS) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+    // هەوڵدان بۆ وەرگرتنی JSON بە شێوەی ڕاستەوخۆ و پاشان Proxy ئەگەر پێویست بوو
+    async function fetchJsonWithFallback(targetUrl) {
       try {
-        const res = await fetch(url, { cache: 'no-store', signal: controller.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return await res.json();
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function fetchLeagueData(ep) {
-      const { todayKey, tomorrowKey } = getTodayAndTomorrowKeys();
-      const dates = [todayKey.replace(/-/g, ''), tomorrowKey.replace(/-/g, '')];
-      let leagueMatches = [];
-      let anySuccess = false;
-      let lastErr = '';
-
-      for (const d of dates) {
-        try {
-          const json = await fetchWithTimeout(`${ep.url}?dates=${d}`);
-          leagueMatches = leagueMatches.concat(normalizeEspnEvents(json, ep.league));
-          anySuccess = true;
-        } catch (err) {
-          lastErr = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Error');
+        const res = await fetch(targetUrl, { cache: 'no-store' });
+        if (res.ok) {
+          return await res.json();
         }
-      }
-
-      if (!anySuccess) {
-        try {
-          const json = await fetchWithTimeout(ep.url);
-          leagueMatches = leagueMatches.concat(normalizeEspnEvents(json, ep.league));
-          anySuccess = true;
-        } catch (err) {
-          lastErr = err?.name === 'AbortError' ? 'Timeout' : (err?.message || 'Error');
+        throw new Error(`HTTP ${res.status}`);
+      } catch (directErr) {
+        // هەوڵدان لە ڕێگەی CORS proxy ئەگەر ڕاستەوخۆ شکستی هێنا
+        const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+        const proxyRes = await fetch(proxyUrl, { cache: 'no-store' });
+        if (!proxyRes.ok) {
+          throw directErr;
         }
+        return await proxyRes.json();
       }
-
-      return { ok: anySuccess, matches: leagueMatches, error: lastErr };
     }
 
     async function loadMatches() {
-      if (state.isLoading) return;
-      state.isLoading = true;
       el.refreshBtn.disabled = true;
       el.statusDot.className = 'dot warn';
       el.sourceLabel.textContent = 'سەرچاوە: هەوڵدان بۆ پەیوەندی بە ESPN...';
+
+      const { todayKey, tomorrowKey } = getTodayAndTomorrowKeys();
+      const singleDates = [
+        todayKey.replace(/-/g, ''),
+        tomorrowKey.replace(/-/g, '')
+      ];
 
       let collected = [];
       let successCount = 0;
       let lastErrorMsg = '';
 
-      try {
-        const results = await Promise.all(ESPN_ENDPOINTS.map(ep => fetchLeagueData(ep)));
-        for (const r of results) {
-          if (r.ok) {
-            successCount++;
-            collected = collected.concat(r.matches);
-          } else if (r.error) {
-            lastErrorMsg = r.error;
+      for (const ep of ESPN_ENDPOINTS) {
+        let leagueOk = false;
+
+        // یەکەم: هەوڵدان بە dates بۆ هەر ڕۆژێک بە جیا (YYYYMMDD)
+        for (const dStr of singleDates) {
+          try {
+            const json = await fetchJsonWithFallback(`${ep.url}?dates=${dStr}`);
+            collected = collected.concat(normalizeEspnEvents(json, ep.league));
+            leagueOk = true;
+          } catch (err) {
+            lastErrorMsg = err?.message || 'کێشەی پەیوەندی';
           }
         }
 
-        const uniqueMatches = deduplicateMatches(collected);
-
-        if (successCount > 0) {
-          state.matches = uniqueMatches;
-          el.statusDot.className = 'dot';
-          el.sourceLabel.textContent = `سەرچاوە: ESPN (${successCount}/${ESPN_ENDPOINTS.length} خول)`;
-          if (uniqueMatches.length === 0) {
-            showAlert('warn', 'پەیوەندی بە ESPN سەرکەوتوو بوو، بەڵام هیچ یارییەک بۆ ئەمڕۆ و سبەی لەم خولانەدا تۆمار نەکراوە.');
-          } else {
-            hideAlert();
+        // دووەم: ئەگەر بە dates سەرکەوتوو نەبوو، بێ dates تاقیبکەرەوە
+        if (!leagueOk) {
+          try {
+            const json = await fetchJsonWithFallback(ep.url);
+            collected = collected.concat(normalizeEspnEvents(json, ep.league));
+            leagueOk = true;
+          } catch (err) {
+            lastErrorMsg = err?.message || 'کێشەی پەیوەندی';
           }
+        }
+
+        if (leagueOk) successCount++;
+      }
+
+      const uniqueMatches = deduplicateMatches(collected);
+
+      if (successCount > 0) {
+        state.matches = uniqueMatches;
+        el.statusDot.className = 'dot';
+        el.sourceLabel.textContent = `سەرچاوە: ESPN (${successCount}/${ESPN_ENDPOINTS.length} خول)`;
+        if (uniqueMatches.length === 0) {
+          showAlert('warn', 'پەیوەندی بە ESPN سەرکەوتوو بوو، بەڵام هیچ یارییەک بۆ ئەمڕۆ و سبەی لەم خولانەدا تۆمار نەکراوە.');
         } else {
-          state.matches = deduplicateMatches(getFallbackMatches());
-          el.statusDot.className = 'dot err';
-          el.sourceLabel.textContent = 'سەرچاوە: داتای یەدەگ (ESPN وەڵامی نەدا)';
-          showAlert(
-            'error',
-            `<strong>ئاگاداری:</strong> APIـی ESPN وەڵامی نەدایەوە (${lastErrorMsg || 'CORS / Timeout'}). لە ئێستادا داتای تاقیکاری پیشان دەدرێت.`
-          );
+          hideAlert();
         }
-      } catch (err) {
+      } else {
         state.matches = deduplicateMatches(getFallbackMatches());
         el.statusDot.className = 'dot err';
-        el.sourceLabel.textContent = 'سەرچاوە: داتای یەدەگ';
-        showAlert('error', `<strong>ئاگاداری:</strong> کێشەیەک لە وەرگرتنی داتا ڕوویدا (${err?.message || 'Error'}).`);
-      } finally {
-        state.isLoading = false;
-        el.refreshBtn.disabled = false;
-        el.lastUpdateLabel.textContent = `دوا نوێکردنەوە: ${formatIraqClock(new Date())}`;
-        state.countdown = REFRESH_INTERVAL_SEC;
-        populateLeagueFilter();
-        updateCounts();
-        renderMatches();
+        el.sourceLabel.textContent = 'سەرچاوە: داتای یەدەگ (ESPN وەڵامی نەدا)';
+        showAlert(
+          'error',
+          `<strong>ئاگاداری:</strong> APIـی ESPN وەڵامی نەدایەوە (${lastErrorMsg || 'Network / CORS'}). لە ئێستادا داتای تاقیکاری پیشان دەدرێت.`
+        );
       }
+
+      el.lastUpdateLabel.textContent = `دوا نوێکردنەوە: ${formatIraqClock(new Date())}`;
+      state.countdown = REFRESH_INTERVAL_SEC;
+      el.refreshBtn.disabled = false;
+
+      populateLeagueFilter();
+      updateCounts();
+      renderMatches();
     }
 
     function populateLeagueFilter() {
@@ -874,8 +914,12 @@
 
     function getFilteredMatches() {
       return state.matches.filter(m => {
-        if (state.dayFilter !== 'all' && m.dayCategory !== state.dayFilter) return false;
-        if (state.leagueFilter !== 'ALL' && m.league !== state.leagueFilter) return false;
+        if (state.dayFilter !== 'all' && m.dayCategory !== state.dayFilter) {
+          return false;
+        }
+        if (state.leagueFilter !== 'ALL' && m.league !== state.leagueFilter) {
+          return false;
+        }
         if (state.searchQuery.trim() !== '') {
           const q = state.searchQuery.trim().toLowerCase();
           const hay = `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase();
@@ -894,7 +938,14 @@
     }
 
     function renderTeamLogo(logoUrl, teamName) {
-      const initials = teamName.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+      const initials = teamName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0])
+        .join('')
+        .toUpperCase();
+
       if (logoUrl) {
         return `<div class="team-logo"><img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(teamName)}" onerror="this.style.display='none'; this.parentNode.textContent='${escapeHtml(initials)}';" /></div>`;
       }
@@ -916,6 +967,7 @@
       el.matchesList.innerHTML = list.map(m => {
         const dayLabel = m.dayCategory === 'today' ? 'ئەمڕۆ' : 'سبەی';
         const p = m.prediction;
+
         return `
           <article class="match-card">
             <div>
@@ -923,21 +975,25 @@
                 <span class="league-badge" title="${escapeHtml(m.league)}">${escapeHtml(m.league)}</span>
                 <span class="time-badge">${dayLabel} • ${escapeHtml(m.iraqTime)}</span>
               </div>
+
               <div class="teams-box">
                 <div class="team">
                   ${renderTeamLogo(m.homeLogo, m.homeTeam)}
                   <div class="team-name">${escapeHtml(m.homeTeam)}</div>
                 </div>
+
                 <div class="vs-box">
                   <span class="vs-label">${m.statusState === 'in' ? 'LIVE' : m.statusState === 'post' ? 'FT' : 'VS'}</span>
                   ${m.scoreText ? `<div class="live-score">${escapeHtml(m.scoreText)}</div>` : ''}
                 </div>
+
                 <div class="team">
                   ${renderTeamLogo(m.awayLogo, m.awayTeam)}
                   <div class="team-name">${escapeHtml(m.awayTeam)}</div>
                 </div>
               </div>
             </div>
+
             <div class="prediction-box">
               <div class="pred-header">
                 <span class="pred-pick">🎯 پێشبینی: ${escapeHtml(p.pickText)}</span>
@@ -982,11 +1038,15 @@
       renderMatches();
     });
 
-    el.refreshBtn.addEventListener('click', () => loadMatches());
+    el.refreshBtn.addEventListener('click', () => {
+      loadMatches();
+    });
 
     setInterval(() => {
       state.countdown--;
-      if (state.countdown <= 0) loadMatches();
+      if (state.countdown <= 0) {
+        loadMatches();
+      }
       const mins = String(Math.floor(state.countdown / 60)).padStart(2, '0');
       const secs = String(state.countdown % 60).padStart(2, '0');
       el.countdownLabel.textContent = `${mins}:${secs}`;
