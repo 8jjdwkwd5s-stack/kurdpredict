@@ -596,9 +596,9 @@
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • GG Multi-Model AI • خولە دیاریکراوەکان</div>
+    <div class="badge">KurdPredict AI • GG Multi-Model AI • ڕێکخستنی ڕۆژ و خولەکان</div>
     <h1>KurdPredict AI</h1>
-    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ هەموو یارییەکانی خولە دیاریکراوەکان (چامپیۆنزلیگ، لالیگا، پریمەرلیگ، سێریا ئەی، لیگ وەن، خولی عێراق، سوپەرلیگی تورکیا، لیگای پورتوگال و خولی سعوودیە) بە پێی ڕۆژ پیشان دەدرێن و ڕۆژانە خۆکارانە نوێ دەبنەوە.</p>
+    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ یاری و خولەکان بە پێی ڕۆژی هەفتە و بەروار ڕێکخراون تا هەر ڕۆژێک خول و یاریی گونجاوی خۆی هەبێت و ڕۆژانە خۆکارانە نوێ ببێتەوە.</p>
 
     <div class="box">
       <label class="label" for="dayInput">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</label>
@@ -630,7 +630,7 @@
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 ڕیزبەندیی یارییەکانی ڕۆژ (<span id="shownDate">2026-12-07</span>)</span>
+        <span>🏆 ڕیزبەندیی یارییەکانی ڕۆژ (<span id="shownDate">2026-12-07</span> • <span id="shownWeekday">دووشەممە</span>)</span>
         <span class="status" id="matchCount">0 یاری</span>
       </div>
       <div id="matchesList"></div>
@@ -640,7 +640,7 @@
       <div class="top-bar">
         <span class="tag" id="leagueTag">لالیگا (ئیسپانیا)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="tag" id="timeTag">🕒 23:00</span>
+          <span class="tag" id="timeTag">🕒 21:00</span>
           <span class="tag sky" id="confTag">متمانەی AI: 88%</span>
         </div>
       </div>
@@ -765,6 +765,16 @@
         "خولی ڕۆشنی سعوودی (سعوودیە)"
       ];
 
+      var KURDISH_WEEKDAYS = [
+        "یەکشەممە",
+        "دووشەممە",
+        "سێشەممە",
+        "چوارشەممە",
+        "پێنجشەممە",
+        "هەینی",
+        "شەممە"
+      ];
+
       var KURDISH_TEAM_NAMES = {
         "Málaga CF": "مەلەگا",
         "Sevilla FC": "ئیشبیلیە",
@@ -884,75 +894,74 @@
         "Al-Ahli": ["#059669", "#065f46"]
       };
 
-      var DAY_FIXTURES = {
-        "2026-12-07": [
-          { id: "2026-12-07-cl-1", home: "Real Madrid", away: "Inter", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
-          { id: "2026-12-07-cl-2", home: "Bayern Munich", away: "Paris Saint-Germain", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
-          { id: "2026-12-07-es-1", home: "Málaga CF", away: "Sevilla FC", league: "لالیگا (ئیسپانیا)", time: "21:00" },
-          { id: "2026-12-07-es-2", home: "FC Barcelona", away: "Atlético Madrid", league: "لالیگا (ئیسپانیا)", time: "23:15" },
-          { id: "2026-12-07-en-1", home: "Arsenal", away: "Liverpool", league: "پریمەرلیگ (ئینگلتەرا)", time: "22:30" },
-          { id: "2026-12-07-en-2", home: "Manchester City", away: "Chelsea", league: "پریمەرلیگ (ئینگلتەرا)", time: "20:00" },
-          { id: "2026-12-07-it-1", home: "AC Milan", away: "Juventus", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
-          { id: "2026-12-07-fr-1", home: "Olympique Marseille", away: "Paris Saint-Germain", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
-          { id: "2026-12-07-iq-1", home: "Al-Shorta", away: "Al-Zawraa", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "17:00" },
-          { id: "2026-12-07-iq-2", home: "Duhok SC", away: "Al-Quwa Al-Jawiya", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "14:30" },
-          { id: "2026-12-07-tr-1", home: "Galatasaray", away: "Fenerbahçe", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
-          { id: "2026-12-07-pt-1", home: "Sporting CP", away: "Benfica", league: "لیگای پورتوگال (پورتوگال)", time: "23:30" },
-          { id: "2026-12-07-sa-1", home: "Al-Hilal", away: "Al-Nassr", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" },
-          { id: "2026-12-07-sa-2", home: "Al-Ittihad", away: "Al-Ahli", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "22:00" }
+      /* خشتەی ڕێکخراو بە پێی ڕۆژی هەفتە (0=یەکشەممە ... 6=شەممە) */
+      var WEEKDAY_FIXTURES = {
+        /* دووشەممە: 2026-12-07 */
+        1: [
+          { id: "d1-es-1", home: "Málaga CF", away: "Sevilla FC", league: "لالیگا (ئیسپانیا)", time: "21:00" },
+          { id: "d1-en-1", home: "Manchester United", away: "Chelsea", league: "پریمەرلیگ (ئینگلتەرا)", time: "23:00" },
+          { id: "d1-it-1", home: "AC Milan", away: "Napoli", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
+          { id: "d1-fr-1", home: "Olympique Marseille", away: "Paris Saint-Germain", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
+          { id: "d1-iq-1", home: "Al-Shorta", away: "Al-Zawraa", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "17:00" },
+          { id: "d1-tr-1", home: "Galatasaray", away: "Fenerbahçe", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "d1-pt-1", home: "Sporting CP", away: "Benfica", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" },
+          { id: "d1-sa-1", home: "Al-Hilal", away: "Al-Nassr", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ],
-        "2026-12-08": [
-          { id: "2026-12-08-cl-1", home: "FC Barcelona", away: "Manchester City", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
-          { id: "2026-12-08-cl-2", home: "Arsenal", away: "Borussia Dortmund", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
-          { id: "2026-12-08-es-1", home: "Real Madrid", away: "Sevilla FC", league: "لالیگا (ئیسپانیا)", time: "22:00" },
-          { id: "2026-12-08-en-1", home: "Liverpool", away: "Manchester United", league: "پریمەرلیگ (ئینگلتەرا)", time: "23:00" },
-          { id: "2026-12-08-it-1", home: "Napoli", away: "Inter", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
-          { id: "2026-12-08-fr-1", home: "Paris Saint-Germain", away: "Olympique Marseille", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
-          { id: "2026-12-08-iq-1", home: "Al-Zawraa", away: "Duhok SC", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "16:30" },
-          { id: "2026-12-08-tr-1", home: "Beşiktaş", away: "Trabzonspor", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
-          { id: "2026-12-08-pt-1", home: "FC Porto", away: "Sporting Braga", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" },
-          { id: "2026-12-08-sa-1", home: "Al-Nassr", away: "Al-Ittihad", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
-        ]
-      };
-
-      var LEAGUE_MATCH_POOLS = {
-        "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)": [
-          ["Real Madrid", "Manchester City", "23:00"],
-          ["FC Barcelona", "Bayern Munich", "23:00"],
-          ["Inter", "Liverpool", "20:45"]
+        /* سێشەممە: 2026-12-08 (شەوی چامپیۆنزلیگ) */
+        2: [
+          { id: "d2-cl-1", home: "FC Barcelona", away: "Manchester City", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "d2-cl-2", home: "Real Madrid", away: "Inter", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "d2-en-1", home: "Arsenal", away: "Liverpool", league: "پریمەرلیگ (ئینگلتەرا)", time: "22:30" },
+          { id: "d2-iq-1", home: "Duhok SC", away: "Al-Quwa Al-Jawiya", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "15:00" },
+          { id: "d2-sa-1", home: "Al-Ittihad", away: "Al-Ahli", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ],
-        "لالیگا (ئیسپانیا)": [
-          ["Real Madrid", "FC Barcelona", "23:00"],
-          ["Atlético Madrid", "Sevilla FC", "21:00"],
-          ["Málaga CF", "FC Barcelona", "22:00"]
+        /* چوارشەممە (شەوی چامپیۆنزلیگ) */
+        3: [
+          { id: "d3-cl-1", home: "Bayern Munich", away: "Paris Saint-Germain", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "d3-cl-2", home: "Arsenal", away: "Borussia Dortmund", league: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)", time: "23:00" },
+          { id: "d3-es-1", home: "Atlético Madrid", away: "Sevilla FC", league: "لالیگا (ئیسپانیا)", time: "21:30" },
+          { id: "d3-it-1", home: "Juventus", away: "Inter", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
+          { id: "d3-tr-1", home: "Beşiktaş", away: "Trabzonspor", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "d3-pt-1", home: "FC Porto", away: "Sporting Braga", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" }
         ],
-        "پریمەرلیگ (ئینگلتەرا)": [
-          ["Manchester City", "Arsenal", "19:30"],
-          ["Liverpool", "Chelsea", "22:00"],
-          ["Manchester United", "Arsenal", "18:00"]
+        /* پێنجشەممە */
+        4: [
+          { id: "d4-es-1", home: "Real Madrid", away: "Atlético Madrid", league: "لالیگا (ئیسپانیا)", time: "23:00" },
+          { id: "d4-en-1", home: "Manchester City", away: "Liverpool", league: "پریمەرلیگ (ئینگلتەرا)", time: "22:30" },
+          { id: "d4-fr-1", home: "Paris Saint-Germain", away: "Olympique Marseille", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
+          { id: "d4-iq-1", home: "Al-Zawraa", away: "Duhok SC", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "17:00" },
+          { id: "d4-sa-1", home: "Al-Nassr", away: "Al-Hilal", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ],
-        "سێریا ئەی (ئیتاڵیا)": [
-          ["Inter", "AC Milan", "22:45"],
-          ["Juventus", "Napoli", "20:45"]
+        /* هەینی */
+        5: [
+          { id: "d5-es-1", home: "Sevilla FC", away: "FC Barcelona", league: "لالیگا (ئیسپانیا)", time: "23:00" },
+          { id: "d5-it-1", home: "Napoli", away: "Juventus", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
+          { id: "d5-fr-1", home: "Olympique Marseille", away: "Paris Saint-Germain", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
+          { id: "d5-tr-1", home: "Fenerbahçe", away: "Beşiktaş", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "d5-pt-1", home: "Benfica", away: "FC Porto", league: "لیگای پورتوگال (پورتوگال)", time: "23:30" },
+          { id: "d5-sa-1", home: "Al-Ahli", away: "Al-Hilal", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ],
-        "لیگ وەن (فەرەنسا)": [
-          ["Paris Saint-Germain", "Olympique Marseille", "22:45"]
+        /* شەممە */
+        6: [
+          { id: "d6-es-1", home: "FC Barcelona", away: "Real Madrid", league: "لالیگا (ئیسپانیا)", time: "22:00" },
+          { id: "d6-en-1", home: "Chelsea", away: "Arsenal", league: "پریمەرلیگ (ئینگلتەرا)", time: "19:30" },
+          { id: "d6-en-2", home: "Liverpool", away: "Manchester City", league: "پریمەرلیگ (ئینگلتەرا)", time: "22:00" },
+          { id: "d6-it-1", home: "Inter", away: "AC Milan", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
+          { id: "d6-iq-1", home: "Al-Quwa Al-Jawiya", away: "Al-Shorta", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "17:00" },
+          { id: "d6-tr-1", home: "Trabzonspor", away: "Galatasaray", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "d6-pt-1", home: "Sporting Braga", away: "Sporting CP", league: "لیگای پورتوگال (پورتوگال)", time: "21:30" },
+          { id: "d6-sa-1", home: "Al-Ittihad", away: "Al-Nassr", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ],
-        "خولی ئەستێرەکانی عێراق (عێراق)": [
-          ["Al-Shorta", "Duhok SC", "17:00"],
-          ["Al-Zawraa", "Al-Quwa Al-Jawiya", "19:30"]
-        ],
-        "سوپەرلیگ (تورکیا)": [
-          ["Galatasaray", "Fenerbahçe", "20:00"],
-          ["Beşiktaş", "Galatasaray", "20:00"]
-        ],
-        "لیگای پورتوگال (پورتوگال)": [
-          ["Sporting CP", "FC Porto", "23:15"],
-          ["Benfica", "Sporting Braga", "22:30"]
-        ],
-        "خولی ڕۆشنی سعوودی (سعوودیە)": [
-          ["Al-Hilal", "Al-Ittihad", "22:00"],
-          ["Al-Nassr", "Al-Ahli", "20:15"]
+        /* یەکشەممە */
+        0: [
+          { id: "d0-es-1", home: "Real Madrid", away: "Málaga CF", league: "لالیگا (ئیسپانیا)", time: "21:00" },
+          { id: "d0-en-1", home: "Manchester United", away: "Arsenal", league: "پریمەرلیگ (ئینگلتەرا)", time: "19:30" },
+          { id: "d0-it-1", home: "Juventus", away: "Napoli", league: "سێریا ئەی (ئیتاڵیا)", time: "22:45" },
+          { id: "d0-fr-1", home: "Paris Saint-Germain", away: "Olympique Marseille", league: "لیگ وەن (فەرەنسا)", time: "22:45" },
+          { id: "d0-iq-1", home: "Duhok SC", away: "Al-Shorta", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "15:00" },
+          { id: "d0-tr-1", home: "Galatasaray", away: "Beşiktaş", league: "سوپەرلیگ (تورکیا)", time: "20:00" },
+          { id: "d0-pt-1", home: "FC Porto", away: "Benfica", league: "لیگای پورتوگال (پورتوگال)", time: "23:15" },
+          { id: "d0-sa-1", home: "Al-Hilal", away: "Al-Ittihad", league: "خولی ڕۆشنی سعوودی (سعوودیە)", time: "20:15" }
         ]
       };
 
@@ -989,26 +998,34 @@
         return h >>> 0;
       }
 
+      function parseDateParts(dateStr) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr || ""));
+        if (!m) return null;
+        return { y: Number(m[1]), m: Number(m[2]), d: Number(m[3]) };
+      }
+
+      function getWeekdayIndex(dateStr) {
+        var p = parseDateParts(dateStr);
+        if (!p) return 1;
+        return new Date(Date.UTC(p.y, p.m - 1, p.d)).getUTCDay();
+      }
+
+      function getKurdishWeekdayName(dateStr) {
+        return KURDISH_WEEKDAYS[getWeekdayIndex(dateStr)] || "دووشەممە";
+      }
+
       function getMatchesForSingleDay(dateStr) {
-        if (DAY_FIXTURES[dateStr]) {
-          return DAY_FIXTURES[dateStr].slice();
-        }
-        var h = hashCode(dateStr);
-        var generated = [];
-        TARGET_LEAGUES.forEach(function (lg, idx) {
-          var pool = LEAGUE_MATCH_POOLS[lg];
-          if (pool && pool.length) {
-            var pair = pool[(h + idx) % pool.length];
-            generated.push({
-              id: dateStr + "-" + idx,
-              home: pair[0],
-              away: pair[1],
-              league: lg,
-              time: pair[2]
-            });
-          }
+        var wd = getWeekdayIndex(dateStr);
+        var baseList = WEEKDAY_FIXTURES[wd] || WEEKDAY_FIXTURES[1];
+        return baseList.map(function (item, idx) {
+          return {
+            id: dateStr + "-" + idx + "-" + item.id,
+            home: item.home,
+            away: item.away,
+            league: item.league,
+            time: item.time
+          };
         });
-        return generated;
       }
 
       function shortCode(name) {
@@ -1375,6 +1392,7 @@
         if (!box) return;
         var d = (byId("dayInput") && byId("dayInput").value) || kurdistanDate(0);
         setTxt("shownDate", d);
+        setTxt("shownWeekday", getKurdishWeekdayName(d));
         setTxt("matchCount", visibleMatches.length + " یاری");
 
         if (!visibleMatches.length) {
@@ -1514,7 +1532,7 @@
         dayMatches = getMatchesForSingleDay(d);
         rebuildFilterSelect();
         window.applyFilter();
-        setTxt("statusMsg", dayMatches.length + " یاری لە خولە دیاریکراوەکان بۆ ڕۆژی " + d + " بە کاتی کوردستان (" + TZ + ") چالاکە.");
+        setTxt("statusMsg", dayMatches.length + " یاری بۆ ڕۆژی " + d + " (" + getKurdishWeekdayName(d) + ") بە کاتی کوردستان (" + TZ + ") چالاکە.");
         if (byId("reloadBtn")) byId("reloadBtn").disabled = false;
       };
 
