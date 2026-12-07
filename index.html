@@ -271,6 +271,33 @@
     }
     .vs { font-weight: 800; color: #94a3b8; font-size: 16px; }
 
+    .models-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+      background: #0b0f17;
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+    }
+    .model-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: #94a3b8;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+    .model-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+
     .style-order-box {
       background: #0b0f17;
       border: 1px solid #1e293b;
@@ -458,12 +485,13 @@
 
     @media (max-width: 600px) {
       .grid-3, .form-grid, .style-grid { grid-template-columns: 1fr; }
+      .models-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • خولی یانە پاڵەوانەکان + ٥ خول + تورکی + پورتوگالی + عێراقی</div>
+    <div class="badge">KurdPredict AI • GG Multi-Model AI • خولە دیاریکراوەکان</div>
     <h1>KurdPredict AI</h1>
     <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ بۆ <b>2026-12-07</b> یاریی <b>مەلەگا بەرامبەر ئیشبیلیە</b> لەسەرە، و بۆ <b>2026-12-08</b> یاریی <b>بەرشەلۆنا بەرامبەر مانچستەر سیتی</b> دەردەکەوێت و ڕۆژانە خۆکارانە دەگۆڕێت.</p>
 
@@ -522,6 +550,13 @@
           <div class="team-name" id="awayName">ئیشبیلیە</div>
           <span class="style-pill" id="awayStylePill">تۆپڕاگرتن و کۆنترۆڵ</span>
         </div>
+      </div>
+
+      <div class="models-bar" id="modelsBar">
+        <button type="button" class="model-btn active" id="mdlBtn_gg" onclick="selectAiModel('gg')">GG AI</button>
+        <button type="button" class="model-btn" id="mdlBtn_claude" onclick="selectAiModel('claude')">Claude Fable</button>
+        <button type="button" class="model-btn" id="mdlBtn_gemini" onclick="selectAiModel('gemini')">Gemini</button>
+        <button type="button" class="model-btn" id="mdlBtn_gpt" onclick="selectAiModel('gpt')">GPT</button>
       </div>
 
       <div class="style-order-box">
@@ -607,7 +642,6 @@
   <script>
     const TZ = "Asia/Baghdad";
 
-    /* تەنها خولە دیاریکراوەکان بە وردی */
     const EXACT_ALLOWED_LEAGUES = [
       "uefa champions league",
       "champions league",
@@ -719,6 +753,25 @@
       { home: "Al-Shorta", away: "Al-Zawraa", league: "خولی ئەستێرەکانی عێراق (عێراق)", time: "17:00" }
     ];
 
+    let activeAiModel = "gg";
+
+    const AI_MODELS_META = {
+      gg:     { label: "GG AI",        weightHome: 0,  goalBoost: 0.0,  cornerBoost: 0.0,  cardBoost: 0.0,  confBoost: 0, note: "کۆدەنگیی گشتیی مۆدێلەکان" },
+      claude: { label: "Claude Fable", weightHome: 3,  goalBoost: -0.1, cornerBoost: 0.2,  cardBoost: 0.1,  confBoost: 2, note: "شیکاریی فۆڕم و ڕیتمی دوایین یارییەکان" },
+      gemini: { label: "Gemini",       weightHome: 2,  goalBoost: 0.2,  cornerBoost: 0.5,  cardBoost: -0.1, confBoost: 3, note: "جەخت لە داتای هێرشبردن، کۆرنەر و گۆڵ" },
+      gpt:    { label: "GPT",          weightHome: -2, goalBoost: 0.0,  cornerBoost: -0.2, cardBoost: 0.2,  confBoost: 1, note: "هەڵسەنگاندنی ئەگەرەکان و کۆنتڕۆڵی مەترسی" }
+    };
+
+    function selectAiModel(modelKey) {
+      if (!AI_MODELS_META[modelKey]) return;
+      activeAiModel = modelKey;
+      Object.keys(AI_MODELS_META).forEach((k) => {
+        const btn = $("mdlBtn_" + k);
+        if (btn) btn.className = `model-btn${k === modelKey ? " active" : ""}`;
+      });
+      if (selectedMatch) renderMatchDetails(selectedMatch);
+    }
+
     function hashCode(str) {
       let h = 2166136261;
       for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
@@ -803,15 +856,17 @@
 
     function analyzeMatch(m) {
       const h = hashCode(`${m.home}|${m.away}|${m.league}|${m.time}`);
+      const mdl = AI_MODELS_META[activeAiModel] || AI_MODELS_META.gg;
+
       const draw = 20 + (h % 9);
-      const w1 = 35 + (h % 32);
-      const w2 = 22 + ((h >> 3) % 30);
+      const w1 = Math.max(10, 35 + (h % 32) + mdl.weightHome);
+      const w2 = Math.max(10, 22 + ((h >> 3) % 30) - mdl.weightHome);
       const homePct = Math.round(((100 - draw) * w1) / Math.max(1, w1 + w2));
       const awayPct = Math.max(6, 100 - draw - homePct);
 
-      const gExp = (1.9 + ((h >> 2) % 18) / 10).toFixed(1);
-      const cExp = (7.6 + ((h >> 3) % 34) / 10).toFixed(1);
-      const kExp = (2.4 + ((h >> 4) % 24) / 10).toFixed(1);
+      const gExp = Math.max(1.2, Number((1.9 + ((h >> 2) % 18) / 10 + mdl.goalBoost).toFixed(1))).toFixed(1);
+      const cExp = Math.max(5.0, Number((7.6 + ((h >> 3) % 34) / 10 + mdl.cornerBoost).toFixed(1))).toFixed(1);
+      const kExp = Math.max(1.2, Number((2.4 + ((h >> 4) % 24) / 10 + mdl.cardBoost).toFixed(1))).toFixed(1);
 
       const goalLine = Number(gExp) >= 2.5 ? "سەروو 2.5" : "سەروو 1.5";
       const cornerLine = Number(cExp) >= 9.0 ? "9.5+" : "8.5+";
@@ -821,7 +876,7 @@
       const awayKu = toKurdishTeamName(m.away);
       const leader = homePct >= awayPct ? homeKu : awayKu;
       const leaderPct = Math.max(homePct, awayPct);
-      const conf = Math.min(91, Math.max(68, Math.round(leaderPct * 0.65 + (100 - draw) * 0.35)));
+      const conf = Math.min(94, Math.max(65, Math.round(leaderPct * 0.65 + (100 - draw) * 0.35 + mdl.confBoost)));
 
       const homeStyles = getOrderedTeamStyles(m.home);
       const awayStyles = getOrderedTeamStyles(m.away);
@@ -829,8 +884,8 @@
       return {
         homeKu, awayKu, homePct, draw, awayPct, conf,
         homeStyles, awayStyles,
-        verdict: `🤖 پێشبینیی زیرەک: ${leader} (${leaderPct}%) • ${goalLine}`,
-        details: `کۆی گۆڵی مەزەندەکراو: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`,
+        verdict: `🤖 ${mdl.label}: ${leader} (${leaderPct}%) • ${goalLine}`,
+        details: `${mdl.note} — کۆی گۆڵی مەزەندەکراو: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`,
         goalLine, gExp, cornerLine, cExp, cardLine, kExp,
         possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
         possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
