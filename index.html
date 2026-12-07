@@ -883,3 +883,176 @@
 
       el.lastUpdateLabel.textContent = `دوا نوێکردنەوە: ${formatIraqClock(new Date())}`;
       state.countdown = REFRESH_INTERVAL_SEC;
+      el.refreshBtn.disabled = false;
+
+      populateLeagueFilter();
+      updateCounts();
+      renderMatches();
+    }
+
+    function populateLeagueFilter() {
+      const currentVal = el.leagueFilter.value;
+      const leagues = [...new Set(state.matches.map(m => m.league))].sort();
+      el.leagueFilter.innerHTML = `<option value="ALL">هەموو خولەکان</option>` +
+        leagues.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}</option>`).join('');
+
+      if (leagues.includes(currentVal)) {
+        el.leagueFilter.value = currentVal;
+      } else {
+        el.leagueFilter.value = 'ALL';
+        state.leagueFilter = 'ALL';
+      }
+    }
+
+    function updateCounts() {
+      const todayCount = state.matches.filter(m => m.dayCategory === 'today').length;
+      const tomorrowCount = state.matches.filter(m => m.dayCategory === 'tomorrow').length;
+      el.countAll.textContent = `(${state.matches.length})`;
+      el.countToday.textContent = `(${todayCount})`;
+      el.countTomorrow.textContent = `(${tomorrowCount})`;
+    }
+
+    function getFilteredMatches() {
+      return state.matches.filter(m => {
+        if (state.dayFilter !== 'all' && m.dayCategory !== state.dayFilter) {
+          return false;
+        }
+        if (state.leagueFilter !== 'ALL' && m.league !== state.leagueFilter) {
+          return false;
+        }
+        if (state.searchQuery.trim() !== '') {
+          const q = state.searchQuery.trim().toLowerCase();
+          const hay = `${m.homeTeam} ${m.awayTeam} ${m.league}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTeamLogo(logoUrl, teamName) {
+      const initials = teamName
+        .split(' ')
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0])
+        .join('')
+        .toUpperCase();
+
+      if (logoUrl) {
+        return `<div class="team-logo"><img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(teamName)}" onerror="this.style.display='none'; this.parentNode.textContent='${escapeHtml(initials)}';" /></div>`;
+      }
+      return `<div class="team-logo">${escapeHtml(initials || '⚽')}</div>`;
+    }
+
+    function renderMatches() {
+      const list = getFilteredMatches();
+      if (list.length === 0) {
+        el.matchesList.innerHTML = `
+          <div class="empty-state">
+            <div style="font-size:2rem;margin-bottom:8px;">🏟️</div>
+            <div>هیچ یارییەک نەدۆزرایەوە کە لەگەڵ فلتەرەکەت بگونجێت.</div>
+          </div>
+        `;
+        return;
+      }
+
+      el.matchesList.innerHTML = list.map(m => {
+        const dayLabel = m.dayCategory === 'today' ? 'ئەمڕۆ' : 'سبەی';
+        const p = m.prediction;
+
+        return `
+          <article class="match-card">
+            <div>
+              <div class="match-top">
+                <span class="league-badge" title="${escapeHtml(m.league)}">${escapeHtml(m.league)}</span>
+                <span class="time-badge">${dayLabel} • ${escapeHtml(m.iraqTime)}</span>
+              </div>
+
+              <div class="teams-box">
+                <div class="team">
+                  ${renderTeamLogo(m.homeLogo, m.homeTeam)}
+                  <div class="team-name">${escapeHtml(m.homeTeam)}</div>
+                </div>
+
+                <div class="vs-box">
+                  <span class="vs-label">${m.statusState === 'in' ? 'LIVE' : m.statusState === 'post' ? 'FT' : 'VS'}</span>
+                  ${m.scoreText ? `<div class="live-score">${escapeHtml(m.scoreText)}</div>` : ''}
+                </div>
+
+                <div class="team">
+                  ${renderTeamLogo(m.awayLogo, m.awayTeam)}
+                  <div class="team-name">${escapeHtml(m.awayTeam)}</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="prediction-box">
+              <div class="pred-header">
+                <span class="pred-pick">🎯 پێشبینی: ${escapeHtml(p.pickText)}</span>
+                <span class="conf-badge">متمانە ${p.confidence}%</span>
+              </div>
+              <div class="pred-stats">
+                <div class="stat-item">
+                  <span>1 / X / 2</span>
+                  <strong>${p.homeWin}% / ${p.draw}% / ${p.awayWin}%</strong>
+                </div>
+                <div class="stat-item">
+                  <span>کۆی گۆڵ</span>
+                  <strong>${escapeHtml(p.overUnder)}</strong>
+                </div>
+                <div class="stat-item">
+                  <span>کاتی عێراق</span>
+                  <strong>${escapeHtml(m.iraqTime)}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.dayFilter = btn.dataset.day;
+        renderMatches();
+      });
+    });
+
+    el.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderMatches();
+    });
+
+    el.leagueFilter.addEventListener('change', (e) => {
+      state.leagueFilter = e.target.value;
+      renderMatches();
+    });
+
+    el.refreshBtn.addEventListener('click', () => {
+      loadMatches();
+    });
+
+    setInterval(() => {
+      state.countdown--;
+      if (state.countdown <= 0) {
+        loadMatches();
+      }
+      const mins = String(Math.floor(state.countdown / 60)).padStart(2, '0');
+      const secs = String(state.countdown % 60).padStart(2, '0');
+      el.countdownLabel.textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    loadMatches();
+  </script>
+</body>
+</html>
