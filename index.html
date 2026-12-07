@@ -606,7 +606,8 @@
       </div>
     </div>
   </div>
-    <script>
+
+  <script>
     (function () {
       var TZ = "Asia/Baghdad";
       var FIB_PHONE = "07508632803";
@@ -623,6 +624,18 @@
         "سوپەرلیگ (تورکیا)",
         "لیگای پورتوگال (پورتوگال)",
         "خولی ڕۆشنی سعوودی (سعوودیە)"
+      ];
+
+      var ESPN_LEAGUES = [
+        { slug: "uefa.champions", name: "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)" },
+        { slug: "esp.1", name: "لالیگا (ئیسپانیا)" },
+        { slug: "eng.1", name: "پریمەرلیگ (ئینگلتەرا)" },
+        { slug: "ita.1", name: "سێریا ئەی (ئیتاڵیا)" },
+        { slug: "fra.1", name: "لیگ وەن (فەرەنسا)" },
+        { slug: "tur.1", name: "سوپەرلیگ (تورکیا)" },
+        { slug: "por.1", name: "لیگای پورتوگال (پورتوگال)" },
+        { slug: "sau.1", name: "خولی ڕۆشنی سعوودی (سعوودیە)" },
+        { slug: "afc.champions", name: "خولی یانە پاڵەوانەکانی ئاسیا / عێراق" }
       ];
 
       var KURDISH_WEEKDAYS = [
@@ -821,7 +834,8 @@
         gemini: { label: "Gemini",       weightHome: 2,  goalBoost: 0.2,  cornerBoost: 0.5,  cardBoost: -0.1, confBoost: 5, note: "جەخت لە داتای هێرشبردن، کۆرنەر و گۆڵی سەلامەت" },
         gpt:    { label: "GPT",          weightHome: -2, goalBoost: 0.0,  cornerBoost: -0.2, cardBoost: 0.2,  confBoost: 4, note: "هەڵسەنگاندنی ئەگەرەکان و کەمکردنەوەی مەترسی" }
       };
-            function byId(id) { return document.getElementById(id); }
+
+      function byId(id) { return document.getElementById(id); }
       function setTxt(id, v) { var el = byId(id); if (el) el.textContent = v; }
       function setHtml(id, v) { var el = byId(id); if (el) el.innerHTML = v; }
 
@@ -860,6 +874,43 @@
         return KURDISH_WEEKDAYS[getWeekdayIndex(dateStr)] || "دووشەممە";
       }
 
+      function shiftDateStr(dateStr, deltaDays) {
+        var p = parseDateParts(dateStr);
+        if (!p) return dateStr;
+        var dt = new Date(Date.UTC(p.y, p.m - 1, p.d + deltaDays));
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function formatKurdistanTimeFromIso(isoStr) {
+        try {
+          return new Intl.DateTimeFormat("en-GB", {
+            timeZone: TZ,
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: false
+          }).format(new Date(isoStr));
+        } catch (e) {
+          return "21:00";
+        }
+      }
+
+      function formatKurdistanDateFromIso(isoStr) {
+        try {
+          var parts = new Intl.DateTimeFormat("en-CA", {
+            timeZone: TZ,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+          }).formatToParts(new Date(isoStr));
+          var y = parts.find(function (p) { return p.type === "year"; }).value;
+          var m = parts.find(function (p) { return p.type === "month"; }).value;
+          var d = parts.find(function (p) { return p.type === "day"; }).value;
+          return y + "-" + m + "-" + d;
+        } catch (e) {
+          return "";
+        }
+      }
+
       function getDailyFixturesByDate(dateStr) {
         if (DATE_OVERRIDES[dateStr]) return DATE_OVERRIDES[dateStr].slice();
         var wd = getWeekdayIndex(dateStr);
@@ -893,6 +944,52 @@
         });
 
         return list;
+      }
+
+      async function fetchRealFixturesForDate(targetDateStr) {
+        var prevDay = shiftDateStr(targetDateStr, -1).replace(/-/g, "");
+        var nextDay = shiftDateStr(targetDateStr, 1).replace(/-/g, "");
+        var rangeParam = prevDay + "-" + nextDay;
+
+        var seenIds = {};
+        var collected = [];
+
+        var requests = ESPN_LEAGUES.map(async function (lg) {
+          try {
+            var url = "https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg.slug + "/scoreboard?dates=" + rangeParam;
+            var res = await fetch(url);
+            if (!res.ok) return;
+            var data = await res.json();
+            var events = data && data.events ? data.events : [];
+
+            events.forEach(function (ev) {
+              if (!ev || !ev.date || seenIds[ev.id]) return;
+              var evKrdDate = formatKurdistanDateFromIso(ev.date);
+              if (evKrdDate !== targetDateStr) return;
+
+              var comp = ev.competitions && ev.competitions[0];
+              var competitors = comp && comp.competitors ? comp.competitors : [];
+              var homeObj = competitors.find(function (c) { return c.homeAway === "home"; }) || competitors[0];
+              var awayObj = competitors.find(function (c) { return c.homeAway === "away"; }) || competitors[1];
+              if (!homeObj || !awayObj || !homeObj.team || !awayObj.team) return;
+
+              seenIds[ev.id] = true;
+              collected.push({
+                id: String(ev.id),
+                home: homeObj.team.displayName || homeObj.team.name,
+                away: awayObj.team.displayName || awayObj.team.name,
+                homeLogo: homeObj.team.logo || "",
+                awayLogo: awayObj.team.logo || "",
+                league: lg.name,
+                time: formatKurdistanTimeFromIso(ev.date)
+              });
+            });
+          } catch (err) {}
+        });
+
+        await Promise.all(requests);
+        collected.sort(function (a, b) { return a.time.localeCompare(b.time); });
+        return collected;
       }
 
       function shortCode(name) {
@@ -1372,8 +1469,8 @@
         var counts = {};
         dayMatches.forEach(function (m) { counts[m.league] = (counts[m.league] || 0) + 1; });
         var opts = ["<option value='ALL'>🌍 هەموو خولەکانی ئەم ڕۆژە (" + dayMatches.length + " یاری)</option>"];
-        TARGET_LEAGUES.forEach(function (k) {
-          if (counts[k]) opts.push("<option value='" + k + "'>" + k + " (" + counts[k] + " یاری)</option>");
+        Object.keys(counts).forEach(function (k) {
+          opts.push("<option value='" + k + "'>" + k + " (" + counts[k] + " یاری)</option>");
         });
         sel.innerHTML = opts.join("");
         sel.value = counts[prevVal] ? prevVal : "ALL";
@@ -1417,17 +1514,23 @@
         window.loadDay();
       };
 
-      window.loadDay = function () {
+      window.loadDay = async function () {
         var inp = byId("dayInput");
         var d = (inp && inp.value) || kurdistanDate(0);
         if (inp) inp.value = d;
         syncDayButtons();
         if (byId("reloadBtn")) byId("reloadBtn").disabled = true;
+        setTxt("statusMsg", "⏳ خەریکی هێنانی یارییەکانی ڕۆژی " + d + " بە کاتی کوردستان...");
 
-        dayMatches = getDailyFixturesByDate(d);
+        var liveFixtures = await fetchRealFixturesForDate(d);
+        dayMatches = liveFixtures.length ? liveFixtures : getDailyFixturesByDate(d);
+
         rebuildFilterSelect();
         window.applyFilter();
-        setTxt("statusMsg", dayMatches.length + " یاری بۆ ڕۆژی " + d + " (" + getKurdishWeekdayName(d) + ") بە کاتی کوردستان (" + TZ + ") بەستراوەتەوە و ئەکتیڤە.");
+        setTxt(
+          "statusMsg",
+          dayMatches.length + " یاری بۆ ڕۆژی " + d + " (" + getKurdishWeekdayName(d) + ") بە کاتی کوردستان (" + TZ + ") بەستراوەتەوە و ئەکتیڤە."
+        );
         if (byId("reloadBtn")) byId("reloadBtn").disabled = false;
       };
 
