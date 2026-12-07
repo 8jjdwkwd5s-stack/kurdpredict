@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0f17" />
-  <title>KurdPredict AI — قوفڵی چالاککردن بە FIB</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="KurdPredict AI" />
+  <title>KurdPredict AI — یاریی ڕۆژانە و پێشبینیی زیرەک</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -12,9 +14,9 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 20px 14px 56px;
+      padding: 18px 14px 52px;
     }
-    .container { max-width: 780px; margin: 0 auto; }
+    .container { max-width: 920px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -23,361 +25,91 @@
       padding: 4px 12px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       margin-bottom: 8px;
     }
-    h1 { font-size: 24px; font-weight: 900; margin-bottom: 6px; }
+    h1 { font-size: 25px; font-weight: 800; margin-bottom: 6px; }
     .subtitle { color: #94a3b8; font-size: 13.5px; line-height: 1.65; margin-bottom: 16px; }
 
-    .card {
+    .box, .card {
       background: #131a26;
       border: 1px solid #1e293b;
       border-radius: 16px;
       padding: 16px;
       margin-bottom: 14px;
     }
-    .grid-2 {
+    .label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .day-switcher {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
-    .info-box {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 12px;
-    }
-    .info-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; margin-bottom: 4px; }
-    .info-val { font-size: 15px; font-weight: 900; color: #f8fafc; direction: ltr; text-align: right; }
-    .info-val.emerald { color: #34d399; }
-    .info-val.sky { color: #38bdf8; }
-
-    .label {
-      display: block;
-      font-size: 13px;
-      font-weight: 800;
-      color: #e2e8f0;
-      margin-bottom: 6px;
-    }
-    input {
+    input, select {
+      flex: 1 1 190px;
+      min-width: 0;
       width: 100%;
       background: #0b0f17;
       color: #f8fafc;
       border: 1px solid #334155;
       border-radius: 10px;
-      padding: 11px 12px;
+      padding: 10px 12px;
       font-size: 14px;
       outline: none;
-      margin-bottom: 10px;
     }
-    input:focus { border-color: #38bdf8; }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .btn-fib {
-      border: none;
+    .small-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
       border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 800;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
-      background: #0284c7;
-      color: #ffffff;
+      white-space: nowrap;
     }
-    .btn-verify {
+    .small-btn.active-day {
+      background: rgba(56, 189, 248, 0.22);
+      color: #38bdf8;
+      border-color: #38bdf8;
+    }
+    .main-btn {
+      width: 100%;
       border: none;
       border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 13.5px;
+      padding: 12px 15px;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
       background: #10b981;
-      color: #05261c;
+      color: #06281e;
+      margin-bottom: 8px;
     }
-    .btn-reset {
-      width: 100%;
-      background: #1e293b;
-      color: #cbd5e1;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 6px;
-    }
+    .status { font-size: 12.5px; color: #34d399; line-height: 1.55; }
 
-    .code-banner {
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-      display: none;
-    }
-    .code-banner.show { display: block; }
-    .code-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .code-text {
-      font-size: 18px;
-      font-weight: 900;
-      color: #38bdf8;
-      letter-spacing: 1.5px;
-      direction: ltr;
-    }
-    .copy-btn {
-      background: #0f172a;
-      color: #38bdf8;
+    /* ستایلی قوفڵی چالاککردنی FIB */
+    .fib-lock-card {
+      background: #131a26;
       border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 8px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
-
-    .msg { font-size: 13px; line-height: 1.6; font-weight: 700; min-height: 20px; }
-    .msg.ok { color: #34d399; }
-    .msg.err { color: #f87171; }
-    .msg.info { color: #38bdf8; }
-
-    .lock-state {
-      border-radius: 14px;
-      padding: 14px;
-      border: 1px solid #334155;
-      background: #0b0f17;
-    }
-    .lock-state.unlocked {
-      border-color: rgba(16, 185, 129, 0.5);
-      background: rgba(16, 185, 129, 0.1);
-    }
-    .lock-title { font-size: 15px; font-weight: 900; margin-bottom: 6px; }
-    .lock-desc { font-size: 13px; color: #cbd5e1; line-height: 1.65; }
-
-    @media (max-width: 600px) {
-      .grid-2, .btn-row { grid-template-columns: 1fr; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <div class="badge">FIB Activation Lock • 5,000 IQD • Asia/Baghdad</div>
-    <h1>قوفڵی چالاککردن بە FIB</h1>
-    <p class="subtitle">چالاککردنی هەژمار و خزمەتگوزاری بە بڕی <strong>٥,٠٠٠ دیناری عێراقی</strong> بۆ ژمارەی <strong>07508632803</strong> لەگەڵ وەرگرتن و داخڵکردنی کۆدی چالاککردن لە ڕێگەی وێبەکەوە.</p>
-
-    <div class="card">
-      <div class="grid-2">
-        <div class="info-box">
-          <div class="info-label">ژمارەی مۆبایل / هەژمار</div>
-          <div class="info-val sky" id="targetPhone">07508632803</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">بڕی چالاککردن (FIB)</div>
-          <div class="info-val emerald">5,000 IQD</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">بەرواری ڕۆژ (کوردستان)</div>
-          <div class="info-val" id="kurdDate">---</div>
-        </div>
-        <div class="info-box">
-          <div class="info-label">دۆخی قوفڵ</div>
-          <div class="info-val" id="lockBadgeText">قوفڵکراو 🔒</div>
-        </div>
-      </div>
-
-      <label class="label" for="phoneInput">ژمارەی مۆبایل بۆ پشتڕاستکردنەوە:</label>
-      <input type="tel" id="phoneInput" value="07508632803" placeholder="07508632803" />
-
-      <div class="btn-row">
-        <button type="button" class="btn-fib" onclick="requestFibActivation()">١. داواکردنی کۆد بە FIB (5,000 IQD)</button>
-        <button type="button" class="btn-verify" onclick="verifyActivationCode()">٢. داخڵکردن و چالاککردنی کۆد</button>
-      </div>
-
-      <div class="code-banner" id="codeBanner">
-        <div class="code-top">
-          <span style="font-size:12.5px; font-weight:800; color:#cbd5e1;">کۆدی چالاککردنی دەرچوو:</span>
-          <button type="button" class="copy-btn" onclick="copyGeneratedCode()">کۆپیکردنی کۆد</button>
-        </div>
-        <div class="code-text" id="generatedCodeDisplay">------</div>
-        <div style="font-size:11.5px; color:#94a3b8; margin-top:4px;">کۆدەکە لە خانەی خوارەوە بنووسە و دوگمەی «داخڵکردن و چالاککردنی کۆد» دابگرە.</div>
-      </div>
-
-      <label class="label" for="codeInput">داخڵکردنی کۆدی چالاککردن لە وێبەکەوە:</label>
-      <input type="text" id="codeInput" placeholder="کۆدی چالاککردن لێرە بنووسە..." style="direction:ltr; text-align:left;" />
-
-      <div class="msg info" id="statusMsg">بۆ دەستپێکردن، داوای کۆدی چالاککردن بکە یان کۆدەکە داخڵ بکە.</div>
-      <button type="button" class="btn-reset" onclick="resetActivationLock()">دووبارە قوفڵکردنەوە (Reset)</button>
-    </div>
-
-    <div class="card">
-      <div class="lock-state" id="lockStateBox">
-        <div class="lock-title" id="lockStateTitle">🔒 ناوەڕۆک قوفڵکراوە — پێویستی بە چالاککردنە</div>
-        <div class="lock-desc" id="lockStateDesc">دوای ناردنی ٥,٠٠٠ دینار بە FIB بۆ ژمارەی 07508632803 و داخڵکردنی کۆدی چالاککردن، بەشە چالاککراوەکە لێرەدا دەکرێتەوە.</div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      var TZ = "Asia/Baghdad";
-      var REQUIRED_PHONE = "07508632803";
-      var REQUIRED_AMOUNT_IQD = 5000;
-      var STORAGE_KEY = "kurdpredict_fib_activation_v1";
-
-      var latestCode = "";
-
-      function byId(id) {
-        return document.getElementById(id);
-      }
-
-      function getKurdistanToday() {
-        try {
-          var parts = new Intl.DateTimeFormat("en-CA", {
-            timeZone: TZ,
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
-          }).formatToParts(new Date());
-          var y = parts.find(function (p) { return p.type === "year"; }).value;
-          var m = parts.find(function (p) { return p.type === "month"; }).value;
-          var d = parts.find(function (p) { return p.type === "day"; }).value;
-          return y + "-" + m + "-" + d;
-        } catch (e) {
-          return "2026-12-07";
-        }
-      }
-
-      function normalizePhone(raw) {
-        return String(raw || "").replace(/\D+/g, "");
-      }
-
-      function computeActivationCode(phoneDigits, dateStr) {
-        var seed = phoneDigits + "|" + REQUIRED_AMOUNT_IQD + "|" + dateStr + "|FIB-KURDPREDICT";
-        var h = 2166136261;
-        for (var i = 0; i < seed.length; i++) {
-          h = h ^ seed.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        var numPart = (Math.abs(h >>> 0) % 900000) + 100000;
-        return "FIB-" + numPart;
-      }
-
-      function setMsg(text, type) {
-        var el = byId("statusMsg");
-        if (!el) return;
-        el.textContent = text;
-        el.className = "msg " + (type || "info");
-      }
-
-      function renderLockUi(savedData) {
-        var today = getKurdistanToday();
-        byId("kurdDate").textContent = today;
-
-        var isUnlocked = Boolean(savedData && savedData.active && savedData.date === today && savedData.phone === REQUIRED_PHONE);
-        var badge = byId("lockBadgeText");
-        var box = byId("lockStateBox");
-        var title = byId("lockStateTitle");
-        var desc = byId("lockStateDesc");
-
-        if (isUnlocked) {
-          badge.textContent = "چالاککراو ✅";
-          badge.className = "info-val emerald";
-          box.className = "lock-state unlocked";
-          title.textContent = "✅ هەژمار و خزمەتگوزاری چالاککراوە (FIB • 5,000 IQD)";
-          desc.textContent = "ژمارەی " + savedData.phone + " بۆ بەرواری " + savedData.date + " بە کۆدی (" + savedData.code + ") بە سەرکەوتوویی چالاک کرا.";
-        } else {
-          badge.textContent = "قوفڵکراو 🔒";
-          badge.className = "info-val";
-          box.className = "lock-state";
-          title.textContent = "🔒 ناوەڕۆک قوفڵکراوە — پێویستی بە چالاککردنە";
-          desc.textContent = "بڕی ٥,٠٠٠ دینار بە FIB بۆ ژمارەی 07508632803 ڕێک خراوە. داوای کۆد بکە یان کۆدی چالاککردن لە خانەکەدا بنووسە بۆ کردنەوەی قوفڵەکە.";
-        }
-      }
-
-      window.requestFibActivation = function () {
-        var phoneClean = normalizePhone(byId("phoneInput").value || REQUIRED_PHONE);
-        if (phoneClean !== REQUIRED_PHONE) {
-          setMsg("تکایە ژمارەی دروستی 07508632803 دابنێ.", "err");
-          return;
-        }
-        var today = getKurdistanToday();
-        latestCode = computeActivationCode(phoneClean, today);
-        byId("generatedCodeDisplay").textContent = latestCode;
-        byId("codeBanner").className = "code-banner show";
-        setMsg("داواکاریی FIB بە بڕی 5,000 IQD بۆ ژمارەی 07508632803 دروست کرا. کۆدی چالاککردن ئامادەیە.", "info");
-      };
-
-      window.copyGeneratedCode = function () {
-        if (!latestCode) return;
-        byId("codeInput").value = latestCode;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(latestCode).catch(function () {});
-        }
-        setMsg("کۆدی چالاککردن (" + latestCode + ") کۆپی کرا و لە خانەی داخڵکردن جێگیر کرا.", "ok");
-      };
-
-      window.verifyActivationCode = function () {
-        var phoneClean = normalizePhone(byId("phoneInput").value || REQUIRED_PHONE);
-        var enteredCode = String(byId("codeInput").value || "").trim().toUpperCase();
-        var today = getKurdistanToday();
-        var expectedCode = computeActivationCode(REQUIRED_PHONE, today);
-
-        if (phoneClean !== REQUIRED_PHONE) {
-          setMsg("ژمارەی مۆبایل لەگەڵ 07508632803 یەک ناگرێتەوە.", "err");
-          return;
-        }
-        if (!enteredCode) {
-          setMsg("تکایە کۆدی چالاککردن بنووسە.", "err");
-          return;
-        }
-        if (enteredCode !== expectedCode && enteredCode !== latestCode.toUpperCase()) {
-          setMsg("کۆدی چالاککردن هەڵەیە. سەرەتا داوای کۆد بکە یان کۆدی دروستی ئەمڕۆ بنووسە.", "err");
-          return;
-        }
-
-        var payload = {
-          active: true,
-          phone: REQUIRED_PHONE,
-          amount: REQUIRED_AMOUNT_IQD,
-          code: enteredCode,
-          date: today
-        };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        } catch (e) {}
-
-        renderLockUi(payload);
-        setMsg("پیرۆزە! قوفڵی چالاککردن بە سەرکەوتوویی کرایەوە و چالاک بوو.", "ok");
-      };
-
-      window.resetActivationLock = function () {
-        try {
-          localStorage.removeItem(STORAGE_KEY);
-        } catch (e) {}
-        byId("codeInput").value = "";
-        latestCode = "";
-        byId("codeBanner").className = "code-banner";
-        renderLockUi(null);
-        setMsg("قوفڵی چالاککردن دووبارە چالاک کرایەوە.", "info");
-      };
-
-      var initialSaved = null;
-      try {
-        initialSaved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      } catch (e) {}
-      renderLockUi(initialSaved);
-    })();
-  </script>
-</body>
-</html>
+    .fib-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-
