@@ -399,6 +399,7 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
+      margin-bottom: 12px;
     }
     .mini-box {
       background: #0b0f17;
@@ -408,8 +409,67 @@
       text-align: center;
     }
     .mini-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
-    .mini-val { font-size: 14.5px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
+    .mini-val { font-size: 14px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
     .mini-desc { font-size: 11.5px; color: #94a3b8; }
+
+    /* بژاردەکانی شیکاری وەک 1X2، چانسی دووانە، هەردوو تیپ گۆڵ دەکەن، و ئەنجام + گۆڵ */
+    .markets-section {
+      display: grid;
+      gap: 10px;
+    }
+    .mkt-card {
+      background: #0b0f17;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .mkt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 9px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .mkt-badge {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .mkt-options-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mkt-options-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mkt-pill {
+      background: #131a26;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+    .mkt-pill.best {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .mkt-pill span { color: #e2e8f0; font-weight: 700; }
+    .mkt-pill b { color: #38bdf8; font-weight: 900; }
+    .mkt-pill.best b { color: #34d399; }
 
     .form-grid {
       display: grid;
@@ -484,7 +544,7 @@
     .p-val.right { text-align: left; }
 
     @media (max-width: 600px) {
-      .grid-3, .form-grid, .style-grid { grid-template-columns: 1fr; }
+      .grid-3, .form-grid, .style-grid, .mkt-options-3, .mkt-options-2 { grid-template-columns: 1fr; }
       .models-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
@@ -600,8 +660,8 @@
 
         <div class="grid-3">
           <div class="mini-box">
-            <div class="mini-title">⚽ گۆڵ</div>
-            <div class="mini-val" id="valGoal">سەروو 2.5</div>
+            <div class="mini-title">⚽ گۆڵ (بژاردەی سەلامەت)</div>
+            <div class="mini-val" id="valGoal">سەروو 2.0</div>
             <div class="mini-desc" id="descGoal">مەزەندەی AI</div>
           </div>
           <div class="mini-box">
@@ -615,6 +675,8 @@
             <div class="mini-desc" id="descCard">مەزەندەی AI</div>
           </div>
         </div>
+
+        <div class="markets-section" id="marketsSection"></div>
       </div>
 
       <div class="tab-panel" id="panelForm">
@@ -864,19 +926,62 @@
       const homePct = Math.round(((100 - draw) * w1) / Math.max(1, w1 + w2));
       const awayPct = Math.max(6, 100 - draw - homePct);
 
-      const gExp = Math.max(1.2, Number((1.9 + ((h >> 2) % 18) / 10 + mdl.goalBoost).toFixed(1))).toFixed(1);
+      const gExpNum = Math.max(1.2, Number((1.9 + ((h >> 2) % 18) / 10 + mdl.goalBoost).toFixed(1)));
+      const gExp = gExpNum.toFixed(1);
       const cExp = Math.max(5.0, Number((7.6 + ((h >> 3) % 34) / 10 + mdl.cornerBoost).toFixed(1))).toFixed(1);
       const kExp = Math.max(1.2, Number((2.4 + ((h >> 4) % 24) / 10 + mdl.cardBoost).toFixed(1))).toFixed(1);
 
-      const goalLine = Number(gExp) >= 2.5 ? "سەروو 2.5" : "سەروو 1.5";
-      const cornerLine = Number(cExp) >= 9.0 ? "9.5+" : "8.5+";
-      const cardLine = Number(kExp) >= 3.2 ? "کارت زەرد 3.5+" : "کارت زەرد 2.5+";
+      /* ڕێژەی دڵنیایی بۆ هێڵەکانی گۆڵ (2.5، 2.0، 1.5) */
+      const over25Pct = Math.min(88, Math.max(32, Math.round(42 + (gExpNum - 2.1) * 26)));
+      const over20Pct = Math.min(93, Math.max(55, over25Pct + 14));
+      const over15Pct = Math.min(96, Math.max(68, over25Pct + 24));
+
+      /* ئەگەر ڕێژەی سەروو 2.5 گۆڵ کەم بێت (کەمتر لە 64%)، خۆکارانە دەیگۆڕێت بۆ سەروو 2.0 یان سەروو 1.5 تا بڕیارەکە دروست و سەلامەت بێت */
+      let safeGoalLine = "سەروو 2.5 گۆڵ";
+      let safeGoalPct = over25Pct;
+      let goalAdjustedNote = "ڕێژەی دڵنیایی بەرزە بۆ 2.5 گۆڵ";
+      if (over25Pct < 64 && over20Pct >= 66) {
+        safeGoalLine = "سەروو 2.0 گۆڵ";
+        safeGoalPct = over20Pct;
+        goalAdjustedNote = "بۆ دڵنیایی زیاتر لە 2.5ـەوە کەم کرایەوە بۆ 2.0 گۆڵ";
+      } else if (over25Pct < 64) {
+        safeGoalLine = "سەروو 1.5 گۆڵ";
+        safeGoalPct = over15Pct;
+        goalAdjustedNote = "بۆ دڵنیایی زیاتر کەم کرایەوە بۆ 1.5 گۆڵ";
+      }
+
+      const cornerLine = Number(cExp) >= 9.0 ? "سەروو 9.5 کۆرنەر" : "سەروو 8.5 کۆرنەر";
+      const cardLine = Number(kExp) >= 3.2 ? "کارتی زەرد 3.5+" : "کارتی زەرد 2.5+";
 
       const homeKu = toKurdishTeamName(m.home);
       const awayKu = toKurdishTeamName(m.away);
-      const leader = homePct >= awayPct ? homeKu : awayKu;
+      const isHomeFav = homePct >= awayPct;
+      const leader = isHomeFav ? homeKu : awayKu;
       const leaderPct = Math.max(homePct, awayPct);
-      const conf = Math.min(94, Math.max(65, Math.round(leaderPct * 0.65 + (100 - draw) * 0.35 + mdl.confBoost)));
+
+      /* چانسی دووانە (فوز و یەکسانبوون) */
+      const dc1X = Math.min(95, homePct + draw);
+      const dcX2 = Math.min(95, awayPct + draw);
+      const dc12 = Math.min(94, homePct + awayPct);
+
+      /* ئەگەر بردنەوەی ڕاستەوخۆ کەمتر بێت لە 55%، بڕیارە سەلامەتەکە دەبێتە فوز و یەکسانبوون */
+      const safeOutcomeLabel = leaderPct >= 55
+        ? `بردنەوەی ${leader}`
+        : `فوز و یەکسانبوون (${leader})`;
+      const safeOutcomePct = leaderPct >= 55
+        ? leaderPct
+        : (isHomeFav ? dc1X : dcX2);
+
+      /* هەردوو تیپ گۆڵ دەکەن (GG / NG) */
+      const bothScoreYes = Math.min(86, Math.max(34, Math.round(45 + (gExpNum - 2.2) * 20 - Math.abs(homePct - awayPct) * 0.25)));
+      const bothScoreNo = 100 - bothScoreYes;
+
+      /* تێکەڵەی ئەنجام + کۆی گۆڵ */
+      const comboWinOver = Math.min(82, Math.max(35, Math.round((leaderPct * safeGoalPct) / 100 + 18)));
+      const comboDcOver = Math.min(91, Math.max(52, Math.round((safeOutcomePct * over15Pct) / 100 + 12)));
+      const comboWinUnder35 = Math.min(85, Math.max(40, Math.round(leaderPct * 0.86)));
+
+      const conf = Math.min(94, Math.max(68, Math.round((safeOutcomePct + safeGoalPct) / 2 + mdl.confBoost)));
 
       const homeStyles = getOrderedTeamStyles(m.home);
       const awayStyles = getOrderedTeamStyles(m.away);
@@ -884,9 +989,15 @@
       return {
         homeKu, awayKu, homePct, draw, awayPct, conf,
         homeStyles, awayStyles,
-        verdict: `🤖 ${mdl.label}: ${leader} (${leaderPct}%) • ${goalLine}`,
-        details: `${mdl.note} — کۆی گۆڵی مەزەندەکراو: ${gExp} • کۆرنەر: ${cExp} • کارت: ${kExp}.`,
-        goalLine, gExp, cornerLine, cExp, cardLine, kExp,
+        verdict: `🤖 ${mdl.label}: ${safeOutcomeLabel} (${safeOutcomePct}%) • ${safeGoalLine} (${safeGoalPct}%)`,
+        details: `${mdl.note} • ${goalAdjustedNote} • مەزەندەی گۆڵ: ${gExp}.`,
+        safeGoalLine, safeGoalPct, goalAdjustedNote, gExp,
+        cornerLine, cExp, cardLine, kExp,
+        dc1X, dcX2, dc12,
+        safeOutcomeLabel, safeOutcomePct,
+        bothScoreYes, bothScoreNo,
+        comboWinOver, comboDcOver, comboWinUnder35,
+        over15Pct, over20Pct, over25Pct,
         possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
         possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
         shotsH: 10 + (h % 7),
@@ -961,12 +1072,88 @@
       $("barD").style.width = `${ai.draw}%`;
       $("barA").style.width = `${ai.awayPct}%`;
 
-      setTxt("valGoal", ai.goalLine);
+      setTxt("valGoal", `${ai.safeGoalLine} (${ai.safeGoalPct}%)`);
       setTxt("descGoal", `مەزەندە: ${ai.gExp} گۆڵ`);
       setTxt("valCorner", ai.cornerLine);
       setTxt("descCorner", `مەزەندە: ${ai.cExp} کۆرنەر`);
       setTxt("valCard", ai.cardLine);
       setTxt("descCard", `مەزەندە: ${ai.kExp} کارت`);
+
+      /* نیشاندانی بژاردەکانی: کێ دەباتەوە + ڕێژە، چانسی دووانە، هەردوو تیپ گۆڵ دەکەن، و ئەنجام + کۆی گۆڵ */
+      const best1x2 = Math.max(ai.homePct, ai.draw, ai.awayPct);
+      const bestDc = Math.max(ai.dc1X, ai.dc12, ai.dcX2);
+      const bestCombo = Math.max(ai.comboWinOver, ai.comboDcOver, ai.comboWinUnder35);
+
+      $("marketsSection").innerHTML = `
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>🏆 کێ دەباتەوە (ئەنجامی سەرەکی)</span>
+            <span class="mkt-badge">باشترین: ${ai.safeOutcomeLabel} (${ai.safeOutcomePct}%)</span>
+          </div>
+          <div class="mkt-options-3">
+            <div class="mkt-pill${ai.homePct === best1x2 ? " best" : ""}">
+              <span>بردنەوەی ${ai.homeKu}</span><b>${ai.homePct}%</b>
+            </div>
+            <div class="mkt-pill${ai.draw === best1x2 ? " best" : ""}">
+              <span>یەکسانبوون</span><b>${ai.draw}%</b>
+            </div>
+            <div class="mkt-pill${ai.awayPct === best1x2 ? " best" : ""}">
+              <span>بردنەوەی ${ai.awayKu}</span><b>${ai.awayPct}%</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>🛡️ فوز و یەکسانبوون (چانسی دووانە)</span>
+            <span class="mkt-badge">سەلامەتترین بژاردە</span>
+          </div>
+          <div class="mkt-options-3">
+            <div class="mkt-pill${ai.dc1X === bestDc ? " best" : ""}">
+              <span>${ai.homeKu} یان یەکسانبوون</span><b>${ai.dc1X}%</b>
+            </div>
+            <div class="mkt-pill${ai.dc12 === bestDc ? " best" : ""}">
+              <span>بردنەوەی یەکێکیان</span><b>${ai.dc12}%</b>
+            </div>
+            <div class="mkt-pill${ai.dcX2 === bestDc ? " best" : ""}">
+              <span>${ai.awayKu} یان یەکسانبوون</span><b>${ai.dcX2}%</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>⚽ هەردوو تیپ گۆڵ دەکەن</span>
+            <span class="mkt-badge">${ai.bothScoreYes >= ai.bothScoreNo ? "بەڵێ پێشبینی دەکرێت" : "نەخێر ئەگەری زیاترە"}</span>
+          </div>
+          <div class="mkt-options-2">
+            <div class="mkt-pill${ai.bothScoreYes >= ai.bothScoreNo ? " best" : ""}">
+              <span>بەڵێ — هەردوو تیپ گۆڵ دەکەن</span><b>${ai.bothScoreYes}%</b>
+            </div>
+            <div class="mkt-pill${ai.bothScoreNo > ai.bothScoreYes ? " best" : ""}">
+              <span>نەخێر — هەردوو تیپ گۆڵ ناکەن</span><b>${ai.bothScoreNo}%</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>🎯 ئەنجام + کۆی گۆڵی یاری</span>
+            <span class="mkt-badge">${ai.safeGoalLine}</span>
+          </div>
+          <div class="mkt-options-3">
+            <div class="mkt-pill${ai.comboDcOver === bestCombo ? " best" : ""}">
+              <span>فوز و یەکسانبوون + سەروو 1.5 گۆڵ</span><b>${ai.comboDcOver}%</b>
+            </div>
+            <div class="mkt-pill${ai.comboWinOver === bestCombo ? " best" : ""}">
+              <span>بردنەوە + ${ai.safeGoalLine}</span><b>${ai.comboWinOver}%</b>
+            </div>
+            <div class="mkt-pill${ai.comboWinUnder35 === bestCombo ? " best" : ""}">
+              <span>بردنەوە + ژێر 3.5 گۆڵ</span><b>${ai.comboWinUnder35}%</b>
+            </div>
+          </div>
+        </div>
+      `;
 
       setTxt("fHomeTitle", `${ai.homeKu} — دوایین ٥ یاری`);
       $("fHomePills").innerHTML = ai.formH.map(x => `<span class="f-pill f-${x.res.toLowerCase()}">${x.res} (${x.score})</span>`).join("");
