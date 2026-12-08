@@ -1082,17 +1082,48 @@
         var kExpNum = Math.max(1.2, Number((sumK / nModels).toFixed(1)));
         var kExp = kExpNum.toFixed(1);
 
-        var over15Pct = Math.min(95, Math.max(80, Math.round(82 + (gExpNum - 2.0) * 7)));
-        var over20Pct = Math.min(90, Math.max(72, Math.round(74 + (gExpNum - 2.1) * 8)));
-        var safeGoalLine = gExpNum >= 3.0 ? "سەروو 2.0 گۆڵ" : "سەروو 1.5 گۆڵ";
-        var safeGoalPct = gExpNum >= 3.0 ? over20Pct : over15Pct;
-        var goalAdjustedNote = "هێڵی سەلامەت بۆ کەمترین مەترسی و بەرزترین ئەگەری سەرکەوتن";
+        var safeGoalLine, safeGoalPct;
+        if (gExpNum >= 3.2) {
+          safeGoalLine = "سەروو 2.5 گۆڵ";
+          safeGoalPct = Math.min(91, Math.max(76, Math.round(74 + (gExpNum - 3.0) * 14)));
+        } else if (gExpNum >= 2.6) {
+          safeGoalLine = "سەروو 2.0 گۆڵ";
+          safeGoalPct = Math.min(93, Math.max(79, Math.round(78 + (gExpNum - 2.5) * 15)));
+        } else if (gExpNum >= 2.0) {
+          safeGoalLine = "سەروو 1.5 گۆڵ";
+          safeGoalPct = Math.min(95, Math.max(82, Math.round(81 + (gExpNum - 1.9) * 14)));
+        } else {
+          safeGoalLine = "ژێر 3.5 گۆڵ";
+          safeGoalPct = Math.min(94, Math.max(83, Math.round(85 + (2.1 - gExpNum) * 10)));
+        }
+        var goalAdjustedNote = "هێڵی سەلامەت بە پێی ژمارەی گۆڵی مەزەندەکراو و کەمترین مەترسی هەڵبژێردراوە";
 
-        var cornerLine = cExpNum >= 9.2 ? "سەروو 8.5 کۆرنەر" : "سەروو 7.5 کۆرنەر";
-        var cornerPct = Math.min(93, Math.max(78, Math.round(80 + (cExpNum - 8.0) * 5)));
+        var cornerLine, cornerPct;
+        if (cExpNum >= 10.2) {
+          cornerLine = "سەروو 9.5 کۆرنەر";
+          cornerPct = Math.min(90, Math.max(75, Math.round(76 + (cExpNum - 10.0) * 8)));
+        } else if (cExpNum >= 9.0) {
+          cornerLine = "سەروو 8.5 کۆرنەر";
+          cornerPct = Math.min(92, Math.max(78, Math.round(79 + (cExpNum - 8.9) * 8)));
+        } else if (cExpNum >= 7.8) {
+          cornerLine = "سەروو 7.5 کۆرنەر";
+          cornerPct = Math.min(94, Math.max(80, Math.round(81 + (cExpNum - 7.7) * 8)));
+        } else {
+          cornerLine = "سەروو 6.5 کۆرنەر";
+          cornerPct = Math.min(95, Math.max(82, Math.round(83 + (cExpNum - 6.5) * 7)));
+        }
 
-        var cardLine = "سەروو 1.5 کارتی زەرد";
-        var cardPct = Math.min(94, Math.max(81, Math.round(83 + (kExpNum - 2.2) * 5)));
+        var cardLine, cardPct;
+        if (kExpNum >= 4.2) {
+          cardLine = "سەروو 3.5 کارتی زەرد";
+          cardPct = Math.min(91, Math.max(76, Math.round(77 + (kExpNum - 4.0) * 9)));
+        } else if (kExpNum >= 3.1) {
+          cardLine = "سەروو 2.5 کارتی زەرد";
+          cardPct = Math.min(93, Math.max(79, Math.round(80 + (kExpNum - 3.0) * 9)));
+        } else {
+          cardLine = "سەروو 1.5 کارتی زەرد";
+          cardPct = Math.min(95, Math.max(82, Math.round(83 + (kExpNum - 1.8) * 8)));
+        }
 
         var homeKu = toKurdishTeamName(m.home);
         var awayKu = toKurdishTeamName(m.away);
@@ -1111,7 +1142,7 @@
         var bothScoreYes = Math.min(86, Math.max(36, Math.round(46 + (gExpNum - 2.2) * 18 - Math.abs(homePct - awayPct) * 0.2)));
         var bothScoreNo = 100 - bothScoreYes;
 
-        var comboDcOver = Math.min(94, Math.max(79, Math.round((safeOutcomePct * over15Pct) / 100 + 15)));
+        var comboDcOver = Math.min(94, Math.max(79, Math.round((safeOutcomePct * safeGoalPct) / 100 + 16)));
         var comboWinOver = Math.min(88, Math.max(70, Math.round((leaderPct * safeGoalPct) / 100 + 17)));
         var comboWinUnder35 = Math.min(90, Math.max(72, Math.round(leaderPct * 0.88 + 11)));
 
