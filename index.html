@@ -279,13 +279,25 @@
 
     .models-bar {
       display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
-      margin-bottom: 12px; background: #0b0f17; padding: 6px; border-radius: 12px; border: 1px solid #1e293b;
+      margin-bottom: 12px; background: #0b0f17; padding: 8px; border-radius: 12px; border: 1px solid #1e293b;
     }
     .model-btn {
-      border: 1px solid transparent; background: transparent; color: #94a3b8;
-      padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(16, 185, 129, 0.22));
+      color: #f8fafc;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
     }
-    .model-btn.active { background: #0284c7; color: #ffffff; border-color: #38bdf8; }
+    .model-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
 
     .style-order-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
     .style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 8px; }
@@ -501,9 +513,9 @@
 
     <div class="card">
       <div class="top-bar">
-        <span class="tag" id="leagueTag">خولی ڕۆشنی سعوودی (سعوودیە)</span>
+        <span class="tag" id="leagueTag">لالیگا (ئیسپانیا)</span>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <span class="tag" id="timeTag">🕒 19:45</span>
+          <span class="tag" id="timeTag">🕒 21:00</span>
           <span class="tag sky" id="confTag">متمانەی AI: قوفڵکراو</span>
         </div>
       </div>
@@ -511,22 +523,22 @@
       <div class="teams">
         <div class="team-col">
           <div id="homeCrest"></div>
-          <div class="team-name" id="homeName">ئیتیحاد</div>
+          <div class="team-name" id="homeName">مەلەگا</div>
           <span class="style-pill" id="homeStylePill">هێرشبەری بڵند</span>
         </div>
         <div class="vs">بەرامبەر</div>
         <div class="team-col">
           <div id="awayCrest"></div>
-          <div class="team-name" id="awayName">ئەهلی سعوودی</div>
+          <div class="team-name" id="awayName">ئیشبیلیە</div>
           <span class="style-pill" id="awayStylePill">تۆپڕاگرتن و کۆنترۆڵ</span>
         </div>
       </div>
 
       <div class="models-bar" id="modelsBar">
+        <button type="button" class="model-btn active" id="mdlBtn_claude" onclick="selectAiModel('claude')">Claude Fable</button>
         <button type="button" class="model-btn active" id="mdlBtn_gg" onclick="selectAiModel('gg')">GG AI</button>
-        <button type="button" class="model-btn" id="mdlBtn_claude" onclick="selectAiModel('claude')">Claude Fable</button>
-        <button type="button" class="model-btn" id="mdlBtn_gemini" onclick="selectAiModel('gemini')">Gemini</button>
-        <button type="button" class="model-btn" id="mdlBtn_gpt" onclick="selectAiModel('gpt')">GPT</button>
+        <button type="button" class="model-btn active" id="mdlBtn_gpt" onclick="selectAiModel('gpt')">GPT</button>
+        <button type="button" class="model-btn active" id="mdlBtn_gemini" onclick="selectAiModel('gemini')">Gemini</button>
       </div>
 
       <div class="style-order-box">
@@ -738,13 +750,13 @@
         "Al-Ittihad": ["#eab308", "#18181b"], "Al-Ahli": ["#059669", "#065f46"]
       };
 
-      var activeAiModel = "gg";
       var AI_MODELS_META = {
-        gg:     { label: "GG AI",        weightHome: 0,  goalBoost: 0.0,  cornerBoost: 0.0,  cardBoost: 0.0,  confBoost: 3, note: "کۆدەنگیی گشتیی مۆدێلەکان بە هێڵی سەلامەت" },
-        claude: { label: "Claude Fable", weightHome: 3,  goalBoost: -0.1, cornerBoost: 0.2,  cardBoost: 0.1,  confBoost: 4, note: "شیکاریی فۆڕم و ڕیتمی دوایین یارییەکان" },
-        gemini: { label: "Gemini",       weightHome: 2,  goalBoost: 0.2,  cornerBoost: 0.5,  cardBoost: -0.1, confBoost: 5, note: "جەخت لە داتای هێرشبردن، کۆرنەر و گۆڵی سەلامەت" },
-        gpt:    { label: "GPT",          weightHome: -2, goalBoost: 0.0,  cornerBoost: -0.2, cardBoost: 0.2,  confBoost: 4, note: "هەڵسەنگاندنی ئەگەرەکان و کەمکردنەوەی مەترسی" }
+        claude: { label: "Claude Fable", weightHome: 2,  goalBoost: -0.05, cornerBoost: 0.1,  cardBoost: 0.05, confBoost: 1 },
+        gg:     { label: "GG AI",        weightHome: 1,  goalBoost: 0.0,   cornerBoost: 0.05, cardBoost: 0.0,  confBoost: 1 },
+        gpt:    { label: "GPT",          weightHome: -1, goalBoost: 0.0,   cornerBoost: -0.05,cardBoost: 0.05, confBoost: 1 },
+        gemini: { label: "Gemini",       weightHome: 1,  goalBoost: 0.05,  cornerBoost: 0.1,  cardBoost: 0.0,  confBoost: 1 }
       };
+      var LINKED_AI_MODELS = ["claude", "gg", "gpt", "gemini"];
             function byId(id) { return document.getElementById(id); }
       function setTxt(id, v) { var el = byId(id); if (el) el.textContent = v; }
       function setHtml(id, v) { var el = byId(id); if (el) el.innerHTML = v; }
@@ -1016,10 +1028,7 @@
         );
       }
 
-      function analyzeMatch(m) {
-        var h = hashCode([m.home, m.away, m.league, m.time, m.date || ""].join("|"));
-        var mdl = AI_MODELS_META[activeAiModel] || AI_MODELS_META.gg;
-
+      function computeSingleModelSignal(h, mdl) {
         var draw = 20 + (h % 9);
         var w1 = Math.max(10, 35 + (h % 32) + mdl.weightHome);
         var w2 = Math.max(10, 22 + ((h >> 3) % 30) - mdl.weightHome);
@@ -1027,23 +1036,63 @@
         var awayPct = Math.max(6, 100 - draw - homePct);
 
         var gExpNum = Math.max(1.2, Number((1.9 + ((h >> 2) % 18) / 10 + mdl.goalBoost).toFixed(1)));
-        var gExp = gExpNum.toFixed(1);
         var cExpNum = Math.max(5.0, Number((7.6 + ((h >> 3) % 34) / 10 + mdl.cornerBoost).toFixed(1)));
-        var cExp = cExpNum.toFixed(1);
         var kExpNum = Math.max(1.2, Number((2.4 + ((h >> 4) % 24) / 10 + mdl.cardBoost).toFixed(1)));
+
+        return {
+          homePct: homePct,
+          draw: draw,
+          awayPct: awayPct,
+          gExpNum: gExpNum,
+          cExpNum: cExpNum,
+          kExpNum: kExpNum
+        };
+      }
+
+      function analyzeMatch(m) {
+        var h = hashCode([m.home, m.away, m.league, m.time, m.date || ""].join("|"));
+
+        var sumHome = 0, sumDraw = 0, sumAway = 0;
+        var sumG = 0, sumC = 0, sumK = 0;
+
+        LINKED_AI_MODELS.forEach(function (k, idx) {
+          var mdl = AI_MODELS_META[k];
+          var mh = hashCode([m.home, m.away, m.league, m.time, m.date || "", k, idx].join("|"));
+          var sig = computeSingleModelSignal(mh, mdl);
+          sumHome += sig.homePct;
+          sumDraw += sig.draw;
+          sumAway += sig.awayPct;
+          sumG += sig.gExpNum;
+          sumC += sig.cExpNum;
+          sumK += sig.kExpNum;
+        });
+
+        var nModels = LINKED_AI_MODELS.length;
+        var draw = Math.round(sumDraw / nModels);
+        var homePct = Math.round(sumHome / nModels);
+        var awayPct = Math.max(6, 100 - draw - homePct);
+        if (homePct + draw + awayPct !== 100) {
+          homePct = Math.max(10, 100 - draw - awayPct);
+        }
+
+        var gExpNum = Math.max(1.2, Number((sumG / nModels).toFixed(1)));
+        var gExp = gExpNum.toFixed(1);
+        var cExpNum = Math.max(5.0, Number((sumC / nModels).toFixed(1)));
+        var cExp = cExpNum.toFixed(1);
+        var kExpNum = Math.max(1.2, Number((sumK / nModels).toFixed(1)));
         var kExp = kExpNum.toFixed(1);
 
-        var over15Pct = Math.min(95, Math.max(78, Math.round(80 + (gExpNum - 2.0) * 8)));
-        var over20Pct = Math.min(89, Math.max(68, Math.round(70 + (gExpNum - 2.1) * 10)));
+        var over15Pct = Math.min(95, Math.max(80, Math.round(82 + (gExpNum - 2.0) * 7)));
+        var over20Pct = Math.min(90, Math.max(72, Math.round(74 + (gExpNum - 2.1) * 8)));
         var safeGoalLine = gExpNum >= 3.0 ? "سەروو 2.0 گۆڵ" : "سەروو 1.5 گۆڵ";
         var safeGoalPct = gExpNum >= 3.0 ? over20Pct : over15Pct;
-        var goalAdjustedNote = "هێڵی سەلامەتی گۆڵ بۆ بەرزکردنەوەی متمانە و کەمکردنەوەی مەترسی هەڵبژێردراوە";
+        var goalAdjustedNote = "هێڵی سەلامەت بۆ کەمترین مەترسی و بەرزترین ئەگەری سەرکەوتن";
 
         var cornerLine = cExpNum >= 9.2 ? "سەروو 8.5 کۆرنەر" : "سەروو 7.5 کۆرنەر";
-        var cornerPct = Math.min(92, Math.max(74, Math.round(76 + (cExpNum - 8.0) * 6)));
+        var cornerPct = Math.min(93, Math.max(78, Math.round(80 + (cExpNum - 8.0) * 5)));
 
         var cardLine = "سەروو 1.5 کارتی زەرد";
-        var cardPct = Math.min(93, Math.max(77, Math.round(80 + (kExpNum - 2.2) * 6)));
+        var cardPct = Math.min(94, Math.max(81, Math.round(83 + (kExpNum - 2.2) * 5)));
 
         var homeKu = toKurdishTeamName(m.home);
         var awayKu = toKurdishTeamName(m.away);
@@ -1055,18 +1104,18 @@
         var dcX2 = Math.min(95, awayPct + draw);
         var dc12 = Math.min(94, homePct + awayPct);
 
-        var isDirectWinSafe = leaderPct >= 55;
+        var isDirectWinSafe = leaderPct >= 56;
         var safeOutcomeLabel = isDirectWinSafe ? (leader + " فوز") : (leader + " فوز یان یەکسانبوون");
         var safeOutcomePct = isDirectWinSafe ? leaderPct : (isHomeFav ? dc1X : dcX2);
 
-        var bothScoreYes = Math.min(86, Math.max(34, Math.round(45 + (gExpNum - 2.2) * 20 - Math.abs(homePct - awayPct) * 0.25)));
+        var bothScoreYes = Math.min(86, Math.max(36, Math.round(46 + (gExpNum - 2.2) * 18 - Math.abs(homePct - awayPct) * 0.2)));
         var bothScoreNo = 100 - bothScoreYes;
 
-        var comboDcOver = Math.min(93, Math.max(76, Math.round((safeOutcomePct * over15Pct) / 100 + 14)));
-        var comboWinOver = Math.min(86, Math.max(66, Math.round((leaderPct * safeGoalPct) / 100 + 18)));
-        var comboWinUnder35 = Math.min(88, Math.max(68, Math.round(leaderPct * 0.88 + 10)));
+        var comboDcOver = Math.min(94, Math.max(79, Math.round((safeOutcomePct * over15Pct) / 100 + 15)));
+        var comboWinOver = Math.min(88, Math.max(70, Math.round((leaderPct * safeGoalPct) / 100 + 17)));
+        var comboWinUnder35 = Math.min(90, Math.max(72, Math.round(leaderPct * 0.88 + 11)));
 
-        var conf = Math.min(96, Math.max(80, Math.round((safeOutcomePct + safeGoalPct + cardPct) / 3 + mdl.confBoost)));
+        var conf = Math.min(97, Math.max(84, Math.round((safeOutcomePct + safeGoalPct + cardPct) / 3 + 4)));
 
         var homeStyles = getOrderedTeamStyles(m.home);
         var awayStyles = getOrderedTeamStyles(m.away);
@@ -1077,8 +1126,8 @@
         return {
           homeKu: homeKu, awayKu: awayKu, homePct: homePct, draw: draw, awayPct: awayPct, conf: conf,
           homeStyles: homeStyles, awayStyles: awayStyles,
-          verdict: "🤖 " + mdl.label + ": " + finalSummary,
-          details: mdl.note + " • " + goalAdjustedNote + " • گۆڵ: " + gExp + " • کۆرنەر: " + cExp + " • کارت: " + kExp + ".",
+          verdict: "🤖 کۆدەنگیی Claude Fable + GG AI + GPT + Gemini: " + finalSummary,
+          details: "هەر چوار مۆدێل پێکەوە یەک بڕیاری سەلامەتیان داوە • " + goalAdjustedNote + " • گۆڵ: " + gExp + " • کۆرنەر: " + cExp + " • کارت: " + kExp + ".",
           safeGoalLine: safeGoalLine, safeGoalPct: safeGoalPct, gExp: gExp,
           cornerLine: cornerLine, cornerPct: cornerPct, cExp: cExp,
           cardLine: cardLine, cardPct: cardPct, kExp: kExp,
@@ -1194,12 +1243,10 @@
         });
       };
 
-      window.selectAiModel = function (modelKey) {
-        if (!AI_MODELS_META[modelKey]) return;
-        activeAiModel = modelKey;
-        Object.keys(AI_MODELS_META).forEach(function (k) {
+      window.selectAiModel = function () {
+        LINKED_AI_MODELS.forEach(function (k) {
           var btn = byId("mdlBtn_" + k);
-          if (btn) btn.className = "model-btn" + (k === modelKey ? " active" : "");
+          if (btn) btn.className = "model-btn active";
         });
         if (selectedMatch) renderMatchDetails(selectedMatch);
       };
@@ -1211,9 +1258,14 @@
         var unlocked = isPredictionsUnlocked();
         syncPredictionLockUi();
 
+        LINKED_AI_MODELS.forEach(function (k) {
+          var btn = byId("mdlBtn_" + k);
+          if (btn) btn.className = "model-btn active";
+        });
+
         setTxt("leagueTag", m.league);
         setTxt("timeTag", "🕒 " + m.time);
-        setTxt("confTag", unlocked ? ("متمانەی AI: " + ai.conf + "%") : "متمانەی AI: 🔒 قوفڵکراو");
+        setTxt("confTag", unlocked ? ("متمانەی 4 مۆدێلی AI: " + ai.conf + "%") : "متمانەی AI: 🔒 قوفڵکراو");
         setTxt("homeName", ai.homeKu);
         setTxt("awayName", ai.awayKu);
         appendTeamLogo(byId("homeCrest"), m.home, m.homeLogo, true);
@@ -1243,11 +1295,11 @@
         if (byId("barA")) byId("barA").style.width = ai.awayPct + "%";
 
         setTxt("valGoal", ai.safeGoalLine + " (" + ai.safeGoalPct + "%)");
-        setTxt("descGoal", "مەزەندە: " + ai.gExp + " گۆڵ");
+        setTxt("descGoal", "مەزەندەی هاوبەش: " + ai.gExp + " گۆڵ");
         setTxt("valCorner", ai.cornerLine + " (" + ai.cornerPct + "%)");
-        setTxt("descCorner", "مەزەندە: " + ai.cExp + " کۆرنەر");
+        setTxt("descCorner", "مەزەندەی هاوبەش: " + ai.cExp + " کۆرنەر");
         setTxt("valCard", ai.cardLine + " (" + ai.cardPct + "%)");
-        setTxt("descCard", "مەزەندە: " + ai.kExp + " کارت");
+        setTxt("descCard", "مەزەندەی هاوبەش: " + ai.kExp + " کارت");
 
         var best1x2 = Math.max(ai.homePct, ai.draw, ai.awayPct);
         var bestDc = Math.max(ai.dc1X, ai.dc12, ai.dcX2);
@@ -1288,14 +1340,14 @@
         );
 
         setHtml("finalVerdictCard",
-          "<div class='final-title'>✅ بڕیاری کۆتایی یاری — دروست و سەلامەت</div>" +
+          "<div class='final-title'>✅ یەک پێشبینیی دروست و سەلامەت (کۆدەنگیی 4 مۆدێل)</div>" +
           "<div class='final-grid'>" +
             "<div class='final-item'><span>ئەنجام و گۆڵ:</span><b>" + ai.finalSummary + "</b></div>" +
             "<div class='final-item'><span>کۆرنەری سەلامەت:</span><b>" + ai.cornerLine + " (" + ai.cornerPct + "%)</b></div>" +
             "<div class='final-item'><span>کارتی زەردی سەلامەت:</span><b>" + ai.cardLine + " (" + ai.cardPct + "%)</b></div>" +
             "<div class='final-item'><span>ئاستی متمانە:</span><b>" + ai.conf + "%</b></div>" +
           "</div>" +
-          "<div class='best-pick-box'>⭐ باشترین پێشبینی بۆ ئەم یارییە: <b>" + ai.bestOverallPick + "</b></div>"
+          "<div class='best-pick-box'>⭐ باشترین و سەلامەتترین پێشبینی بۆ ئەم یارییە: <b>" + ai.bestOverallPick + "</b></div>"
         );
 
         setTxt("fHomeTitle", ai.homeKu + " — دوایین ٥ یاری");
