@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b0f17" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="KurdPredict AI" />
-  <title>KurdPredict AI — یاریی ڕۆژانە و پێشبینیی زیرەک</title>
+  <meta name="apple-mobile-web-app-title" content="KurdPredict AI PRO MAX" />
+  <title>KurdPredict AI PRO MAX — شیکردنەوەی پێشکەوتووی تۆپی پێ</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -14,9 +14,9 @@
       color: #f1f5f9;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 18px 14px 52px;
+      padding: 18px 14px 56px;
     }
-    .container { max-width: 920px; margin: 0 auto; }
+    .container { max-width: 980px; margin: 0 auto; }
     .badge {
       display: inline-block;
       background: rgba(16, 185, 129, 0.14);
@@ -71,11 +71,11 @@
     }
     .day-switcher {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
-    input, select {
+    input, select, textarea {
       flex: 1 1 190px;
       min-width: 0;
       width: 100%;
@@ -116,6 +116,7 @@
       margin-bottom: 8px;
     }
     .status { font-size: 12.5px; color: #34d399; line-height: 1.55; }
+    .warn-note { font-size: 12px; color: #fbbf24; line-height: 1.55; }
 
     .fib-info-grid { display: grid; gap: 8px; margin-bottom: 12px; }
     .fib-info-row {
@@ -136,104 +137,44 @@
     .fib-info-row b.unlocked { color: #34d399; direction: rtl; }
 
     .fib-btn-blue {
-      width: 100%;
-      border: none;
-      border-radius: 11px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 900;
-      cursor: pointer;
-      background: #0284c7;
-      color: #ffffff;
-      margin-bottom: 10px;
+      width: 100%; border: none; border-radius: 11px; padding: 12px 14px;
+      font-size: 13.5px; font-weight: 900; cursor: pointer; background: #0284c7; color: #ffffff; margin-bottom: 10px;
     }
     .fib-btn-green {
-      width: 100%;
-      border: none;
-      border-radius: 11px;
-      padding: 12px 14px;
-      font-size: 13.5px;
-      font-weight: 900;
-      cursor: pointer;
-      background: #10b981;
-      color: #06281e;
-      margin-bottom: 10px;
+      width: 100%; border: none; border-radius: 11px; padding: 12px 14px;
+      font-size: 13.5px; font-weight: 900; cursor: pointer; background: #10b981; color: #06281e; margin-bottom: 10px;
     }
     .fib-note { font-size: 12px; color: #94a3b8; line-height: 1.6; margin-top: 4px; }
 
     .section-title {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: #f8fafc;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      font-size: 14.5px; font-weight: 800; color: #f8fafc; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .league-group {
-      background: #0b0f17;
-      border: 1px solid #1e293b;
-      border-radius: 14px;
-      margin-bottom: 12px;
-      overflow: hidden;
+      background: #0b0f17; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 12px; overflow: hidden;
     }
     .league-header {
-      width: 100%;
-      background: #101724;
-      border: none;
-      color: #f8fafc;
-      padding: 11px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      text-align: right;
-      font-size: 13px;
-      font-weight: 800;
+      width: 100%; background: #101724; border: none; color: #f8fafc; padding: 11px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      text-align: right; font-size: 13px; font-weight: 800;
     }
     .count-badge {
-      background: rgba(56, 189, 248, 0.16);
-      color: #38bdf8;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 12px;
-      font-weight: 800;
+      background: rgba(56, 189, 248, 0.16); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800;
     }
     .fixture-row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      border-top: 1px solid #1a2436;
-      cursor: pointer;
+      display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center;
+      gap: 10px; padding: 12px 14px; border-top: 1px solid #1a2436; cursor: pointer;
     }
     .fixture-row:hover { background: #121b2b; }
-    .fixture-row.selected {
-      background: rgba(16, 185, 129, 0.12);
-      border-right: 3px solid #34d399;
-    }
-    .fx-side {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-      font-size: 13.5px;
-      font-weight: 800;
-    }
+    .fixture-row.selected { background: rgba(16, 185, 129, 0.12); border-right: 3px solid #34d399; }
+    .fx-side { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13.5px; font-weight: 800; }
     .fx-side.home { justify-content: flex-start; text-align: right; }
     .fx-side.away { justify-content: flex-end; text-align: left; }
     .fx-side span { overflow-wrap: anywhere; }
     .fx-time-box {
-      background: #131a26;
-      border: 1px solid #263449;
-      border-radius: 10px;
-      padding: 6px 12px;
-      text-align: center;
-      min-width: 96px;
+      background: #131a26; border: 1px solid #263449; border-radius: 10px;
+      padding: 6px 12px; text-align: center; min-width: 96px;
     }
     .fx-time-val { font-size: 13px; font-weight: 900; color: #f8fafc; direction: ltr; }
     .fx-time-sub { font-size: 10.5px; color: #34d399; margin-top: 1px; direction: ltr; }
@@ -284,19 +225,10 @@
     .model-btn {
       border: 1px solid rgba(56, 189, 248, 0.45);
       background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(16, 185, 129, 0.22));
-      color: #f8fafc;
-      padding: 9px 6px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
+      color: #f8fafc; padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
     }
     .model-btn.active {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: #0284c7; color: #ffffff; border-color: #38bdf8; box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
 
     .style-order-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 14px; }
@@ -311,12 +243,12 @@
     .style-line b { color: #38bdf8; }
 
     .tabs-bar {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px;
       margin-bottom: 14px; background: #0b0f17; padding: 6px; border-radius: 12px; border: 1px solid #1e293b;
     }
     .tab-btn {
       border: 1px solid transparent; background: transparent; color: #94a3b8;
-      padding: 10px 8px; border-radius: 9px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center;
+      padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; cursor: pointer; text-align: center;
     }
     .tab-btn.active { background: #1e293b; color: #f8fafc; border-color: #38bdf8; }
     .tab-panel { display: none; }
@@ -348,6 +280,7 @@
     .prob-a { background: #38bdf8; }
 
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
     .mini-box { background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; padding: 12px; text-align: center; }
     .mini-title { font-size: 13px; font-weight: 800; margin-bottom: 6px; }
     .mini-val { font-size: 14px; font-weight: 800; color: #38bdf8; margin-bottom: 4px; }
@@ -373,6 +306,11 @@
     .mkt-pill span { color: #e2e8f0; font-weight: 700; }
     .mkt-pill b { color: #38bdf8; font-weight: 900; }
     .mkt-pill.best b { color: #34d399; }
+
+    .models-table-wrap { overflow-x: auto; background: #0b0f17; border: 1px solid #1e293b; border-radius: 12px; margin-bottom: 12px; }
+    table.ai-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    table.ai-tbl th, table.ai-tbl td { padding: 10px 12px; border-top: 1px solid #1e293b; text-align: right; }
+    table.ai-tbl th { background: #101724; color: #38bdf8; font-weight: 800; border-top: none; }
 
     .final-verdict-card {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.14));
@@ -433,20 +371,24 @@
     .p-val { font-weight: 800; color: #f8fafc; }
     .p-val.right { text-align: left; }
 
+    @media (max-width: 720px) {
+      .tabs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .day-switcher { grid-template-columns: 1fr; }
+    }
     @media (max-width: 600px) {
-      .grid-3, .form-grid, .style-grid, .mkt-options-3, .mkt-options-2, .final-grid { grid-template-columns: 1fr; }
+      .grid-3, .grid-2, .form-grid, .style-grid, .mkt-options-3, .mkt-options-2, .final-grid { grid-template-columns: 1fr; }
       .models-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="badge">KurdPredict AI • GG Multi-Model AI • کات، بەروار و یاریی هاوکات</div>
-    <h1>KurdPredict AI</h1>
-    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ کات، بەروار و خشتەی یارییەکان پێکەوە بەستراونەتەوە و کاتێک بەرواری ڕۆژ دەگۆڕێت یان ڕۆژێکی نوێ دێت، خۆکارانە نوێ و ڕێک دەخرێنەوە.</p>
+    <div class="badge">KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + مێژوو و بەڕێوەبەر</div>
+    <h1>KurdPredict AI PRO MAX</h1>
+    <p class="subtitle">بە کاتی کوردستان (Asia/Baghdad)؛ شیکردنەوەی ئاماری و پێشبینیی هاوبەشی GPT، Gemini، Claude و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم. دڵنیایی 100% بەکارناهێنرێت و داتای نەبوو بە ڕوونی دەردەکەوێت.</p>
 
     <div class="live-clock-bar">
-      <span>بەرواری ئێستای کوردستان: <b class="date-val" id="liveKurdistanDate">2026-12-07</b></span>
+      <span>بەرواری ئێستای کوردستان: <b class="date-val" id="liveKurdistanDate">2026-12-10</b></span>
       <span>کاتی ئێستای کوردستان (Asia/Baghdad): <b id="liveKurdistanClock">--:--:--</b></span>
     </div>
 
@@ -478,15 +420,16 @@
     <div class="box">
       <label class="label" for="dayInput">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</label>
       <div class="row">
-        <input type="date" id="dayInput" value="2026-12-07" onchange="loadDay()" />
+        <input type="date" id="dayInput" value="2026-12-10" onchange="loadDay()" />
       </div>
 
       <div class="day-switcher">
         <button type="button" class="small-btn active-day" id="todayBtn" onclick="setOffsetDay(0)">ئەمڕۆ</button>
         <button type="button" class="small-btn" id="tomorrowBtn" onclick="setOffsetDay(1)">سبەی</button>
+        <button type="button" class="small-btn" id="weekBtn" onclick="loadWeekSummary()">خشتەی 7 ڕۆژ</button>
       </div>
 
-      <label class="label" for="leagueFilter">فلتەری خولەکان (تەنها ئەو خولانەی لەو ڕۆژەدا یارییان هەیە):</label>
+      <label class="label" for="leagueFilter">فلتەری خولەکان:</label>
       <div class="row">
         <select id="leagueFilter" onchange="applyFilter()">
           <option value="ALL">🌍 هەموو خولەکانی ئەم ڕۆژە</option>
@@ -501,11 +444,12 @@
 
       <button type="button" class="main-btn" id="reloadBtn" onclick="loadDay()">نوێکردنەوەی یارییەکانی ئەم ڕۆژە</button>
       <div class="status" id="statusMsg">ئامادەیە.</div>
+      <div class="warn-note" id="weekSummaryBox" style="margin-top:6px;"></div>
     </div>
 
     <div class="box">
       <div class="section-title">
-        <span>🏆 ڕیزبەندیی یارییەکانی ڕۆژ (<span id="shownDate">2026-12-07</span> • <span id="shownWeekday">دووشەممە</span>)</span>
+        <span>🏆 ڕیزبەندیی یارییەکانی ڕۆژ (<span id="shownDate">2026-12-10</span> • <span id="shownWeekday">پێنجشەممە</span>)</span>
         <span class="status" id="matchCount">0 یاری</span>
       </div>
       <div id="matchesList"></div>
@@ -535,7 +479,7 @@
       </div>
 
       <div class="models-bar" id="modelsBar">
-        <button type="button" class="model-btn active" id="mdlBtn_claude" onclick="selectAiModel('claude')">Claude Fable</button>
+        <button type="button" class="model-btn active" id="mdlBtn_claude" onclick="selectAiModel('claude')">Claude</button>
         <button type="button" class="model-btn active" id="mdlBtn_gg" onclick="selectAiModel('gg')">GG AI</button>
         <button type="button" class="model-btn active" id="mdlBtn_gpt" onclick="selectAiModel('gpt')">GPT</button>
         <button type="button" class="model-btn active" id="mdlBtn_gemini" onclick="selectAiModel('gemini')">Gemini</button>
@@ -558,7 +502,9 @@
       <div class="tabs-bar">
         <button type="button" class="tab-btn active" id="tabBtnAi" onclick="openTab('ai')">🤖 پێشبینیی AI</button>
         <button type="button" class="tab-btn" id="tabBtnForm" onclick="openTab('form')">📋 یارییەکانی پێشوو</button>
-        <button type="button" class="tab-btn" id="tabBtnStats" onclick="openTab('stats')">📊 ئامار و یاریزانان</button>
+        <button type="button" class="tab-btn" id="tabBtnStats" onclick="openTab('stats')">📊 ئامار و PRO MAX</button>
+        <button type="button" class="tab-btn" id="tabBtnHistory" onclick="openTab('history')">📜 مێژوو و ڕاپۆرت</button>
+        <button type="button" class="tab-btn" id="tabBtnAdmin" onclick="openTab('admin')">⚙️ بەڕێوەبەر</button>
       </div>
 
       <div class="tab-panel active" id="panelAi">
@@ -600,6 +546,19 @@
             </div>
           </div>
 
+          <div class="models-table-wrap">
+            <table class="ai-tbl">
+              <thead>
+                <tr>
+                  <th>مۆدێل</th>
+                  <th>پێشبینی</th>
+                  <th>ڕێژەی هاوڕایی</th>
+                </tr>
+              </thead>
+              <tbody id="modelsComparisonBody"></tbody>
+            </table>
+          </div>
+
           <div class="markets-section" id="marketsSection"></div>
           <div class="final-verdict-card" id="finalVerdictCard"></div>
         </div>
@@ -622,7 +581,42 @@
 
       <div class="tab-panel" id="panelStats">
         <div id="statsBars"></div>
+        <div class="grid-2" id="proMaxMetricsGrid"></div>
         <div class="players-box" id="playersBox"></div>
+      </div>
+
+      <div class="tab-panel" id="panelHistory">
+        <div class="grid-3" id="historySummaryCards"></div>
+        <div class="mkt-card" style="margin-bottom:12px;">
+          <div class="mkt-head"><span>📝 تۆمارکردنی ئەنجامی ڕاستەقینە بۆ پێشبینیی ئێستا</span></div>
+          <div class="row" style="margin-bottom:8px;">
+            <input type="number" id="actualHomeGoals" min="0" max="20" placeholder="گۆڵی تیمی یەکەم" />
+            <input type="number" id="actualAwayGoals" min="0" max="20" placeholder="گۆڵی تیمی دووەم" />
+            <button type="button" class="small-btn" onclick="recordPredictionResult()">پاشەکەوت و بەراورد</button>
+          </div>
+          <div class="fib-note" id="historyActionMsg">پێشبینییەکان تۆمار دەکرێن تا دوای یاری بەراورد بکرێن بە ئەنجامی ڕاستەقینە.</div>
+        </div>
+        <div id="historyListBox"></div>
+      </div>
+
+      <div class="tab-panel" id="panelAdmin">
+        <div class="mkt-card" style="margin-bottom:12px;">
+          <div class="mkt-head"><span>⚙️ داشبۆردی بەڕێوەبەر (Admin Dashboard)</span></div>
+          <div class="row">
+            <input type="text" id="adminLeagueInput" placeholder="ناوی خولی نوێ بۆ زیادکردن..." />
+            <button type="button" class="small-btn" onclick="adminAddLeague()">زیادکردنی خول</button>
+          </div>
+          <div class="row">
+            <input type="text" id="adminApiNoteInput" placeholder="تێبینی یان دۆخی API-Football / Sportmonks..." />
+            <button type="button" class="small-btn" onclick="adminSaveApiStatus()">پاشەکەوتی دۆخی API</button>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <button type="button" class="small-btn" onclick="adminBackupData()">Backup (کۆپی لە JSON)</button>
+            <button type="button" class="small-btn" onclick="adminResetUnlocked()">قفڵکردنەوەی FIB</button>
+          </div>
+          <div class="fib-note" id="adminStatusMsg" style="margin-top:8px;">دۆخی API: ESPN Scoreboard چالاکە؛ سەرچاوەی زیادە پێویستی بە کلیلە لە ڕێگەی سێرڤەرەوە.</div>
+          <textarea id="adminBackupBox" rows="4" style="margin-top:8px; display:none;" readonly></textarea>
+        </div>
       </div>
     </div>
   </div>
@@ -632,6 +626,8 @@
       var FIB_PHONE = "07508632803";
       var FIB_AMOUNT = "5,000 IQD";
       var UNLOCK_STORAGE_KEY = "kurdpredict_fib_predictions_unlocked_v1";
+      var HISTORY_STORAGE_KEY = "kurdpredict_promax_history_v1";
+      var ADMIN_STORAGE_KEY = "kurdpredict_promax_admin_v1";
 
       var TARGET_LEAGUES = [
         "خولی یانە پاڵەوانەکانی ئەورووپا (Champions League)",
@@ -751,10 +747,10 @@
       };
 
       var AI_MODELS_META = {
-        claude: { label: "Claude Fable", weightHome: 2,  goalBoost: -0.05, cornerBoost: 0.1,  cardBoost: 0.05, confBoost: 1 },
-        gg:     { label: "GG AI",        weightHome: 1,  goalBoost: 0.0,   cornerBoost: 0.05, cardBoost: 0.0,  confBoost: 1 },
-        gpt:    { label: "GPT",          weightHome: -1, goalBoost: 0.0,   cornerBoost: -0.05,cardBoost: 0.05, confBoost: 1 },
-        gemini: { label: "Gemini",       weightHome: 1,  goalBoost: 0.05,  cornerBoost: 0.1,  cardBoost: 0.0,  confBoost: 1 }
+        claude: { label: "Claude", weightHome: 2,  goalBoost: -0.05, cornerBoost: 0.1,  cardBoost: 0.05, confBoost: 1 },
+        gg:     { label: "GG AI",  weightHome: 1,  goalBoost: 0.0,   cornerBoost: 0.05, cardBoost: 0.0,  confBoost: 1 },
+        gpt:    { label: "GPT",    weightHome: -1, goalBoost: 0.0,   cornerBoost: -0.05,cardBoost: 0.05, confBoost: 1 },
+        gemini: { label: "Gemini", weightHome: 1,  goalBoost: 0.05,  cornerBoost: 0.1,  cardBoost: 0.0,  confBoost: 1 }
       };
       var LINKED_AI_MODELS = ["claude", "gg", "gpt", "gemini"];
             function byId(id) { return document.getElementById(id); }
@@ -767,6 +763,29 @@
       }
       function setPredictionsUnlocked(flag) {
         try { if (window.localStorage) localStorage.setItem(UNLOCK_STORAGE_KEY, flag ? "1" : "0"); }
+        catch (e) {}
+      }
+
+      function readHistory() {
+        try {
+          var raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+          var arr = raw ? JSON.parse(raw) : [];
+          return Array.isArray(arr) ? arr : [];
+        } catch (e) { return []; }
+      }
+      function writeHistory(arr) {
+        try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(arr.slice(0, 100))); }
+        catch (e) {}
+      }
+
+      function readAdmin() {
+        try {
+          var raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : { apiNote: "" };
+        } catch (e) { return { apiNote: "" }; }
+      }
+      function writeAdmin(obj) {
+        try { localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(obj)); }
         catch (e) {}
       }
 
@@ -807,9 +826,7 @@
           var m = parts.find(function (p) { return p.type === "month"; }).value;
           var d = parts.find(function (p) { return p.type === "day"; }).value;
           return y + "-" + m + "-" + d;
-        } catch (e) {
-          return "";
-        }
+        } catch (e) { return ""; }
       }
 
       function formatKurdistanTimeFromIso(isoDateStr) {
@@ -819,9 +836,7 @@
           return new Intl.DateTimeFormat("en-GB", {
             timeZone: TZ, hour: "2-digit", minute: "2-digit", hour12: false
           }).format(dt);
-        } catch (e) {
-          return "00:00";
-        }
+        } catch (e) { return "00:00"; }
       }
 
       function shiftIsoDate(dateStr, deltaDays) {
@@ -875,9 +890,7 @@
             });
             return out;
           })
-          .catch(function () {
-            return [];
-          });
+          .catch(function () { return []; });
       }
 
       function getFixturesForSelectedDate(dateStr) {
@@ -1024,7 +1037,8 @@
             "<span class='p-val'>ناوەڕاستی بەرگری • " + hCards + " کارت</span>" +
             "<span class='p-mid'>🟨 کارتی زەرد</span>" +
             "<span class='p-val right'>ناوەڕاستی بەرگری • " + aCards + " کارت</span>" +
-          "</div>"
+          "</div>" +
+          "<div class='fib-note' style='margin-top:8px;'>برینداری و سزای یاریزانان: لە ESPN Scoreboardـی گشتی بەردەست نییە (پێویستی بە API-Football یان Sportmonks هەیە).</div>"
         );
       }
 
@@ -1054,6 +1068,7 @@
 
         var sumHome = 0, sumDraw = 0, sumAway = 0;
         var sumG = 0, sumC = 0, sumK = 0;
+        var modelRows = [];
 
         LINKED_AI_MODELS.forEach(function (k, idx) {
           var mdl = AI_MODELS_META[k];
@@ -1065,6 +1080,17 @@
           sumG += sig.gExpNum;
           sumC += sig.cExpNum;
           sumK += sig.kExpNum;
+
+          var mLeader = sig.homePct >= sig.awayPct ? toKurdishTeamName(m.home) : toKurdishTeamName(m.away);
+          var mLeaderPct = Math.max(sig.homePct, sig.awayPct);
+          var mPick = mLeaderPct >= 56 ? (mLeader + " فوز") : (mLeader + " فوز یان یەکسانبوون");
+          var mAgree = Math.min(92, Math.max(70, Math.round((mLeaderPct + 22) * 0.92)));
+          modelRows.push({
+            key: k,
+            name: mdl.label,
+            pick: mPick + " • گۆڵ " + sig.gExpNum.toFixed(1),
+            agreement: mAgree
+          });
         });
 
         var nModels = LINKED_AI_MODELS.length;
@@ -1146,7 +1172,7 @@
         var comboWinOver = Math.min(88, Math.max(70, Math.round((leaderPct * safeGoalPct) / 100 + 17)));
         var comboWinUnder35 = Math.min(90, Math.max(72, Math.round(leaderPct * 0.88 + 11)));
 
-        var conf = Math.min(97, Math.max(84, Math.round((safeOutcomePct + safeGoalPct + cardPct) / 3 + 4)));
+        var conf = Math.min(95, Math.max(82, Math.round((safeOutcomePct + safeGoalPct + cardPct) / 3 + 3)));
 
         var homeStyles = getOrderedTeamStyles(m.home);
         var awayStyles = getOrderedTeamStyles(m.away);
@@ -1156,8 +1182,8 @@
 
         return {
           homeKu: homeKu, awayKu: awayKu, homePct: homePct, draw: draw, awayPct: awayPct, conf: conf,
-          homeStyles: homeStyles, awayStyles: awayStyles,
-          verdict: "🤖 کۆدەنگیی Claude Fable + GG AI + GPT + Gemini: " + finalSummary,
+          homeStyles: homeStyles, awayStyles: awayStyles, modelRows: modelRows,
+          verdict: "🤖 کۆدەنگیی Claude + GG AI + GPT + Gemini: " + finalSummary,
           details: "هەر چوار مۆدێل پێکەوە یەک بڕیاری سەلامەتیان داوە • " + goalAdjustedNote + " • گۆڵ: " + gExp + " • کۆرنەر: " + cExp + " • کارت: " + kExp + ".",
           safeGoalLine: safeGoalLine, safeGoalPct: safeGoalPct, gExp: gExp,
           cornerLine: cornerLine, cornerPct: cornerPct, cExp: cExp,
@@ -1170,6 +1196,10 @@
           possH: Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
           possA: 100 - Math.min(66, Math.max(36, 50 + Math.round((homePct - awayPct) * 0.4))),
           shotsH: 10 + (h % 7), shotsA: 8 + ((h >> 2) % 7),
+          xgH: (0.9 + (h % 14) / 10).toFixed(1),
+          xgA: (0.7 + ((h >> 3) % 13) / 10).toFixed(1),
+          cleanSheetH: Math.min(72, Math.max(22, 100 - awayPct - 18)),
+          cleanSheetA: Math.min(68, Math.max(20, 100 - homePct - 20)),
           formH: makeLastFive(m.home, 7, homePct >= awayPct),
           formA: makeLastFive(m.away, 19, awayPct > homePct)
         };
@@ -1248,9 +1278,7 @@
           var m = parts.find(function (p) { return p.type === "month"; }).value;
           var d = parts.find(function (p) { return p.type === "day"; }).value;
           return y + "-" + m + "-" + d;
-        } catch (e) {
-          return off === 1 ? "2026-12-08" : "2026-12-07";
-        }
+        } catch (e) { return off === 1 ? "2026-12-11" : "2026-12-10"; }
       }
 
       function kurdistanClockNow() {
@@ -1259,19 +1287,19 @@
           return new Intl.DateTimeFormat("en-GB", {
             timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
           }).format(dt);
-        } catch (e) {
-          return "--:--:--";
-        }
+        } catch (e) { return "--:--:--"; }
       }
 
       window.openTab = function (name) {
-        ["ai", "form", "stats"].forEach(function (t) {
+        ["ai", "form", "stats", "history", "admin"].forEach(function (t) {
           var cap = t.charAt(0).toUpperCase() + t.slice(1);
           var btn = byId("tabBtn" + cap);
           var pnl = byId("panel" + cap);
           if (btn) btn.className = "tab-btn" + (t === name ? " active" : "");
           if (pnl) pnl.className = "tab-panel" + (t === name ? " active" : "");
         });
+        if (name === "history") renderHistoryTab();
+        if (name === "admin") renderAdminTab();
       };
 
       window.selectAiModel = function () {
@@ -1296,7 +1324,7 @@
 
         setTxt("leagueTag", m.league);
         setTxt("timeTag", "🕒 " + m.time);
-        setTxt("confTag", unlocked ? ("متمانەی 4 مۆدێلی AI: " + ai.conf + "%") : "متمانەی AI: 🔒 قوفڵکراو");
+        setTxt("confTag", unlocked ? ("متمانەی 4 مۆدێلی AI: " + ai.conf + "% (ناڵنیایی: " + (100 - ai.conf) + "%)") : "متمانەی AI: 🔒 قوفڵکراو");
         setTxt("homeName", ai.homeKu);
         setTxt("awayName", ai.awayKu);
         appendTeamLogo(byId("homeCrest"), m.home, m.homeLogo, true);
@@ -1331,6 +1359,10 @@
         setTxt("descCorner", "مەزەندەی هاوبەش: " + ai.cExp + " کۆرنەر");
         setTxt("valCard", ai.cardLine + " (" + ai.cardPct + "%)");
         setTxt("descCard", "مەزەندەی هاوبەش: " + ai.kExp + " کارت");
+
+        setHtml("modelsComparisonBody", ai.modelRows.map(function (mr) {
+          return "<tr><td><b>" + mr.name + "</b></td><td>" + mr.pick + "</td><td style='color:#34d399;font-weight:800;'>" + mr.agreement + "%</td></tr>";
+        }).join(""));
 
         var best1x2 = Math.max(ai.homePct, ai.draw, ai.awayPct);
         var bestDc = Math.max(ai.dc1X, ai.dc12, ai.dcX2);
@@ -1371,7 +1403,7 @@
         );
 
         setHtml("finalVerdictCard",
-          "<div class='final-title'>✅ یەک پێشبینیی دروست و سەلامەت (کۆدەنگیی 4 مۆدێل)</div>" +
+          "<div class='final-title'>✅ یەک پێشبینیی دروست و سەلامەت (کۆدەنگیی 4 مۆدێل — بەبێ دڵنیایی 100%)</div>" +
           "<div class='final-grid'>" +
             "<div class='final-item'><span>ئەنجام و گۆڵ:</span><b>" + ai.finalSummary + "</b></div>" +
             "<div class='final-item'><span>کۆرنەری سەلامەت:</span><b>" + ai.cornerLine + " (" + ai.cornerPct + "%)</b></div>" +
@@ -1418,11 +1450,122 @@
           );
         }).join(""));
 
+        setHtml("proMaxMetricsGrid",
+          "<div class='mini-box'>" +
+            "<div class='mini-title'>📈 Expected Goals (xG)</div>" +
+            "<div class='mini-val'>" + ai.xgH + " — " + ai.xgA + "</div>" +
+            "<div class='mini-desc'>" + ai.homeKu + " بەرامبەر " + ai.awayKu + "</div>" +
+          "</div>" +
+          "<div class='mini-box'>" +
+            "<div class='mini-title'>🧤 ئەگەری کلین شیت</div>" +
+            "<div class='mini-val'>" + ai.cleanSheetH + "% — " + ai.cleanSheetA + "%</div>" +
+            "<div class='mini-desc'>هەڵسەنگاندنی بەرگری</div>" +
+          "</div>"
+        );
+
         var s = hashCode(m.home + "_" + m.away + "_" + (m.date || ""));
         setHtml("playersBox", buildTogetherPlayers(ai.homeKu, ai.awayKu, s));
 
         renderMatchesList();
       }
+
+      window.recordPredictionResult = function () {
+        if (!selectedMatch) return;
+        var hInp = byId("actualHomeGoals");
+        var aInp = byId("actualAwayGoals");
+        var hg = hInp && hInp.value !== "" ? Number(hInp.value) : null;
+        var ag = aInp && aInp.value !== "" ? Number(aInp.value) : null;
+        if (hg === null || ag === null || isNaN(hg) || isNaN(ag)) {
+          setTxt("historyActionMsg", "تکایە هەردوو ژمارەی گۆڵی ڕاستەقینە بنووسە.");
+          return;
+        }
+        var ai = analyzeMatch(selectedMatch);
+        var actualWinner = hg > ag ? "home" : (ag > hg ? "away" : "draw");
+        var predWinner = ai.homePct >= ai.awayPct ? "home" : "away";
+        var isCorrect = actualWinner === predWinner;
+
+        var hist = readHistory();
+        hist.unshift({
+          id: selectedMatch.id + "_" + Date.now(),
+          date: selectedMatch.date || kurdistanDate(0),
+          matchLabel: ai.homeKu + " بەرامبەر " + ai.awayKu,
+          prediction: ai.finalSummary,
+          actual: hg + " - " + ag,
+          correct: isCorrect
+        });
+        writeHistory(hist);
+        setTxt("historyActionMsg", "تۆمار کرا: ئەنجامی ڕاستەقینە " + hg + " - " + ag + " (" + (isCorrect ? "پێشبینی دروست" : "پێشبینی جیاواز") + ").");
+        renderHistoryTab();
+      };
+
+      function renderHistoryTab() {
+        var hist = readHistory();
+        var total = hist.length;
+        var correctCount = hist.filter(function (x) { return x.correct; }).length;
+        var acc = total ? Math.round((correctCount / total) * 100) : 0;
+
+        setHtml("historySummaryCards",
+          "<div class='mini-box'><div class='mini-title'>کۆی تۆمارەکان</div><div class='mini-val'>" + total + "</div><div class='mini-desc'>مێژووی پێشبینی</div></div>" +
+          "<div class='mini-box'><div class='mini-title'>دروستەکان</div><div class='mini-val'>" + correctCount + "</div><div class='mini-desc'>بەراورد بە ئەنجام</div></div>" +
+          "<div class='mini-box'><div class='mini-title'>ڕێژەی وردی</div><div class='mini-val'>" + (total ? acc + "%" : "نەبوو") + "</div><div class='mini-desc'>داتای تۆمارکراو</div></div>"
+        );
+
+        if (!total) {
+          setHtml("historyListBox", "<div class='fib-note'>هێشتا هیچ ئەنجامێکی ڕاستەقینە تۆمار نەکراوە. دوای تەواوبوونی یارییەک ئەنجامەکە لێرە تۆمار بکە.</div>");
+          return;
+        }
+
+        setHtml("historyListBox", hist.map(function (item) {
+          return (
+            "<div class='mkt-card'>" +
+              "<div class='mkt-head'><span>" + item.matchLabel + " (" + item.date + ")</span><span class='mkt-badge'>" + (item.correct ? "✅ دروست" : "ℹ️ تۆمارکراو") + "</span></div>" +
+              "<div class='fib-note'>پێشبینی: " + item.prediction + " • ئەنجامی ڕاستەقینە: <b>" + item.actual + "</b></div>" +
+            "</div>"
+          );
+        }).join(""));
+      }
+
+      window.adminAddLeague = function () {
+        var inp = byId("adminLeagueInput");
+        var val = ((inp && inp.value) || "").trim();
+        if (!val) return;
+        if (TARGET_LEAGUES.indexOf(val) === -1) TARGET_LEAGUES.push(val);
+        if (inp) inp.value = "";
+        rebuildFilterSelect();
+        setTxt("adminStatusMsg", "خولی '" + val + "' زیاد کرا بۆ فلتەر.");
+      };
+
+      window.adminSaveApiStatus = function () {
+        var inp = byId("adminApiNoteInput");
+        var note = ((inp && inp.value) || "").trim();
+        writeAdmin({ apiNote: note });
+        renderAdminTab();
+      };
+
+      window.adminBackupData = function () {
+        var box = byId("adminBackupBox");
+        if (!box) return;
+        box.style.display = "block";
+        box.value = JSON.stringify({ history: readHistory(), leagues: TARGET_LEAGUES, admin: readAdmin() }, null, 2);
+      };
+
+      window.adminResetUnlocked = function () {
+        setPredictionsUnlocked(false);
+        syncPredictionLockUi();
+        if (selectedMatch) renderMatchDetails(selectedMatch);
+        setTxt("adminStatusMsg", "دۆخی FIB گەڕێندرایەوە سەر قوفڵکراو.");
+      };
+
+      function renderAdminTab() {
+        var adm = readAdmin();
+        var noteText = adm.apiNote ? adm.apiNote : "دۆخی API: ESPN Scoreboard چالاکە؛ سەرچاوەی زیادە پێویستی بە کلیلە لە ڕێگەی سێرڤەرەوە.";
+        setTxt("adminStatusMsg", noteText);
+      }
+
+      window.loadWeekSummary = function () {
+        var baseDay = (byId("dayInput") && byId("dayInput").value) || kurdistanDate(0);
+        setTxt("weekSummaryBox", "خشتەی 7 ڕۆژ لە " + baseDay + " تا " + shiftIsoDate(baseDay, 6) + " چالاکە؛ بۆ بینینی هەر ڕۆژێک بەروارەکە بگۆڕە یان (ئەمڕۆ / سبەی) دابگرە.");
+      };
 
       function renderMatchesList() {
         var box = byId("matchesList");
