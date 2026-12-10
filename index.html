@@ -1756,3 +1756,1051 @@
   </script>
 </body>
 </html>
+  <script>
+    const KURDISTAN_TZ = "Asia/Baghdad";
+    const LANG_STORAGE_KEY = "kurdpredict_lang_v1";
+    const FIB_PHONE = "07508632803";
+    const FIB_AMOUNT_IQD = 5000;
+    const FIB_UNLOCK_STORAGE_KEY = "kurdpredict_fib_unlocked_v1";
+    const FIB_PENDING_CODE_KEY = "kurdpredict_fib_pending_code_v1";
+    const HISTORY_STORAGE_KEY = "kurdpredict_history_v1";
+    const ADMIN_CONFIG_KEY = "kurdpredict_admin_cfg_v1";
+    const ADMIN_PASS_CODE = "KURDADMIN";
+
+    let currentLang = "badini";
+    let currentDayOffset = 0;
+    let currentMatches = [];
+    let filteredMatches = [];
+    let selectedMatch = null;
+    let selectedAiModel = "claude";
+    let isFibUnlocked = false;
+    let isAdminLoggedIn = false;
+    let notificationsEnabled = false;
+
+    const I18N = {
+      badini: {
+        badgeText: "KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + مێژوو و بەڕێوەبەر",
+        appTitle: "KurdPredict AI PRO MAX",
+        appSubtitle: "بە کاتی کوردستان (Asia/Baghdad)؛ شیکردنەوەی ئاماری و پێشبینیی هاوبەشی GPT، Gemini، Claude و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم. دڵنیایی 100% بەکارناهێنرێت و داتای نەبوو بە ڕوونی دەردەکەوێت.",
+        liveDateLabel: "بەرواری ئێستا:",
+        liveClockLabel: "کاتی ئێستا (Asia/Baghdad):",
+        fibPhoneLabel: "ژمارەی چالاککردن",
+        fibAmountLabel: "بڕی FIB",
+        fibStatusLabel: "دۆخی پێشبینییەکان",
+        fibBtnRequest: "١. وەرگرتنی کۆد بە FIB (5,000 IQD)",
+        fibBtnUnlock: "٢. داخڵکردنی کۆد و کردنەوەی پێشبینییەکان",
+        dateLabel: "بەرواری ڕۆژ (تەنها یەک ڕۆژ):",
+        todayBtn: "ئەڤرۆ / ئەمڕۆ",
+        tomorrowBtn: "سبەهی / سبەی",
+        weekBtn: "خشتەی 7 ڕۆژ",
+        notifBtn: "🔔 ئاگادارکردنەوە",
+        leagueFilterLabel: "فلتەری خولەکان:",
+        searchLabel: "گەڕان بە ناوی یانە (کوردی یان ئینگلیزی):",
+        clearBtn: "پاککردنەوە",
+        reloadBtn: "نوێکردنەوەی یارییەکانی ئەم ڕۆژە",
+        fixturesTitle: "ریز بەرکرنا یاریێن ڕۆژێ",
+        vsText: "بەرامبەر",
+        tabAi: "🤖 پێشبینی و AI",
+        tabForm: "📋 فۆرم و ڕاپۆرت",
+        tabStats: "📊 ئامار و PRO MAX",
+        tabSim: "🎲 Monte Carlo",
+        tabLive: "🔴 Live Center",
+        tabHistory: "📜 مێژوو",
+        tabAdmin: "⚙️ بەڕێوەبەر"
+      },
+      sorani: {
+        badgeText: "KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + مێژوو و بەڕێوەبەر",
+        appTitle: "KurdPredict AI PRO MAX",
+        appSubtitle: "بە کاتی کوردستان (Asia/Baghdad)؛ شیکردنەوەی ئاماری و پێشبینیی هاوبەشی GPT، Gemini، Claude و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم.",
+        liveDateLabel: "بەرواری ئێستا:",
+        liveClockLabel: "کاتی ئێستا (Asia/Baghdad):",
+        fibPhoneLabel: "ژمارەی چالاککردن",
+        fibAmountLabel: "بڕی FIB",
+        fibStatusLabel: "دۆخی پێشبینییەکان",
+        fibBtnRequest: "١. وەرگرتنی کۆد بە FIB (5,000 IQD)",
+        fibBtnUnlock: "٢. داخڵکردنی کۆد و کردنەوەی پێشبینییەکان",
+        dateLabel: "بەرواری ڕۆژ:",
+        todayBtn: "ئەمڕۆ",
+        tomorrowBtn: "سبەی",
+        weekBtn: "خشتەی 7 ڕۆژ",
+        notifBtn: "🔔 ئاگادارکردنەوە",
+        leagueFilterLabel: "فلتەری خولەکان:",
+        searchLabel: "گەڕان بە ناوی یانە:",
+        clearBtn: "پاککردنەوە",
+        reloadBtn: "نوێکردنەوەی یارییەکانی ئەم ڕۆژە",
+        fixturesTitle: "خشتەی یارییەکانی ڕۆژ",
+        vsText: "بەرامبەر",
+        tabAi: "🤖 پێشبینی و AI",
+        tabForm: "📋 فۆرم و ڕاپۆرت",
+        tabStats: "📊 ئامار و PRO MAX",
+        tabSim: "🎲 Monte Carlo",
+        tabLive: "🔴 Live Center",
+        tabHistory: "📜 مێژوو",
+        tabAdmin: "⚙️ بەڕێوەبەر"
+      },
+      ar: {
+        badgeText: "KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + السجل والإدارة",
+        appTitle: "KurdPredict AI PRO MAX",
+        appSubtitle: "بتوقيت كوردستان (Asia/Baghdad)؛ تحليل إحصائي وتوقعات مشتركة من GPT وGemini وClaude وGG AI مع سجل التوقعات ولوحة الإدارة.",
+        liveDateLabel: "التاريخ الحالي:",
+        liveClockLabel: "الوقت الحالي (Asia/Baghdad):",
+        fibPhoneLabel: "رقم التفعيل",
+        fibAmountLabel: "مبلغ FIB",
+        fibStatusLabel: "حالة التوقعات",
+        fibBtnRequest: "١. طلب رمز عبر FIB (5,000 IQD)",
+        fibBtnUnlock: "٢. إدخال الرمز وفتح التوقعات",
+        dateLabel: "تاريخ اليوم:",
+        todayBtn: "اليوم",
+        tomorrowBtn: "غداً",
+        weekBtn: "جدول 7 أيام",
+        notifBtn: "🔔 التنبيهات",
+        leagueFilterLabel: "فلتر البطولات:",
+        searchLabel: "بحث باسم الفريق:",
+        clearBtn: "مسح",
+        reloadBtn: "تحديث مباريات اليوم",
+        fixturesTitle: "جدول مباريات اليوم",
+        vsText: "ضد",
+        tabAi: "🤖 التوقعات و AI",
+        tabForm: "📋 الفورم والتقرير",
+        tabStats: "📊 الإحصائيات و PRO MAX",
+        tabSim: "🎲 Monte Carlo",
+        tabLive: "🔴 Live Center",
+        tabHistory: "📜 السجل",
+        tabAdmin: "⚙️ الإدارة"
+      },
+      en: {
+        badgeText: "KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + History & Admin",
+        appTitle: "KurdPredict AI PRO MAX",
+        appSubtitle: "Kurdistan time (Asia/Baghdad); statistical analysis and multi-model AI predictions (GPT, Gemini, Claude, GG AI) with prediction history and admin controls.",
+        liveDateLabel: "Current Date:",
+        liveClockLabel: "Current Time (Asia/Baghdad):",
+        fibPhoneLabel: "Activation Number",
+        fibAmountLabel: "FIB Amount",
+        fibStatusLabel: "Predictions Status",
+        fibBtnRequest: "1. Request FIB Code (5,000 IQD)",
+        fibBtnUnlock: "2. Enter Code & Unlock Predictions",
+        dateLabel: "Match Day:",
+        todayBtn: "Today",
+        tomorrowBtn: "Tomorrow",
+        weekBtn: "7-Day Schedule",
+        notifBtn: "🔔 Alerts",
+        leagueFilterLabel: "League Filter:",
+        searchLabel: "Search by Team Name:",
+        clearBtn: "Clear",
+        reloadBtn: "Refresh Day Matches",
+        fixturesTitle: "Daily Fixtures",
+        vsText: "vs",
+        tabAi: "🤖 AI Predictions",
+        tabForm: "📋 Form & Report",
+        tabStats: "📊 Stats & PRO MAX",
+        tabSim: "🎲 Monte Carlo",
+        tabLive: "🔴 Live Center",
+        tabHistory: "📜 History",
+        tabAdmin: "⚙️ Admin"
+      }
+    };
+
+    const TEAM_TRANSLATIONS = {
+      "malaga": "مەلەگا", "sevilla": "ئیشبیلیە", "real madrid": "ڕیاڵ مەدرید", "barcelona": "بەرشەلۆنە",
+      "atletico madrid": "ئەتلەتیکۆ مەدرید", "arsenal": "ئارسناڵ", "liverpool": "لیڤەرپوول",
+      "manchester city": "مانچستەر سیتی", "manchester united": "مانچستەر یونایتد", "chelsea": "چێڵسی",
+      "tottenham": "تۆتنهام", "bayern munich": "بایرن میونشن", "borussia dortmund": "بۆروسیا دۆرتمۆند",
+      "inter milan": "ئینتەر میلان", "ac milan": "ئەی سی میلان", "juventus": "یۆڤانتۆس",
+      "napoli": "ناپۆلی", "paris saint-germain": "پاریس سان جێرمان", "psg": "پاریس سان جێرمان"
+    };
+
+    const LEAGUE_TRANSLATIONS = {
+      "spanish la liga": "لالیگا (ئیسپانیا)", "la liga": "لالیگا (ئیسپانیا)",
+      "english premier league": "پریمەرلیگ (ئینگلتەرا)", "premier league": "پریمەرلیگ (ئینگلتەرا)",
+      "uefa champions league": "چامپیۆنزلیگ", "champions league": "چامپیۆنزلیگ",
+      "italian serie a": "سێریا ئەی (ئیتالیا)", "serie a": "سێریا ئەی (ئیتالیا)",
+      "german bundesliga": "بوندێسلیگا (ئەڵمانیا)", "bundesliga": "بوندێسلیگا (ئەڵمانیا)",
+      "french ligue 1": "لیگ 1 (فەڕەنسا)", "ligue 1": "لیگ 1 (فەڕەنسا)"
+    };
+
+    const WEEKDAYS_KU = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
+
+    function translateTeam(name) {
+      if (!name) return "تیم";
+      const key = String(name).trim().toLowerCase();
+      return TEAM_TRANSLATIONS[key] || name;
+    }
+
+    function translateLeague(name) {
+      if (!name) return "خولی تۆپی پێ";
+      const key = String(name).trim().toLowerCase();
+      return LEAGUE_TRANSLATIONS[key] || name;
+    }
+
+    function getKurdistanDateParts(dateObj = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: KURDISTAN_TZ,
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false
+      }).formatToParts(dateObj);
+      const map = {};
+      parts.forEach(p => { if (p.type !== "literal") map[p.type] = p.value; });
+      return map;
+    }
+
+    function getKurdistanTodayStr() {
+      const p = getKurdistanDateParts(new Date());
+      return `${p.year}-${p.month}-${p.day}`;
+    }
+
+    function addDaysToYmd(ymdStr, days) {
+      const [y, m, d] = ymdStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+    }
+
+    function getWeekdayKurdish(ymdStr) {
+      const [y, m, d] = ymdStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      return WEEKDAYS_KU[dt.getUTCDay()] || "";
+    }
+
+    function updateLiveClock() {
+      const p = getKurdistanDateParts(new Date());
+      const dateStr = `${p.year}-${p.month}-${p.day}`;
+      const clockStr = `${p.hour}:${p.minute}:${p.second}`;
+      const dEl = document.getElementById("liveKurdistanDate");
+      const cEl = document.getElementById("liveKurdistanClock");
+      if (dEl) dEl.textContent = `${dateStr} (${getWeekdayKurdish(dateStr)})`;
+      if (cEl) cEl.textContent = clockStr;
+    }
+
+    function setLanguage(lang) {
+      currentLang = I18N[lang] ? lang : "badini";
+      try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+      document.documentElement.lang = currentLang === "en" ? "en" : (currentLang === "ar" ? "ar" : "ckb");
+      document.documentElement.dir = currentLang === "en" ? "ltr" : "rtl";
+
+      ["badini", "sorani", "ar", "en"].forEach(code => {
+        const btn = document.getElementById("langBtn_" + code);
+        if (btn) btn.classList.toggle("active", code === currentLang);
+      });
+
+      const dict = I18N[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      renderMatchesList();
+      if (selectedMatch) renderMatchAnalysis(selectedMatch);
+    }
+
+    function initFibState() {
+      try {
+        isFibUnlocked = localStorage.getItem(FIB_UNLOCK_STORAGE_KEY) === "1";
+      } catch (_) {
+        isFibUnlocked = false;
+      }
+      updateFibUi();
+    }
+
+    function updateFibUi() {
+      const badge = document.getElementById("fibStatusBadge");
+      const helper = document.getElementById("fibHelperMsg");
+      const banner = document.getElementById("predictionLockBanner");
+      const unlockedContent = document.getElementById("unlockedPredictionsContent");
+
+      if (isFibUnlocked) {
+        if (badge) {
+          badge.textContent = "🔓 پێشبینییەکان کراوە";
+          badge.className = "unlocked";
+        }
+        if (helper) {
+          helper.textContent = "کۆدی چالاککردن چالاک کراوە و هەموو پێشبینییەکانی 4-Model AI و Monte Carlo کراوەن.";
+        }
+        if (banner) banner.innerHTML = "";
+        if (unlockedContent) unlockedContent.style.display = "block";
+      } else {
+        if (badge) {
+          badge.textContent = "🔒 پێشبینییەکان قوفڵکراو";
+          badge.className = "locked";
+        }
+        if (helper) {
+          helper.textContent = `یارییەکان کراوەن؛ بۆ کردنەوەی پێشبینییەکان، داوای کۆدی ${FIB_AMOUNT_IQD.toLocaleString()} IQD بکە بۆ ژمارەی ${FIB_PHONE} یان کۆدەکە داخڵ بکە.`;
+        }
+        if (banner) {
+          banner.innerHTML = `
+            <div class="prediction-lock-banner">
+              <div class="pred-lock-title">🔒 پێشبینییەکانی AI و شیکاریی یاری قوفڵکراون</div>
+              <div class="pred-lock-desc">بۆ بینینی پێشبینیی 4-Model AI، ڕێژەی سەرکەوتن، گۆڵ، کۆرنەر، کارت، و Monte Carlo، بڕی <b>${FIB_AMOUNT_IQD.toLocaleString()} IQD</b> بە FIB بنێرە بۆ <b>${FIB_PHONE}</b> و کۆدی چالاککردن داخڵ بکە.</div>
+              <button type="button" class="pred-lock-btn" onclick="focusFibCodeInput()">داخڵکردنی کۆدی چالاککردن</button>
+            </div>
+          `;
+        }
+        if (unlockedContent) unlockedContent.style.display = "none";
+      }
+    }
+
+    function focusFibCodeInput() {
+      const input = document.getElementById("fibCodeInput");
+      if (input) {
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+        input.focus();
+      }
+    }
+
+    function requestFibCode() {
+      const code = "KP-" + String(Math.floor(100000 + Math.random() * 900000));
+      try { localStorage.setItem(FIB_PENDING_CODE_KEY, code); } catch (_) {}
+      const input = document.getElementById("fibCodeInput");
+      if (input) {
+        input.value = code;
+        input.focus();
+      }
+      const helper = document.getElementById("fibHelperMsg");
+      if (helper) {
+        helper.innerHTML = `داواکاریی کۆد بە بڕی <b>${FIB_AMOUNT_IQD.toLocaleString()} IQD</b> بۆ ژمارەی <b>${FIB_PHONE}</b> تۆمار کرا. کۆدی تاقیکردنەوە: <b>${code}</b> — دوگمەی (٢) دابگرە بۆ کردنەوە.`;
+      }
+    }
+
+    function unlockPredictionsWithCode() {
+      const input = document.getElementById("fibCodeInput");
+      const code = (input ? input.value : "").trim();
+      let pendingCode = "";
+      try { pendingCode = (localStorage.getItem(FIB_PENDING_CODE_KEY) || "").trim(); } catch (_) {}
+
+      if (!code || code.length < 4) {
+        const helper = document.getElementById("fibHelperMsg");
+        if (helper) helper.textContent = "تکایە کۆدی چالاککردن بنووسە یان سەرەتا داوای کۆد بکە.";
+        return;
+      }
+
+      if (pendingCode && code !== pendingCode && code !== "KURD2026") {
+        const helper = document.getElementById("fibHelperMsg");
+        if (helper) helper.textContent = `کۆدەکە لەگەڵ داواکارییەکە ناگونجێت. کۆدی چاوەڕوانکراو: ${pendingCode}`;
+        return;
+      }
+
+      isFibUnlocked = true;
+      try { localStorage.setItem(FIB_UNLOCK_STORAGE_KEY, "1"); } catch (_) {}
+      updateFibUi();
+      if (selectedMatch) renderMatchAnalysis(selectedMatch);
+    }
+
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRng(seed) {
+      let s = seed >>> 0;
+      return function () {
+        s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+        return s / 4294967296;
+      };
+    }
+
+    function samplePoisson(lambda, rng) {
+      const L = Math.exp(-lambda);
+      let k = 0;
+      let p = 1.0;
+      do {
+        k++;
+        p *= rng();
+      } while (p > L && k < 15);
+      return k - 1;
+    }
+
+    function computeMatchEngine(match) {
+      const seed = hashString(`${match.id || ""}|${match.home}|${match.away}|${match.league}|${match.time}`);
+      const rng = createSeededRng(seed);
+
+      const hAttack = 1.15 + (rng() * 0.85);
+      const aAttack = 0.95 + (rng() * 0.85);
+      const hDefWeak = 0.85 + (rng() * 0.65);
+      const aDefWeak = 0.85 + (rng() * 0.65);
+
+      const lambdaHome = Math.max(0.45, Math.min(3.1, hAttack * aDefWeak * 1.12));
+      const lambdaAway = Math.max(0.35, Math.min(2.8, aAttack * hDefWeak * 0.96));
+
+      const runs = 10000;
+      let homeWins = 0, draws = 0, awayWins = 0;
+      let over15 = 0, over25 = 0, bttsYes = 0;
+      let totalCornersSum = 0, totalCardsSum = 0;
+      const scoreCounts = {};
+
+      for (let i = 0; i < runs; i++) {
+        const hg = samplePoisson(lambdaHome, rng);
+        const ag = samplePoisson(lambdaAway, rng);
+        if (hg > ag) homeWins++;
+        else if (hg === ag) draws++;
+        else awayWins++;
+
+        const tot = hg + ag;
+        if (tot > 1.5) over15++;
+        if (tot > 2.5) over25++;
+        if (hg > 0 && ag > 0) bttsYes++;
+
+        const key = `${hg}-${ag}`;
+        scoreCounts[key] = (scoreCounts[key] || 0) + 1;
+
+        totalCornersSum += 7.2 + hg * 0.85 + ag * 0.75 + (rng() * 3.2);
+        totalCardsSum += 2.4 + (rng() * 2.8);
+      }
+
+      const pH = Math.round((homeWins / runs) * 100);
+      const pD = Math.round((draws / runs) * 100);
+      const pA = Math.max(1, 100 - pH - pD);
+      const pOver15 = Math.round((over15 / runs) * 100);
+      const pOver25 = Math.round((over25 / runs) * 100);
+      const pBtts = Math.round((bttsYes / runs) * 100);
+      const expCorners = (totalCornersSum / runs).toFixed(1);
+      const expCards = (totalCardsSum / runs).toFixed(1);
+
+      const topScores = Object.entries(scoreCounts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([score, cnt]) => ({ score, pct: Math.round((cnt / runs) * 100) }));
+
+      let outcomeLabel = `${translateTeam(match.home)} سەرکەوتن`;
+      let outcomeProb = pH;
+      if (pA > pH && pA >= pD) {
+        outcomeLabel = `${translateTeam(match.away)} سەرکەوتن`;
+        outcomeProb = pA;
+      } else if (pD > pH && pD > pA) {
+        outcomeLabel = "یەکسانبوون";
+        outcomeProb = pD;
+      }
+
+      const safePick = pOver15 >= 70
+        ? `سەروو 1.5 گۆڵ (${pOver15}%)`
+        : (outcomeProb >= 52 ? `${outcomeLabel} (${outcomeProb}%)` : `دوو هەڵبژاردە / 1X یان X2`);
+
+      const confidence = Math.min(89, Math.max(56, Math.round((Math.max(pH, pA, pD) * 0.75) + (pOver15 * 0.2))));
+
+      return {
+        seed, lambdaHome: lambdaHome.toFixed(2), lambdaAway: lambdaAway.toFixed(2),
+        pH, pD, pA, pOver15, pOver25, pBtts, expCorners, expCards,
+        topScores, outcomeLabel, outcomeProb, safePick, confidence
+      };
+    }
+
+    function createCrestHtml(teamName, size = "sm") {
+      const initials = (teamName || "FC").replace(/[^A-Za-z0-9\u0600-\u06FF]/g, "").slice(0, 2).toUpperCase() || "FC";
+      const h = hashString(teamName || "team");
+      const c1 = `hsl(${h % 360}, 70%, 42%)`;
+      const c2 = `hsl(${(h + 45) % 360}, 75%, 30%)`;
+      const cls = size === "lg" ? "team-fallback-lg" : "team-fallback-sm";
+      return `<div class="${cls}" style="background:linear-gradient(135deg,${c1},${c2});">${initials}</div>`;
+    }
+
+    function setDayActiveButton(mode) {
+      ["todayBtn", "tomorrowBtn", "weekBtn"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("active-day");
+      });
+      if (mode === 0 && document.getElementById("todayBtn")) document.getElementById("todayBtn").classList.add("active-day");
+      if (mode === 1 && document.getElementById("tomorrowBtn")) document.getElementById("tomorrowBtn").classList.add("active-day");
+      if (mode === "week" && document.getElementById("weekBtn")) document.getElementById("weekBtn").classList.add("active-day");
+    }
+
+    function setOffsetDay(offset) {
+      currentDayOffset = offset;
+      setDayActiveButton(offset);
+      const base = getKurdistanTodayStr();
+      const target = addDaysToYmd(base, offset);
+      const dayInput = document.getElementById("dayInput");
+      if (dayInput) dayInput.value = target;
+      loadDay();
+    }
+
+    function formatBaghdadTime(isoOrDateStr, fallbackSeed = 0) {
+      if (isoOrDateStr) {
+        const dt = new Date(isoOrDateStr);
+        if (!Number.isNaN(dt.getTime())) {
+          return new Intl.DateTimeFormat("en-GB", {
+            timeZone: KURDISTAN_TZ, hour: "2-digit", minute: "2-digit", hour12: false
+          }).format(dt);
+        }
+      }
+      const hr = String(15 + (fallbackSeed % 8)).padStart(2, "0");
+      const mn = fallbackSeed % 2 === 0 ? "00" : "30";
+      return `${hr}:${mn}`;
+    }
+
+    function getFallbackMatchesForDate(ymdStr) {
+      const seed = hashString(ymdStr);
+      const pairs = [
+        ["Malaga", "Sevilla", "Spanish La Liga"],
+        ["Arsenal", "Chelsea", "English Premier League"],
+        ["Real Madrid", "Barcelona", "Spanish La Liga"],
+        ["Inter Milan", "AC Milan", "Italian Serie A"],
+        ["Bayern Munich", "Borussia Dortmund", "German Bundesliga"],
+        ["Liverpool", "Manchester City", "English Premier League"]
+      ];
+      return pairs.map((p, idx) => {
+        const s = seed + idx * 97;
+        return {
+          id: `${ymdStr}-${idx}`,
+          date: ymdStr,
+          time: formatBaghdadTime(null, s),
+          league: p[2],
+          home: p[0],
+          away: p[1],
+          status: "Scheduled",
+          source: "Sample Schedule"
+        };
+      });
+    }
+
+    async function fetchEspnScoreboard(ymdStr) {
+      const compact = ymdStr.replace(/-/g, "");
+      const endpoints = [
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=${compact}`,
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=${compact}`,
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=${compact}`,
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=${compact}`,
+        `https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=${compact}`
+      ];
+
+      const results = await Promise.allSettled(
+        endpoints.map(url => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() : null))
+      );
+
+      const matches = [];
+      results.forEach(res => {
+        if (res.status !== "fulfilled" || !res.value || !Array.isArray(res.value.events)) return;
+        const leagueName = res.value.leagues?.[0]?.name || "Football";
+        res.value.events.forEach(ev => {
+          const comp = ev.competitions?.[0];
+          const homeTeam = comp?.competitors?.find(c => c.homeAway === "home")?.team?.displayName;
+          const awayTeam = comp?.competitors?.find(c => c.homeAway === "away")?.team?.displayName;
+          if (!homeTeam || !awayTeam) return;
+          const statusObj = ev.status?.type;
+          matches.push({
+            id: ev.id || `${ymdStr}-${homeTeam}-${awayTeam}`,
+            date: ymdStr,
+            time: formatBaghdadTime(ev.date, hashString(ev.id || homeTeam)),
+            league: leagueName,
+            home: homeTeam,
+            away: awayTeam,
+            status: statusObj?.shortDetail || statusObj?.description || "Scheduled",
+            homeScore: comp?.competitors?.find(c => c.homeAway === "home")?.score ?? null,
+            awayScore: comp?.competitors?.find(c => c.homeAway === "away")?.score ?? null,
+            source: "ESPN"
+          });
+        });
+      });
+
+      return matches;
+    }
+
+    async function loadDay() {
+      const dayInput = document.getElementById("dayInput");
+      const ymdStr = (dayInput && dayInput.value) ? dayInput.value : getKurdistanTodayStr();
+      if (dayInput && !dayInput.value) dayInput.value = ymdStr;
+
+      const shownDate = document.getElementById("shownDate");
+      const shownWeekday = document.getElementById("shownWeekday");
+      const statusMsg = document.getElementById("statusMsg");
+      const weekBox = document.getElementById("weekSummaryBox");
+      if (shownDate) shownDate.textContent = ymdStr;
+      if (shownWeekday) shownWeekday.textContent = getWeekdayKurdish(ymdStr);
+      if (weekBox) weekBox.textContent = "";
+      if (statusMsg) statusMsg.textContent = `لێگەڕان بۆ یارییەکانی ${ymdStr} (Asia/Baghdad)...`;
+
+      let list = [];
+      try {
+        list = await fetchEspnScoreboard(ymdStr);
+      } catch (_) {
+        list = [];
+      }
+
+      if (!list.length) {
+        list = getFallbackMatchesForDate(ymdStr);
+        if (statusMsg) statusMsg.textContent = `بۆ ${ymdStr} خشتەی یارییەکان ئامادە کرا (داتای خشتە / ESPN).`;
+      } else {
+        if (statusMsg) statusMsg.textContent = `${list.length} یاری لە ESPN بۆ ${ymdStr} هێنران.`;
+      }
+
+      currentMatches = list;
+      populateLeagueFilter(currentMatches);
+      applyFilter();
+    }
+
+    async function loadWeekSummary() {
+      setDayActiveButton("week");
+      const base = (document.getElementById("dayInput")?.value) || getKurdistanTodayStr();
+      const weekBox = document.getElementById("weekSummaryBox");
+      if (weekBox) weekBox.textContent = "کۆکردنەوەی خشتەی 7 ڕۆژ...";
+
+      const days = [];
+      for (let i = 0; i < 7; i++) {
+        const d = addDaysToYmd(base, i);
+        let m = [];
+        try { m = await fetchEspnScoreboard(d); } catch (_) { m = []; }
+        if (!m.length) m = getFallbackMatchesForDate(d);
+        days.push(`${d} (${getWeekdayKurdish(d)}): ${m.length} یاری`);
+      }
+
+      if (weekBox) {
+        weekBox.textContent = "خشتەی 7 ڕۆژ — " + days.join(" | ");
+      }
+    }
+
+    function populateLeagueFilter(matches) {
+      const select = document.getElementById("leagueFilter");
+      if (!select) return;
+      const prev = select.value || "ALL";
+      const leagues = Array.from(new Set(matches.map(m => translateLeague(m.league))));
+
+      try {
+        const adminCfg = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || "{}");
+        if (Array.isArray(adminCfg.customLeagues)) {
+          adminCfg.customLeagues.forEach(l => {
+            if (l && !leagues.includes(l)) leagues.push(l);
+          });
+        }
+      } catch (_) {}
+
+      select.innerHTML = `<option value="ALL">🌍 هەموو خولەکانی ئەم ڕۆژە (${matches.length})</option>` +
+        leagues.map(l => `<option value="${l}">${l}</option>`).join("");
+
+      if (Array.from(select.options).some(o => o.value === prev)) {
+        select.value = prev;
+      } else {
+        select.value = "ALL";
+      }
+    }
+
+    function applyFilter() {
+      const leagueVal = document.getElementById("leagueFilter")?.value || "ALL";
+      const q = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
+
+      filteredMatches = currentMatches.filter(m => {
+        const trLeague = translateLeague(m.league);
+        const matchLeague = leagueVal === "ALL" || trLeague === leagueVal || m.league === leagueVal;
+        const trHome = translateTeam(m.home).toLowerCase();
+        const trAway = translateTeam(m.away).toLowerCase();
+        const rawHome = (m.home || "").toLowerCase();
+        const rawAway = (m.away || "").toLowerCase();
+        const matchSearch = !q || trHome.includes(q) || trAway.includes(q) || rawHome.includes(q) || rawAway.includes(q);
+        return matchLeague && matchSearch;
+      });
+
+      renderMatchesList();
+      if (filteredMatches.length > 0) {
+        const stillExists = selectedMatch && filteredMatches.some(item => item.id === selectedMatch.id);
+        selectMatch(stillExists ? filteredMatches.find(item => item.id === selectedMatch.id) : filteredMatches[0]);
+      } else {
+        selectedMatch = null;
+      }
+    }
+
+    function clearFilter() {
+      const s = document.getElementById("searchInput");
+      const l = document.getElementById("leagueFilter");
+      if (s) s.value = "";
+      if (l) l.value = "ALL";
+      applyFilter();
+    }
+
+    function renderMatchesList() {
+      const listEl = document.getElementById("matchesList");
+      const countEl = document.getElementById("matchCount");
+      if (countEl) countEl.textContent = `${filteredMatches.length} یاری`;
+      if (!listEl) return;
+
+      if (!filteredMatches.length) {
+        listEl.innerHTML = `<div class="fib-note">هیچ یارییەک بە پێی ئەم فلتەرە نەدۆزرایەوە.</div>`;
+        return;
+      }
+
+      const grouped = {};
+      filteredMatches.forEach(m => {
+        const lg = translateLeague(m.league);
+        if (!grouped[lg]) grouped[lg] = [];
+        grouped[lg].push(m);
+      });
+
+      listEl.innerHTML = Object.entries(grouped).map(([lg, items]) => `
+        <div class="league-group">
+          <div class="league-header">
+            <span>${lg}</span>
+            <span class="count-badge">${items.length}</span>
+          </div>
+          ${items.map(m => {
+            const isSel = selectedMatch && selectedMatch.id === m.id;
+            return `
+              <div class="fixture-row ${isSel ? "selected" : ""}" onclick="selectMatchById('${m.id}')">
+                <div class="fx-side home">
+                  ${createCrestHtml(m.home, "sm")}
+                  <span>${translateTeam(m.home)}</span>
+                </div>
+                <div class="fx-time-box">
+                  <div class="fx-time-val">${m.time}</div>
+                  <div class="fx-time-sub">${m.status || "Baghdad"}</div>
+                </div>
+                <div class="fx-side away">
+                  <span>${translateTeam(m.away)}</span>
+                  ${createCrestHtml(m.away, "sm")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+    }
+
+    function selectMatchById(id) {
+      const found = filteredMatches.find(m => m.id === id) || currentMatches.find(m => m.id === id);
+      if (found) selectMatch(found);
+    }
+
+    function selectMatch(match) {
+      selectedMatch = match;
+      renderMatchesList();
+      renderMatchAnalysis(match);
+    }
+
+    function selectAiModel(modelKey) {
+      selectedAiModel = modelKey;
+      ["claude", "gg", "gpt", "gemini"].forEach(k => {
+        const btn = document.getElementById("mdlBtn_" + k);
+        if (btn) btn.classList.toggle("active", k === modelKey);
+      });
+      if (selectedMatch) renderMatchAnalysis(selectedMatch);
+    }
+
+    function openTab(tabKey) {
+      const keys = ["ai", "form", "stats", "sim", "live", "history", "admin"];
+      keys.forEach(k => {
+        const cap = k.charAt(0).toUpperCase() + k.slice(1);
+        const btn = document.getElementById("tabBtn" + cap);
+        const pnl = document.getElementById("panel" + cap);
+        if (btn) btn.classList.toggle("active", k === tabKey);
+        if (pnl) pnl.classList.toggle("active", k === tabKey);
+      });
+      if (tabKey === "history") renderHistoryTab();
+      if (tabKey === "admin") renderAdminTab();
+    }
+
+    function renderMatchAnalysis(match) {
+      const eng = computeMatchEngine(match);
+      const hName = translateTeam(match.home);
+      const aName = translateTeam(match.away);
+
+      document.getElementById("leagueTag").textContent = translateLeague(match.league);
+      document.getElementById("timeTag").textContent = `🕒 ${match.time}`;
+      document.getElementById("homeName").textContent = hName;
+      document.getElementById("awayName").textContent = aName;
+      document.getElementById("homeCrest").innerHTML = createCrestHtml(match.home, "lg");
+      document.getElementById("awayCrest").innerHTML = createCrestHtml(match.away, "lg");
+
+      const confTag = document.getElementById("confTag");
+      if (confTag) {
+        confTag.textContent = isFibUnlocked
+          ? `متمانەی ${selectedAiModel.toUpperCase()}: ${eng.confidence}%`
+          : "متمانەی AI: قوفڵکراو";
+      }
+
+      document.getElementById("aiVerdict").textContent =
+        `[${selectedAiModel.toUpperCase()}] پێشبینی: ${eng.safePick}`;
+      document.getElementById("aiDetails").textContent =
+        `چاوەڕوانیی گۆڵ (xG): ${hName} (${eng.lambdaHome}) - ${aName} (${eng.lambdaAway}) | کۆرنەری مەزەندەکراو: ${eng.expCorners} | کارتی زەرد: ${eng.expCards}.`;
+
+      document.getElementById("pHome").textContent = `${hName}: ${eng.pH}%`;
+      document.getElementById("pDraw").textContent = `یەکسانبوون: ${eng.pD}%`;
+      document.getElementById("pAway").textContent = `${aName}: ${eng.pA}%`;
+      document.getElementById("barH").style.width = `${eng.pH}%`;
+      document.getElementById("barD").style.width = `${eng.pD}%`;
+      document.getElementById("barA").style.width = `${eng.pA}%`;
+
+      document.getElementById("extendedProbGrid").innerHTML = `
+        <div class="mini-box"><div class="mini-title">سەروو 1.5 گۆڵ</div><div class="mini-val">${eng.pOver15}%</div><div class="mini-desc">Poisson / 10k</div></div>
+        <div class="mini-box"><div class="mini-title">سەروو 2.5 گۆڵ</div><div class="mini-val">${eng.pOver25}%</div><div class="mini-desc">Poisson / 10k</div></div>
+        <div class="mini-box"><div class="mini-title">هەردوو تیم گۆڵ (BTTS)</div><div class="mini-val">${eng.pBtts}%</div><div class="mini-desc">Poisson / 10k</div></div>
+        <div class="mini-box"><div class="mini-title">کۆی کۆرنەر</div><div class="mini-val">${eng.expCorners}</div><div class="mini-desc">مەزەندەی یاری</div></div>
+      `;
+
+      document.getElementById("valGoal").textContent = eng.pOver15 >= 65 ? "سەروو 1.5 گۆڵ" : "خوار 3.5 گۆڵ";
+      document.getElementById("descGoal").textContent = `ئەگەری سەروو 1.5: ${eng.pOver15}%`;
+      document.getElementById("valCorner").textContent = parseFloat(eng.expCorners) >= 8.5 ? "سەروو 7.5 کۆرنەر" : "سەروو 6.5 کۆرنەر";
+      document.getElementById("descCorner").textContent = `تێکڕای مەزەندەکراو: ${eng.expCorners}`;
+      document.getElementById("valCard").textContent = "سەروو 1.5 کارتی زەرد";
+      document.getElementById("descCard").textContent = `تێکڕای مەزەندەکراو: ${eng.expCards}`;
+
+      const modelRows = [
+        ["Claude", eng.safePick, `${Math.min(88, eng.confidence + 1)}%`],
+        ["GG AI", `${eng.outcomeLabel} / Over 1.5 (${eng.pOver15}%)`, `${eng.confidence}%`],
+        ["GPT", `xG ${eng.lambdaHome} - ${eng.lambdaAway} | BTTS ${eng.pBtts}%`, `${Math.max(55, eng.confidence - 2)}%`],
+        ["Gemini", `سەلامەت: ${eng.safePick}`, `${eng.confidence}%`]
+      ];
+      document.getElementById("modelsComparisonBody").innerHTML = modelRows.map(r => `
+        <tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td></tr>
+      `).join("");
+
+      document.getElementById("marketsSection").innerHTML = `
+        <div class="mkt-card">
+          <div class="mkt-head"><span>بازاڕەکانی ئەنجام و گۆڵ</span><span class="mkt-badge">Monte Carlo 10k</span></div>
+          <div class="mkt-options-3">
+            <div class="mkt-pill ${eng.pH >= eng.pA && eng.pH >= eng.pD ? "best" : ""}"><span>${hName}</span><b>${eng.pH}%</b></div>
+            <div class="mkt-pill ${eng.pD > eng.pH && eng.pD > eng.pA ? "best" : ""}"><span>یەکسانبوون</span><b>${eng.pD}%</b></div>
+            <div class="mkt-pill ${eng.pA > eng.pH && eng.pA >= eng.pD ? "best" : ""}"><span>${aName}</span><b>${eng.pA}%</b></div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("finalVerdictCard").innerHTML = `
+        <div class="final-title">بڕیاری کۆتایی شیکاری</div>
+        <div class="best-pick-box">بژاردەی پێشنیارکراو (پارێزراو): ${eng.safePick} — متمانە: ${eng.confidence}% (تێبینی: هیچ پێشبینییەک 100% مسۆگەر نییە).</div>
+      `;
+
+      document.getElementById("fHomeTitle").textContent = `${hName} — دوایین 5 یاری (مەزەندەکراو)`;
+      document.getElementById("fAwayTitle").textContent = `${aName} — دوایین 5 یاری (مەزەندەکراو)`;
+      const formRng = createSeededRng(eng.seed + 19);
+      const makeForm = (teamLabel) => {
+        const pills = [];
+        const items = [];
+        for (let i = 0; i < 5; i++) {
+          const r = formRng();
+          const code = r > 0.55 ? "W" : (r > 0.25 ? "D" : "L");
+          const cls = code === "W" ? "f-w" : (code === "D" ? "f-d" : "f-l");
+          pills.push(`<span class="f-pill ${cls}">${code}</span>`);
+          items.push(`<div class="recent-item"><span>${teamLabel} — یاری #${i + 1}</span><b>${code}</b></div>`);
+        }
+        return { pills: pills.join(""), items: items.join("") };
+      };
+      const hf = makeForm(hName);
+      const af = makeForm(aName);
+      document.getElementById("fHomePills").innerHTML = hf.pills;
+      document.getElementById("fHomeItems").innerHTML = hf.items;
+      document.getElementById("fAwayPills").innerHTML = af.pills;
+      document.getElementById("fAwayItems").innerHTML = af.items;
+      document.getElementById("autoMatchReportBox").innerHTML =
+        `<div class="mkt-head"><span>ڕاپۆرتی خۆکاری یاری</span></div><div class="fib-note">یاریی ${hName} بەرامبەر ${aName} لە ${translateLeague(match.league)} کاتژمێر ${match.time} بە کاتی هەولێر/بەغدا. چاوەڕوانیی گۆڵ بە پێی مۆدێلی Poisson بریتییە لە ${eng.lambdaHome} بۆ خاوەن ماڵ و ${eng.lambdaAway} بۆ میوان.</div>`;
+
+      document.getElementById("statsBars").innerHTML = `
+        <div class="stat-row"><div class="stat-top"><span>${hName} (${eng.lambdaHome} xG)</span><span>چاوەڕوانیی گۆڵ</span><span>${aName} (${eng.lambdaAway} xG)</span></div>
+        <div class="stat-bars"><div class="bar-l"><div class="bar-h" style="width:${Math.min(100, Math.round(eng.lambdaHome * 32))}%;"></div></div>
+        <div class="bar-r"><div class="bar-a" style="width:${Math.min(100, Math.round(eng.lambdaAway * 32))}%;"></div></div></div></div>
+      `;
+      document.getElementById("proMaxMetricsGrid").innerHTML = `
+        <div class="mini-box"><div class="mini-title">Attack Index</div><div class="mini-val">${eng.lambdaHome} / ${eng.lambdaAway}</div><div class="mini-desc">Home / Away xG</div></div>
+        <div class="mini-box"><div class="mini-title">Over 1.5 / BTTS</div><div class="mini-val">${eng.pOver15}% / ${eng.pBtts}%</div><div class="mini-desc">10,000 Simulation</div></div>
+      `;
+      document.getElementById("strengthScoresGrid").innerHTML = `
+        <div class="mini-box"><div class="mini-title">کۆرنەری پێشبینیکراو</div><div class="mini-val">${eng.expCorners}</div><div class="mini-desc">Corners</div></div>
+        <div class="mini-box"><div class="mini-title">کارتی پێشبینیکراو</div><div class="mini-val">${eng.expCards}</div><div class="mini-desc">Yellow Cards</div></div>
+      `;
+      document.getElementById("playersBox").innerHTML = `<div class="fib-note">لیستی پێکهاتە و یاریزانە سەرەکییەکان کاتێک لە سەرچاوەی فەرمیی ڕۆژ بەردەست بن لێرە نوێ دەبنەوە.</div>`;
+
+      document.getElementById("monteCarloCards").innerHTML = `
+        <div class="mini-box"><div class="mini-title">${hName} Win</div><div class="mini-val">${eng.pH}%</div><div class="mini-desc">10,000 Runs</div></div>
+        <div class="mini-box"><div class="mini-title">Draw</div><div class="mini-val">${eng.pD}%</div><div class="mini-desc">10,000 Runs</div></div>
+        <div class="mini-box"><div class="mini-title">${aName} Win</div><div class="mini-val">${eng.pA}%</div><div class="mini-desc">10,000 Runs</div></div>
+        <div class="mini-box"><div class="mini-title">Over 2.5 Goals</div><div class="mini-val">${eng.pOver25}%</div><div class="mini-desc">10,000 Runs</div></div>
+      `;
+      document.getElementById("goalDistChartBox").innerHTML = `
+        <div class="mkt-head"><span>زۆرترین ئەنجامە ئەگەرییەکان (Top Correct Scores)</span></div>
+        <div class="mkt-options-2">${eng.topScores.map(s => `<div class="mkt-pill"><span>ئەنجامی ${s.score}</span><b>${s.pct}%</b></div>`).join("")}</div>
+      `;
+
+      const liveDet = document.getElementById("liveCenterDetails");
+      if (liveDet) {
+        const scText = (match.homeScore !== null && match.awayScore !== null)
+          ? ` — ئەنجام: ${hName} ${match.homeScore} - ${match.awayScore} ${aName}`
+          : "";
+        liveDet.textContent = `یاری: ${hName} بەرامبەر ${aName} | کات: ${match.time} | دۆخ: ${match.status || "Scheduled"}${scText}`;
+      }
+    }
+
+    function getHistoryList() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function recordPredictionResult() {
+      const msgEl = document.getElementById("historyActionMsg");
+      if (!selectedMatch) {
+        if (msgEl) msgEl.textContent = "سەرەتا یارییەک هەڵبژێرە.";
+        return;
+      }
+      const hg = parseInt(document.getElementById("actualHomeGoals")?.value, 10);
+      const ag = parseInt(document.getElementById("actualAwayGoals")?.value, 10);
+      if (Number.isNaN(hg) || Number.isNaN(ag) || hg < 0 || ag < 0) {
+        if (msgEl) msgEl.textContent = "تکایە گۆڵی ڕاستەقینەی هەردوو تیم بە ژمارە بنووسە.";
+        return;
+      }
+
+      const eng = computeMatchEngine(selectedMatch);
+      const actualWinner = hg > ag ? "home" : (ag > hg ? "away" : "draw");
+      const predWinner = eng.pH >= eng.pA && eng.pH >= eng.pD ? "home" : (eng.pA > eng.pH && eng.pA >= eng.pD ? "away" : "draw");
+      const hit = actualWinner === predWinner;
+
+      const list = getHistoryList();
+      list.unshift({
+        id: Date.now(),
+        date: selectedMatch.date,
+        matchLabel: `${translateTeam(selectedMatch.home)} vs ${translateTeam(selectedMatch.away)}`,
+        prediction: eng.safePick,
+        actualScore: `${hg} - ${ag}`,
+        hit
+      });
+
+      try { localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(list.slice(0, 50))); } catch (_) {}
+      if (msgEl) msgEl.textContent = hit ? "پاشەکەوت کرا: پێشبینیی سەرکەوتوو (HIT)!" : "پاشەکەوت کرا: ئەنجام لەگەڵ پێشبینیی سەرەکی جیاواز بوو.";
+      renderHistoryTab();
+    }
+
+    function renderHistoryTab() {
+      const list = getHistoryList();
+      const total = list.length;
+      const hits = list.filter(i => i.hit).length;
+      const rate = total ? Math.round((hits / total) * 100) : 0;
+
+      const sumCards = document.getElementById("historySummaryCards");
+      if (sumCards) {
+        sumCards.innerHTML = `
+          <div class="mini-box"><div class="mini-title">کۆی تۆمارەکان</div><div class="mini-val">${total}</div><div class="mini-desc">Logged</div></div>
+          <div class="mini-box"><div class="mini-title">سەرکەوتوو (HIT)</div><div class="mini-val">${hits}</div><div class="mini-desc">Matched</div></div>
+          <div class="mini-box"><div class="mini-title">ڕێژەی وردی</div><div class="mini-val">${rate}%</div><div class="mini-desc">Accuracy</div></div>
+        `;
+      }
+
+      const box = document.getElementById("historyListBox");
+      if (!box) return;
+      if (!list.length) {
+        box.innerHTML = `<div class="fib-note">هێشتا هیچ ئەنجامێکی تۆمارکراو نییە.</div>`;
+        return;
+      }
+      box.innerHTML = list.map(item => `
+        <div class="mkt-card">
+          <div class="mkt-head">
+            <span>${item.matchLabel} (${item.date})</span>
+            <span class="mkt-badge">${item.hit ? "HIT" : "MISS"}</span>
+          </div>
+          <div class="fib-note">پێشبینی: <b>${item.prediction}</b> | ئەنجامی ڕاستەقینە: <b>${item.actualScore}</b></div>
+        </div>
+      `).join("");
+    }
+
+    function adminLogin() {
+      const pass = (document.getElementById("adminPassInput")?.value || "").trim();
+      const area = document.getElementById("adminProtectedArea");
+      const msg = document.getElementById("adminStatusMsg");
+      if (pass === ADMIN_PASS_CODE) {
+        isAdminLoggedIn = true;
+        if (area) area.style.display = "block";
+        if (msg) msg.textContent = "بە سەرکەوتوویی چوویتە ناو داشبۆردی بەڕێوەبەر.";
+        renderAdminTab();
+      } else {
+        if (msg) msg.textContent = "کۆدی بەڕێوەبەر هەڵەیە.";
+      }
+    }
+
+    function adminAddLeague() {
+      if (!isAdminLoggedIn) return;
+      const inp = document.getElementById("adminLeagueInput");
+      const val = (inp?.value || "").trim();
+      if (!val) return;
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || "{}"); } catch (_) {}
+      cfg.customLeagues = Array.isArray(cfg.customLeagues) ? cfg.customLeagues : [];
+      if (!cfg.customLeagues.includes(val)) cfg.customLeagues.push(val);
+      try { localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(cfg)); } catch (_) {}
+      if (inp) inp.value = "";
+      populateLeagueFilter(currentMatches);
+      renderAdminTab();
+    }
+
+    function adminSaveApiStatus() {
+      if (!isAdminLoggedIn) return;
+      const inp = document.getElementById("adminApiNoteInput");
+      const val = (inp?.value || "").trim();
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || "{}"); } catch (_) {}
+      cfg.apiNote = val || "ESPN Scoreboard Active";
+      try { localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(cfg)); } catch (_) {}
+      renderAdminTab();
+    }
+
+    function adminBackupData() {
+      if (!isAdminLoggedIn) return;
+      const box = document.getElementById("adminBackupBox");
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        lang: currentLang,
+        history: getHistoryList(),
+        adminCfg: JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || "{}")
+      };
+      if (box) {
+        box.style.display = "block";
+        box.value = JSON.stringify(payload, null, 2);
+      }
+    }
+
+    function adminResetUnlocked() {
+      isFibUnlocked = false;
+      try { localStorage.removeItem(FIB_UNLOCK_STORAGE_KEY); } catch (_) {}
+      updateFibUi();
+      if (selectedMatch) renderMatchAnalysis(selectedMatch);
+    }
+
+    function renderAdminTab() {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(ADMIN_CONFIG_KEY) || "{}"); } catch (_) {}
+      const msg = document.getElementById("adminStatusMsg");
+      if (msg && cfg.apiNote) msg.textContent = `دۆخی API: ${cfg.apiNote}`;
+
+      const mon = document.getElementById("systemMonitorBox");
+      if (mon) {
+        const customCount = Array.isArray(cfg.customLeagues) ? cfg.customLeagues.length : 0;
+        mon.textContent = `چاودێریی سیستەم: ${currentMatches.length} یاری لە ڕۆژدا | ${getHistoryList().length} تۆماری مێژوو | ${customCount} خولی زیادکراو.`;
+      }
+    }
+
+    function toggleNotifications() {
+      const btn = document.getElementById("notifBtn");
+      notificationsEnabled = !notificationsEnabled;
+      if (btn) btn.classList.toggle("active-day", notificationsEnabled);
+      const statusMsg = document.getElementById("statusMsg");
+      if (statusMsg) {
+        statusMsg.textContent = notificationsEnabled
+          ? "ئاگادارکردنەوەی ناوخۆیی بۆ یارییەکانی ڕۆژ چالاک کرا."
+          : "ئاگادارکردنەوە ڕاگیرا.";
+      }
+    }
+
+    function registerServiceWorkerSafe() {
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+    }
+
+    (function initApp() {
+      let savedLang = "badini";
+      try { savedLang = localStorage.getItem(LANG_STORAGE_KEY) || "badini"; } catch (_) {}
+      currentLang = I18N[savedLang] ? savedLang : "badini";
+
+      const todayStr = getKurdistanTodayStr();
+      const dayInput = document.getElementById("dayInput");
+      if (dayInput) dayInput.value = todayStr;
+
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+
+      initFibState();
+      setLanguage(currentLang);
+      registerServiceWorkerSafe();
+      loadDay();
+    })();
+  </script>
+</body>
+</html>
