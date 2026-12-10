@@ -1,0 +1,13 @@
+{
+  "name": "kurdpredict-ai-ultimate-pro-max",
+  "version": "3.0.0",
+  "private": true,
+  "description": "KurdPredict AI - Ultimate Pro Max Multilingual Football Intelligence & Analytics Platform",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
