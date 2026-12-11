@@ -1174,8 +1174,7 @@
 
       return matches;
     }
-
-    async function loadDay() {
+          async function loadDay() {
       const dayInput = document.getElementById("dayInput");
       const ymdStr = (dayInput && dayInput.value) ? dayInput.value : getKurdistanTodayStr();
       if (dayInput && !dayInput.value) dayInput.value = ymdStr;
@@ -1496,8 +1495,7 @@
         liveDet.textContent = `یاری: ${hName} بەرامبەر ${aName} | کات: ${match.time} | دۆخ: ${match.status || "Scheduled"}${scText}`;
       }
     }
-
-    function getHistoryList() {
+          function getHistoryList() {
       try {
         const arr = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY) || "[]");
         return Array.isArray(arr) ? arr : [];
@@ -1683,6 +1681,266 @@
       registerServiceWorkerSafe();
       loadDay();
     })();
+  </script>
+  (function initKurdPredictProMax2Part2() {
+  function getBaghdadTimestamp() {
+    try {
+      return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Baghdad",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      }).format(new Date()) + " (Asia/Baghdad)";
+    } catch (_) {
+      return new Date().toISOString();
+    }
+  }
+
+  function buildRealTimeDataSnapshot(match) {
+    if (!match) {
+      return {
+        available: false,
+        source: "ESPN / Current Match Feed",
+        updatedAt: getBaghdadTimestamp(),
+        notice: "No match selected; no fabricated data generated."
+      };
+    }
+    const hasScore = match.homeScore !== null && match.homeScore !== undefined &&
+                     match.awayScore !== null && match.awayScore !== undefined;
+    return {
+      available: true,
+      matchId: match.id || "",
+      fixture: `${match.home || ""} vs ${match.away || ""}`,
+      league: match.league || "",
+      kickoffTime: match.time || "--:--",
+      status: match.status || "Scheduled",
+      liveScore: hasScore ? `${match.homeScore} - ${match.awayScore}` : "Not available / Scheduled",
+      lineups: "Confirmed lineups & injuries shown only when provided by feed.",
+      source: match.source || "ESPN",
+      updatedAt: getBaghdadTimestamp()
+    };
+  }
+
+  function compareTwoMatchesSmart(matchA, matchB) {
+    if (!matchA || !matchB) {
+      return {
+        available: false,
+        message: "Select two matches to compare."
+      };
+    }
+    const part1 = window.KurdPredictProMax2Part1;
+    const statsA = part1 ? part1.runIndependentStatisticalEngine(matchA) : null;
+    const statsB = part1 ? part1.runIndependentStatisticalEngine(matchB) : null;
+    const aiA = part1 ? part1.runFourModelsLayer(matchA) : null;
+    const aiB = part1 ? part1.runFourModelsLayer(matchB) : null;
+
+    const xgA = statsA && statsA.available
+      ? Number((statsA.poisson.homeExpectedGoals + statsA.poisson.awayExpectedGoals).toFixed(2))
+      : null;
+    const xgB = statsB && statsB.available
+      ? Number((statsB.poisson.homeExpectedGoals + statsB.poisson.awayExpectedGoals).toFixed(2))
+      : null;
+
+    return {
+      available: true,
+      matchA: {
+        title: `${matchA.home} vs ${matchA.away}`,
+        league: matchA.league,
+        combinedXg: xgA,
+        consensusHomePct: aiA && aiA.available ? aiA.consensus.avgHomeWinPct : null,
+        monteCarlo: statsA ? statsA.monteCarlo : null
+      },
+      matchB: {
+        title: `${matchB.home} vs ${matchB.away}`,
+        league: matchB.league,
+        combinedXg: xgB,
+        consensusHomePct: aiB && aiB.available ? aiB.consensus.avgHomeWinPct : null,
+        monteCarlo: statsB ? statsB.monteCarlo : null
+      },
+      xgDifference: (xgA !== null && xgB !== null) ? Number(Math.abs(xgA - xgB).toFixed(2)) : null,
+      uncertaintyNote: "Comparison reflects statistical estimates and model spread; outcomes are uncertain."
+    };
+  }
+
+  function buildAiPerformanceDashboard() {
+    const part1 = window.KurdPredictProMax2Part1;
+    const entries = part1 ? part1.getCalibrationEntries() : [];
+    const models = ["GPT", "Gemini", "Claude", "GG AI"];
+
+    const byModel = {};
+    models.forEach(m => {
+      const subset = entries.filter(e => e.modelName === m);
+      const metrics = part1
+        ? part1.calculateBrierAndLogLoss(subset)
+        : { sampleSize: subset.length, brierScore: null, logLoss: null, accuracyPct: null };
+      byModel[m] = {
+        ...metrics,
+        sufficientData: subset.length >= 5
+      };
+    });
+
+    const qualified = models.filter(m => byModel[m].sufficientData && byModel[m].brierScore !== null);
+    let bestModel = "Insufficient verified data";
+    if (qualified.length > 0) {
+      qualified.sort((a, b) => byModel[a].brierScore - byModel[b].brierScore);
+      bestModel = qualified[0];
+    }
+
+    return {
+      updatedAt: getBaghdadTimestamp(),
+      totalVerifiedSamples: entries.length,
+      bestModel,
+      byModel,
+      periodsNote: "7-day, 30-day, and 90-day breakdowns populate as verified match outcomes accumulate."
+    };
+  }
+
+  window.KurdPredictProMax2Part2 = {
+    getBaghdadTimestamp,
+    buildRealTimeDataSnapshot,
+    compareTwoMatchesSmart,
+    buildAiPerformanceDashboard
+  };
+})();
+  (function initKurdPredictProMax2Part3() {
+  function buildCalibrationReport(leagueFilter = null, modelFilter = null) {
+    const part1 = window.KurdPredictProMax2Part1;
+    const part2 = window.KurdPredictProMax2Part2;
+    const allEntries = part1 ? part1.getCalibrationEntries() : [];
+
+    const filtered = allEntries.filter(e => {
+      const okLeague = !leagueFilter || e.league === leagueFilter;
+      const okModel = !modelFilter || e.modelName === modelFilter;
+      return okLeague && okModel;
+    });
+
+    const summary = part1
+      ? part1.calculateBrierAndLogLoss(filtered)
+      : { sampleSize: 0, brierScore: null, logLoss: null, accuracyPct: null };
+
+    const buckets = [
+      { range: "50% - 59%", min: 0.50, max: 0.60, count: 0, actualWins: 0 },
+      { range: "60% - 69%", min: 0.60, max: 0.70, count: 0, actualWins: 0 },
+      { range: "70% - 79%", min: 0.70, max: 0.80, count: 0, actualWins: 0 },
+      { range: "80%+", min: 0.80, max: 1.01, count: 0, actualWins: 0 }
+    ];
+
+    filtered.forEach(item => {
+      const p = Number(item.predictedProb);
+      const y = item.actualOutcome === 1 ? 1 : 0;
+      const b = buckets.find(bk => p >= bk.min && p < bk.max);
+      if (b) {
+        b.count++;
+        b.actualWins += y;
+      }
+    });
+
+    const calibrationTable = buckets.map(b => ({
+      range: b.range,
+      sampleSize: b.count,
+      actualRatePct: b.count > 0 ? Number(((b.actualWins / b.count) * 100).toFixed(1)) : null
+    }));
+
+    return {
+      updatedAt: part2 ? part2.getBaghdadTimestamp() : new Date().toISOString(),
+      filters: { league: leagueFilter || "ALL", model: modelFilter || "ALL" },
+      metrics: summary,
+      calibrationTable,
+      note: "Based strictly on verified historical records; no fabricated history."
+    };
+  }
+
+  function generateMultiLangReport(match, lang = "badini") {
+    const part1 = window.KurdPredictProMax2Part1;
+    const part2 = window.KurdPredictProMax2Part2;
+    const stats = part1 ? part1.runIndependentStatisticalEngine(match) : null;
+    const ai = part1 ? part1.runFourModelsLayer(match) : null;
+    const rt = part2 ? part2.buildRealTimeDataSnapshot(match) : null;
+    const perf = part2 ? part2.buildAiPerformanceDashboard() : null;
+
+    const fixtureTitle = match ? `${match.home || ""} vs ${match.away || ""}` : "No Match Selected";
+    const leagueTitle = match ? (match.league || "") : "";
+    const kickoff = match ? (match.time || "--:--") : "--:--";
+    const updated = rt ? rt.updatedAt : (part2 ? part2.getBaghdadTimestamp() : "");
+
+    const xgLine = stats && stats.available
+      ? `xG: ${stats.poisson.homeExpectedGoals} - ${stats.poisson.awayExpectedGoals} | Over 1.5: ${stats.poisson.over15Prob}% | Over 2.5: ${stats.poisson.over25Prob}% | BTTS: ${stats.poisson.bttsProb}%`
+      : "Poisson data unavailable";
+
+    const mcLine = stats && stats.available
+      ? `Monte Carlo (10,000): H ${stats.monteCarlo.homeWinPct}% | D ${stats.monteCarlo.drawPct}% | A ${stats.monteCarlo.awayWinPct}%`
+      : "Monte Carlo unavailable";
+
+    const aiLine = ai && ai.available
+      ? `4-Model Consensus (GPT, Gemini, Claude, GG AI): H ${ai.consensus.avgHomeWinPct}% | D ${ai.consensus.avgDrawPct}% | A ${ai.consensus.avgAwayWinPct}% (${ai.consensus.agreementLevel})`
+      : "AI consensus unavailable";
+
+    const histLine = perf
+      ? `Verified Samples: ${perf.totalVerifiedSamples} | Best Model: ${perf.bestModel}`
+      : "Historical summary unavailable";
+
+    const headers = {
+      badini: "ڕاپۆرتێ شیکرنا یاریێ — KurdPredict PRO MAX 2.0",
+      sorani: "ڕاپۆرتی شیکاریی یاری — KurdPredict PRO MAX 2.0",
+      ar: "تقرير تحليل المباراة — KurdPredict PRO MAX 2.0",
+      en: "Match Analysis Report — KurdPredict PRO MAX 2.0"
+    };
+
+    const title = headers[lang] || headers.badini;
+    return [
+      title,
+      `Match: ${fixtureTitle} | League: ${leagueTitle} | Time: ${kickoff} (Asia/Baghdad)`,
+      aiLine,
+      xgLine,
+      mcLine,
+      histLine,
+      `Source: ${rt ? rt.source : "ESPN"} | Updated: ${updated}`
+    ].join("\n");
+  }
+
+  function copyReportText(match, lang) {
+    const text = generateMultiLangReport(match, lang);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    return text;
+  }
+
+  function shareReportWhatsApp(match, lang) {
+    const text = generateMultiLangReport(match, lang);
+    const url = "https://wa.me/?text=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function shareReportTelegram(match, lang) {
+    const text = generateMultiLangReport(match, lang);
+    const url = "https://t.me/share/url?text=" + encodeURIComponent(text);
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function exportReportPdf(match, lang) {
+    const text = generateMultiLangReport(match, lang);
+    const win = window.open("", "_blank", "width=720,height=640");
+    if (!win) return;
+    const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>KurdPredict Report</title></head><body style="font-family:sans-serif;padding:24px;line-height:1.7;">${escaped}</body></html>`);
+    win.document.close();
+    win.focus();
+    win.print();
+  }
+
+  window.KurdPredictProMax2Part3 = {
+    buildCalibrationReport,
+    generateMultiLangReport,
+    copyReportText,
+    shareReportWhatsApp,
+    shareReportTelegram,
+    exportReportPdf
+  };
+})();
   </script>
 </body>
 </html>
