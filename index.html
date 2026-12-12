@@ -4,1458 +4,1002 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KurdPredict AI PRO MAX</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Kurdish & Arabic Friendly Fonts (Vazirmatn + Inter) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@500;600;700&family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Vazirmatn', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            navy: {
-              950: '#070b14',
-              900: '#0b111e',
-              850: '#0f172a',
-              800: '#131c31',
-              700: '#1e293b',
-            }
+            sans: ['Vazirmatn', 'Noto Naskh Arabic', 'sans-serif']
           }
         }
       }
-    }
+    };
   </script>
   <style>
     body {
-      background-color: #070b14;
+      background-color: #090d16;
       color: #f1f5f9;
-      font-family: 'Vazirmatn', 'Inter', sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    /* Custom subtle scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b111e;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #1e293b;
-      border-radius: 9999px;
+      font-family: 'Vazirmatn', 'Noto Naskh Arabic', sans-serif;
     }
     .glass-card {
-      background: linear-gradient(180deg, rgba(19, 28, 49, 0.92) 0%, rgba(11, 17, 30, 0.96) 100%);
-      border: 1px solid rgba(51, 65, 85, 0.45);
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      backdrop-filter: blur(12px);
     }
-    .emerald-glow {
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.14);
+    .team-name-safe {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      line-height: 1.25;
     }
   </style>
 </head>
-<body class="min-h-screen pb-14 selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen bg-[#090d16] text-slate-100 pb-16">
+  <div class="max-w-3xl mx-auto px-3.5 pt-4 space-y-4">
 
-  <!-- Toast Notification Banner (Replaces alert) -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 -translate-y-4">
-    <div id="toast-box" class="rounded-2xl px-4 py-3 shadow-2xl border backdrop-blur-md flex items-center justify-between gap-3 text-sm font-semibold">
-      <span id="toast-message"></span>
-      <span id="toast-badge" class="text-xs px-2 py-0.5 rounded-lg bg-white/10">KurdPredict</span>
+    <!-- Top Status Bar -->
+    <div class="glass-card rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold">
+        <span>KurdPredict AI PRO MAX</span>
+        <span>•</span>
+        <span>4-Model AI + Poisson/Monte Carlo</span>
+      </div>
+      <div id="liveClockBadge" class="text-slate-300 font-medium">
+        Asia/Baghdad • PWA Ready
+      </div>
     </div>
-  </div>
 
-  <!-- Main Mobile-First Container -->
-  <div class="max-w-xl mx-auto px-3.5 pt-4 space-y-4">
-
-    <!-- 1. TOP STATUS PILL & HEADER -->
-    <header class="space-y-3">
-      <div class="rounded-2xl bg-emerald-950/50 border border-emerald-500/30 px-3.5 py-2 text-center">
-        <p class="text-[11px] sm:text-xs font-semibold text-emerald-300 leading-relaxed">
-          KurdPredict AI PRO MAX • 4-Model AI + Poisson/Monte Carlo + مێژوو و بەڕێوەبەر
-        </p>
-      </div>
-
-      <div class="flex items-center justify-between gap-2">
+    <!-- Header & Language Selector -->
+    <div class="glass-card rounded-2xl p-4 space-y-3">
+      <div class="flex items-start justify-between gap-3">
         <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-            KurdPredict <span class="text-sky-400">AI</span> <span class="text-emerald-400 text-base sm:text-lg">PRO MAX</span>
-          </h1>
-          <p id="device-id-display" class="text-[11px] text-slate-400 font-mono mt-0.5">ID: KP-DEVICE-LOADING</p>
+          <h1 id="appTitle" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">KurdPredict AI PRO MAX</h1>
+          <p id="deviceIdText" class="text-xs text-slate-400 mt-1 font-mono"></p>
         </div>
-
-        <!-- Language Switcher (Badini, Sorani, Arabic, English) -->
-        <div class="bg-navy-800/90 border border-slate-700/60 p-1 rounded-2xl flex items-center gap-1">
-          <button onclick="setLanguage('badini')" data-lang="badini" class="lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-sky-500 text-white shadow">بادینی</button>
-          <button onclick="setLanguage('sorani')" data-lang="sorani" class="lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">سۆرانی</button>
-          <button onclick="setLanguage('ar')" data-lang="ar" class="lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">العربية</button>
-          <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition">EN</button>
-        </div>
+        <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          v3.1 Logos
+        </span>
       </div>
 
-      <!-- Subtitle Description -->
-      <p id="app-subtitle" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-        بە کاتی کوردستان (Asia/Baghdad): شیکردنەوەی ئاماری و پێشبینیی هاوبەشی Claude، Gemini، GPT و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم. دڵنیایی 100% بەکارناهێنرێت و داتای نەبوو بە ڕوونی دەردەکەوێت.
+      <div class="flex flex-wrap gap-2" id="langSwitcher">
+        <button data-lang="badini" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-white">بادینی</button>
+        <button data-lang="sorani" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">سۆرانی</button>
+        <button data-lang="ar" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">العربية</button>
+        <button data-lang="en" class="lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">EN</button>
+      </div>
+
+      <p id="appDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        بە کاتی کوردستان (Asia/Baghdad): شیکردنەوەی ئاماری و پێشبینیی هاوبەشی GPT، Gemini، Claude و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم. دڵنیایی 100% بەکارناهێنێت و داتای نەبوو بە ڕوونی دەردەکەوێت.
       </p>
 
-      <!-- Live Asia/Baghdad Date & Time Card -->
-      <div class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="flex items-center justify-between sm:justify-start gap-2">
-          <span class="text-xs text-slate-400" data-i18n="currentDateLabel">بەرواری ئێستا:</span>
-          <span id="baghdad-date" class="text-xs sm:text-sm font-bold text-emerald-400" dir="ltr">2026-12-12 (شەممە)</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="text-slate-400">بەرواری ئێستا:</span>
+          <span id="currentDateText" class="font-bold text-white"></span>
         </div>
-        <div class="flex items-center justify-between sm:justify-end gap-2">
-          <span class="text-xs text-slate-400" data-i18n="currentTimeLabel">کاتی ئێستا (Asia/Baghdad):</span>
-          <span id="baghdad-clock" class="text-xs sm:text-sm font-extrabold text-sky-400 font-mono" dir="ltr">17:06:00</span>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="text-slate-400">کاتی ئێستا (Asia/Baghdad):</span>
+          <span id="currentTimeText" class="font-bold text-emerald-300 font-mono"></span>
         </div>
       </div>
-    </header>
+    </div>
 
-    <!-- 2. FIB ACTIVATION BOX (5,000 IQD + Device-Bound Validation) -->
-    <section class="glass-card rounded-3xl p-4 space-y-3 border-slate-700/60">
-      <div class="grid grid-cols-1 gap-2">
-        <!-- Phone Number -->
-        <div class="bg-navy-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-          <span class="text-xs text-slate-400" data-i18n="fibPhoneLabel">ژمارەی چالاککردن (FIB)</span>
-          <button onclick="copyText('07508632803', 'ژمارەی FIB کۆپی کرا')" class="flex items-center gap-2 text-sky-400 font-extrabold text-sm font-mono hover:text-sky-300">
-            <span dir="ltr">07508632803</span>
-            <span class="text-[11px] bg-sky-500/15 border border-sky-500/30 px-2 py-0.5 rounded-lg">کۆپی</span>
-          </button>
+    <!-- FIB Activation Lock Box -->
+    <div id="activationBox" class="glass-card rounded-2xl p-4 space-y-3 border border-sky-500/25">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="text-slate-400">ژمارەی چالاککردن (FIB)</span>
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-white font-mono">07508632803</span>
+            <button onclick="copyText('07508632803')" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 hover:bg-slate-700">کۆپی</button>
+          </div>
         </div>
-
-        <!-- Amount & Lock Status -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="bg-navy-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-            <span class="text-xs text-slate-400" data-i18n="fibAmountLabel">بڕی FIB</span>
-            <span class="text-xs sm:text-sm font-extrabold text-emerald-400" dir="ltr">5,000 IQD</span>
-          </div>
-          <div class="bg-navy-900/90 border border-slate-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-            <span class="text-xs text-slate-400" data-i18n="statusLabel">دۆخ</span>
-            <span id="lock-status-badge" class="text-xs font-bold text-emerald-400 flex items-center gap-1">
-              🔓 پێشبینییەکان کراوە
-            </span>
-          </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="text-slate-400">بڕی FIB</span>
+          <span class="font-bold text-amber-300">5,000 IQD</span>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between">
+          <span class="text-slate-400">دۆخی پێشبینییەکان</span>
+          <span id="lockStatusBadge" class="font-bold text-emerald-300">🔓 کراوەیە</span>
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="space-y-2 pt-1">
-        <button onclick="requestFibCode()" class="w-full py-3 px-4 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-white font-bold text-sm shadow-lg shadow-sky-500/20 transition flex items-center justify-center gap-2">
-          <span>١. وەرگرتنی کۆد بە FIB (5,000 IQD)</span>
+      <button onclick="showFibInfo()" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+        ١. وەرگرتنی کۆد بە FIB (5,000 IQD)
+      </button>
+
+      <div class="flex gap-2">
+        <input id="activationCodeInput" type="text" placeholder="کۆدی چالاککردن لێرە بنووسە..."
+          class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400" />
+        <button onclick="unlockWithCode()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm">
+          ٢. کردنەوە
         </button>
-
-        <div class="flex gap-2">
-          <input id="activation-code-input" type="text" placeholder="...کۆدی چالاککردن لێرە بنووسە (نموونە: KP-2026-VIP)" class="flex-1 bg-navy-950 border border-slate-700/80 focus:border-emerald-400 focus:outline-none rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder:text-slate-500 text-center font-mono" />
-          <button onclick="verifyActivationCode()" class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-navy-950 font-extrabold text-xs sm:text-sm transition shrink-0">
-            ٢. کردنەوە
-          </button>
-        </div>
-
-        <!-- Quick Toggle Lock/Unlock for Instant Preview -->
-        <div class="flex items-center justify-between pt-1 px-1">
-          <p id="activation-helper-text" class="text-[11px] text-emerald-400/90">
-            کۆدی چالاککردن لەسەر ئەم ئامێرە چالاکە و هەموو مۆدێلەکان کراوەن.
-          </p>
-          <button onclick="toggleDemoLock()" id="demo-lock-btn" class="text-[11px] underline text-slate-400 hover:text-white shrink-0 mr-2">
-            تاقیکردنەوەی قفڵ
-          </button>
-        </div>
       </div>
-    </section>
 
-    <!-- 3. MAIN NAVIGATION TABS (Matches Screenshot + Improvements) -->
-    <nav class="glass-card rounded-3xl p-2 grid grid-cols-3 sm:grid-cols-6 gap-1.5">
-      <button onclick="switchMainTab('predictions')" data-tab="predictions" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 bg-sky-500/20 border border-sky-400/60 text-sky-300 transition">
-        <span>🤖</span>
-        <span>پێشبینی و AI</span>
-      </button>
-      <button onclick="switchMainTab('stats')" data-tab="stats" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition">
-        <span>📊</span>
-        <span>ئامار و PRO</span>
-      </button>
-      <button onclick="switchMainTab('montecarlo')" data-tab="montecarlo" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition">
-        <span>🎲</span>
-        <span>Monte Carlo</span>
-      </button>
-      <button onclick="switchMainTab('history')" data-tab="history" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition">
-        <span>📜</span>
-        <span>مێژوو (85%)</span>
-      </button>
-      <button onclick="switchMainTab('story')" data-tab="story" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition">
-        <span>📲</span>
-        <span>ستۆری/تێلێگرام</span>
-      </button>
-      <button onclick="switchMainTab('admin')" data-tab="admin" class="main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition">
-        <span>⚙️</span>
-        <span>بەڕێوەبەر</span>
-      </button>
-    </nav>
+      <div class="flex items-center justify-between text-[11px] text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-xl px-3 py-2">
+        <span id="activationInfoText">کۆدی چالاککردن چالاک کراوە و هەموو پێشبینییەکانی 4-Model AI و Monte Carlo کراوەن.</span>
+        <button onclick="lockApp()" class="text-rose-300 hover:underline font-semibold shrink-0 mr-2">تاقیکردنەوەی قفڵ</button>
+      </div>
+    </div>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: PREDICTIONS & AI (DEFAULT ACTIVE VIEW)                         -->
-    <!-- ===================================================================== -->
-    <main id="tab-predictions" class="space-y-4">
+    <!-- Main Navigation Tabs -->
+    <div class="glass-card rounded-2xl p-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs font-bold">
+      <button data-tab="predictions" class="nav-tab py-2.5 px-2 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/40">🤖 پێشبینی و AI</button>
+      <button data-tab="stats" class="nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800">📊 ئامار و PRO</button>
+      <button data-tab="montecarlo" class="nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800">🎲 Monte Carlo</button>
+      <button data-tab="history" class="nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800">📜 مێژوو (85%)</button>
+      <button data-tab="share" class="nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800">📣 ستۆری/تێلێگرام</button>
+      <button data-tab="admin" class="nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800">⚙️ بەڕێوەبەر</button>
+    </div>
 
-      <!-- Date, Quick Filters & Search Card -->
-      <section class="glass-card rounded-3xl p-4 space-y-3">
+    <!-- TAB 1: PREDICTIONS & AI -->
+    <section id="tab-predictions" class="tab-panel space-y-4">
+      <!-- Filters Card -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <label class="text-xs font-bold text-slate-300">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</label>
-          <span id="matches-count-pill" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full">
-            ٨ یاریی هەڵبژێردراو
-          </span>
+          <span class="text-xs font-bold text-slate-300">بەرواری ڕۆژ (تەنها یەک ڕۆژ):</span>
+          <span id="matchCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">0 یاری</span>
         </div>
 
-        <!-- Date Buttons -->
-        <div class="grid grid-cols-3 gap-2">
-          <button onclick="setDayFilter('today')" data-day="today" class="day-filter-btn py-2.5 px-2 rounded-2xl text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition">
-            ئەڤرۆ / ئەمڕۆ
-          </button>
-          <button onclick="setDayFilter('tomorrow')" data-day="tomorrow" class="day-filter-btn py-2.5 px-2 rounded-2xl text-xs font-bold bg-navy-900 border border-slate-700/70 text-slate-300 hover:border-slate-500 transition">
-            سبەهی / سبەی
-          </button>
-          <button onclick="setDayFilter('week')" data-day="week" class="day-filter-btn py-2.5 px-2 rounded-2xl text-xs font-bold bg-navy-900 border border-slate-700/70 text-slate-300 hover:border-slate-500 transition">
-            خشتەی ٧ ڕۆژ
-          </button>
+        <div class="grid grid-cols-3 gap-2 text-xs font-bold">
+          <button onclick="setDayFilter('today')" id="btnDayToday" class="py-2 rounded-xl bg-sky-500 text-slate-950">ئەڤڕۆ / ئەمرۆ</button>
+          <button onclick="setDayFilter('tomorrow')" id="btnDayTomorrow" class="py-2 rounded-xl bg-slate-800 text-slate-300">سبەهی / سبەی</button>
+          <button onclick="setDayFilter('week')" id="btnDayWeek" class="py-2 rounded-xl bg-slate-800 text-slate-300">خشتەی 7 ڕۆژ</button>
         </div>
 
-        <!-- NEW: Fast Smart Filter Pills (Requested Improvement #1) -->
-        <div class="space-y-1.5 pt-1">
-          <span class="text-[11px] font-semibold text-slate-400 block">فلتەری خێرا بۆ دۆزینەوەی یاری:</span>
-          <div class="flex flex-wrap gap-1.5">
-            <button onclick="setQuickFilter('all')" data-qfilter="all" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-navy-950 transition">
-              🌍 هەموو یارییەکان
-            </button>
-            <button onclick="setQuickFilter('top_leagues')" data-qfilter="top_leagues" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 border border-slate-700 text-slate-300 hover:text-white transition">
-              🏆 تەنها خولە گەورەکان
-            </button>
-            <button onclick="setQuickFilter('next_3h')" data-qfilter="next_3h" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 border border-slate-700 text-slate-300 hover:text-white transition">
-              ⏳ لە ماوەی ٣ کاتژمێری داهاتوودا
-            </button>
+        <div class="space-y-1.5">
+          <span class="text-xs text-slate-400 font-semibold">فلتەری خێرا بۆ دۆزینەوەی یاری:</span>
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <button onclick="setQuickFilter('all')" id="qf-all" class="qf-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950">🌍 هەموو یارییەکان</button>
+            <button onclick="setQuickFilter('top')" id="qf-top" class="qf-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200">🏆 تەنها خولە گەورەکان</button>
+            <button onclick="setQuickFilter('soon')" id="qf-soon" class="qf-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200">⏳ لە ماوەی 3 کاتژمێری داهاتوودا</button>
           </div>
         </div>
 
-        <!-- League Select & Uniform Bilingual Search -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-          <select id="league-select" onchange="renderMatches()" class="bg-navy-900 border border-slate-700/80 rounded-2xl px-3 py-2.5 text-xs font-semibold text-white focus:outline-none focus:border-sky-400">
-            <option value="all">🌍 هەموو خولەکانی ئەم ڕۆژە</option>
-            <option value="Premier League">🏴󠁧󠁢󠁥󠁮󠁧󠁿 پریمەرلیگ (ئینگلتەرا)</option>
-            <option value="La Liga">🇪🇸 لالیگا (ئیسپانیا)</option>
-            <option value="Serie A">🇮🇹 سێریا ئەی (ئیتاڵیا)</option>
-            <option value="Bundesliga">🇩🇪 بۆندسلیگا (ئەڵمانیا)</option>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <select id="leagueSelect" onchange="renderMatches()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white">
+            <option value="all">هەموو خولەکان</option>
           </select>
-
-          <div class="flex gap-1.5">
-            <input id="team-search-input" oninput="renderMatches()" type="text" placeholder="گەڕان (کوردی یان English)..." class="flex-1 bg-navy-900 border border-slate-700/80 rounded-2xl px-3 py-2.5 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-400" />
-            <button onclick="clearSearch()" class="px-3 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
-              پاککردنەوە
-            </button>
+          <div class="flex gap-2">
+            <input id="searchInput" oninput="renderMatches()" type="text" placeholder="گەڕان (کوردی یان English)..."
+              class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-white" />
+            <button onclick="clearFilters()" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700">پاککردنەوە</button>
           </div>
         </div>
-      </section>
+      </div>
 
-      <!-- Uniform Match List Container -->
-      <section class="glass-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
-          <h2 class="text-sm font-extrabold text-white flex items-center gap-1.5">
-            <span>🏆</span>
-            <span>ڕیزبەندکرنا یاریێن ڕۆژێ (کلیک لەسەر یارییەک بکە)</span>
-          </h2>
-          <span class="text-[11px] text-sky-400 font-semibold">کاتی هەولێر/بەغدا</span>
+      <!-- Daily Match List -->
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-amber-300">🏆 ڕیزبەندکرنا یارییێن ڕۆژێ (کلیک لەسەر یارییەک بکە)</h2>
+          <span class="text-[11px] text-slate-400">کاتی هەولێر/بەغدا</span>
         </div>
+        <div id="matchesList" class="space-y-2.5"></div>
+      </div>
 
-        <div id="matches-list-container" class="space-y-3">
-          <!-- Dynamically populated uniform match cards -->
-        </div>
-      </section>
+      <!-- Selected Match Deep Analysis -->
+      <div id="matchDetailCard" class="glass-card rounded-2xl p-4 space-y-4 border border-emerald-500/30"></div>
+    </section>
 
-      <!-- =================================================================== -->
-      <!-- SELECTED MATCH DEEP ANALYSIS PANEL (UX/UI OVERHAUL)                 -->
-      <!-- =================================================================== -->
-      <section id="selected-match-analysis" class="space-y-4">
-        <!-- Populated dynamically when a match is clicked -->
-      </section>
-
-    </main>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 2: STATS & PRO MAX (DEEP PROBABILITIES WITH CLEAR EXPLANATIONS)   -->
-    <!-- ===================================================================== -->
-    <section id="tab-stats" class="hidden space-y-4">
-      <div class="glass-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-white">📊 ئاماری ورد و ڕێژەی ئەگەرەکان (PRO MAX)</h2>
-          <span id="stats-match-label" class="text-xs font-bold text-sky-400">Brentford vs Fulham</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          لەم بەشەدا جیاوازی نێوان <strong class="text-emerald-400">ڕێژەی ئەگەری ڕوودان (Probability)</strong> و <strong class="text-sky-400">ڕێژەی هاوڕایی مۆدێلەکان (Consensus)</strong> بە ڕوونی دیاریکراوە تا تووشی تێکەڵبوون نەبیت.
-        </p>
-        <div id="pro-stats-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          <!-- Populated dynamically -->
-        </div>
+    <!-- TAB 2: STATS & PRO -->
+    <section id="tab-stats" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-sky-300">📊 ئاماری پێشکەوتوو و شیکاری PRO</h2>
+        <p class="text-xs text-slate-300">کۆی گۆڵی چاوەڕوانکراو (xG)، کۆرنەر و کارتی زەرد بۆ یاریی هەڵبژێردراو:</p>
+        <div id="statsContent" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs"></div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: MONTE CARLO 10K SIMULATION                                     -->
-    <!-- ===================================================================== -->
-    <section id="tab-montecarlo" class="hidden space-y-4">
-      <div class="glass-card rounded-3xl p-4 space-y-4">
+    <!-- TAB 3: MONTE CARLO -->
+    <section id="tab-montecarlo" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-emerald-300">🎲 تاقیکردنەوەی Monte Carlo (10,000 Simulation)</h2>
+        <p class="text-xs text-slate-300">ئەگەری بردنەوە، یەکسانبوون و دۆڕان بەپێی 10,000 جار لاساییکردنەوە:</p>
+        <div id="mcContent" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: HISTORY & WIN RATE -->
+    <section id="tab-history" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-extrabold text-white">🎲 تاقیکردنەوەی Monte Carlo (10,000 جار)</h2>
-            <p class="text-xs text-slate-400 mt-0.5">دووبارەکردنەوەی یارییەکە ١٠,٠٠٠ جار بە پێی هێزی هێرشبردن و بەرگری (xG)</p>
+          <h2 class="text-base font-extrabold text-amber-300">📜 مێژووی پێشبینییەکان و ڕێژەی سەرکەوتن</h2>
+          <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300">Win Rate: 85% (17/20)</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+            <div class="text-slate-400">کۆی پێشبینی</div>
+            <div class="text-lg font-extrabold text-white mt-0.5">20</div>
           </div>
-          <button onclick="rerunMonteCarlo()" class="px-3 py-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-500/30 transition">
-            🔄 دووبارەکردنەوە
+          <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+            <div class="text-slate-400">سەرکەوتوو</div>
+            <div class="text-lg font-extrabold text-emerald-400 mt-0.5">17</div>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+            <div class="text-slate-400">ڕێژەی سەرکەوتن</div>
+            <div class="text-lg font-extrabold text-sky-400 mt-0.5">85%</div>
+          </div>
+        </div>
+        <div id="historyList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STORY / TELEGRAM GENERATOR -->
+    <section id="tab-share" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-extrabold text-sky-300">📣 پوختەی خێرا بۆ ستۆری و تێلێگرام</h2>
+          <button onclick="copyShareText()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+            کۆپی کردنی دەق
           </button>
         </div>
-
-        <div id="montecarlo-content" class="space-y-3">
-          <!-- Populated dynamically -->
-        </div>
+        <p class="text-xs text-slate-400">دەقێکی ڕێکخراو لە باشترین بژاردەکانی ڕۆژ بۆ بڵاوکردنەوە لە تێلێگرام، ئینستاگرام یان واتسئەپ:</p>
+        <textarea id="shareTextArea" rows="10" readonly
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs text-slate-100 leading-relaxed"></textarea>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 4: TRACK RECORD / WIN RATE HISTORY (مێژوو و ڕێژەی سەرکەوتن)       -->
-    <!-- ===================================================================== -->
-    <section id="tab-history" class="hidden space-y-4">
-      <!-- Real Win-Rate Summary Card (Requested Improvement #3) -->
-      <div class="glass-card rounded-3xl p-4 border-emerald-500/40 emerald-glow space-y-3">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            ✅ تۆماری ڕاستەقینە (Track Record)
-          </span>
-          <span class="text-xs text-slate-400">نوێکراوەتەوە ئەمڕۆ</span>
-        </div>
-
-        <div class="bg-navy-900/90 border border-emerald-500/30 rounded-2xl p-4 text-center space-y-1">
-          <p class="text-xs text-slate-300">ڕێژەی سەرکەوتنی پێشبینییە سەلامەتەکان</p>
-          <div class="text-3xl font-extrabold text-emerald-400">85%</div>
-          <p class="text-xs sm:text-sm font-bold text-white">
-            ١٧ سەرکەوتوو لە کۆی ٢٠ پێشبینی ڕابردوو
-          </p>
-          <p class="text-[11px] text-slate-400 pt-1">
-            تەنها ئەو بژاردە سەلامەتانە هەژمار کراون کە لە کارتی «باشترین بژاردەی ڕۆژ» بڵاوکراونەتەوە.
-          </p>
-        </div>
-
-        <!-- Past Verified Matches List -->
-        <div class="space-y-2 pt-1" id="history-list-container">
-          <!-- Populated dynamically -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 5: ONE-CLICK STORY / TELEGRAM GENERATOR (ستۆری و تێلێگرام)         -->
-    <!-- ===================================================================== -->
-    <section id="tab-story" class="hidden space-y-4">
-      <div class="glass-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-base font-extrabold text-white">📲 پوختەی پێشبینییەکانی ڕۆژ بۆ ستۆری و تێلێگرام</h2>
-            <p class="text-xs text-slate-400 mt-0.5">بە یەک کلیک دەقێکی ڕێکخراو و ئامادە کۆپی بکە بۆ بڵاوکردنەوە لە کەناڵ و ستۆری</p>
-          </div>
-        </div>
-
+    <!-- TAB 6: ADMIN (JSON + FIB CODE GENERATOR) -->
+    <section id="tab-admin" class="tab-panel hidden space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-amber-300">⚙️ بەڕێوەبەر — دروستکردنی خێرای کۆدی FIB</h2>
         <div class="flex gap-2">
-          <button onclick="generateSocialPost('telegram')" class="flex-1 py-2.5 px-3 rounded-2xl bg-sky-500/20 border border-sky-400/50 text-sky-300 text-xs font-bold">
-            ✈️ فۆرماتی تێلێگرام (درێژ)
+          <button onclick="generateFibCode()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs">
+            دروستکردنی کۆدی نوێ (5,000 IQD)
           </button>
-          <button onclick="generateSocialPost('story')" class="flex-1 py-2.5 px-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-bold">
-            📸 فۆرماتی ستۆری (کورت)
-          </button>
-        </div>
-
-        <textarea id="social-post-output" rows="11" readonly class="w-full bg-navy-950 border border-slate-700/80 rounded-2xl p-3.5 text-xs sm:text-sm text-slate-100 leading-relaxed focus:outline-none"></textarea>
-
-        <button onclick="copySocialPost()" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-navy-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 transition">
-          📋 کۆپیکردنی هەموو دەقەکە بە یەک کلیک
-        </button>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- TAB 6: ADMIN & AUTOMATION PANEL (بەڕێوەبەر - JSON + FIB GENERATOR)    -->
-    <!-- ===================================================================== -->
-    <section id="tab-admin" class="hidden space-y-4">
-      <!-- Fast FIB Activation Code Generator -->
-      <div class="glass-card rounded-3xl p-4 space-y-3">
-        <h2 class="text-base font-extrabold text-white">🔑 دروستکەری خێرای کۆدی FIB (5,000 IQD)</h2>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          کۆدەکان بە پێی بەرواری ئەمڕۆ دروست دەبن و کاتێک بەکارهێنەر لەسەر مۆبایلەکەی دەینووسێت، بە ئامێرەکەیەوە دەبەسترێتەوە تا بە شێوەی هەڕەمەکی بڵاو نەبێتەوە.
-        </p>
-
-        <div class="flex gap-2">
-          <input id="admin-customer-phone" type="text" placeholder="ژمارەی مۆبایلی کڕیار (ئارەزوومەندانە)..." class="flex-1 bg-navy-950 border border-slate-700 rounded-2xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-sky-400" />
-          <button onclick="generateFibCodeForCustomer()" class="px-4 py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-bold text-xs shrink-0">
-            دروستکردنی کۆد
-          </button>
-        </div>
-
-        <div id="generated-code-box" class="bg-navy-900 border border-emerald-500/40 rounded-2xl p-3 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] text-slate-400 block">کۆدی ئامادەکراوی ئەمڕۆ:</span>
-            <span id="generated-code-value" class="text-sm font-extrabold font-mono text-emerald-400" dir="ltr">KP-20261212-PRO</span>
-          </div>
-          <button onclick="copyGeneratedCode()" class="px-3 py-2 rounded-xl bg-emerald-500 text-navy-950 font-extrabold text-xs">
+          <button id="copyGeneratedCodeBtn" onclick="copyGeneratedCode()" class="px-4 py-2 rounded-xl bg-slate-800 text-emerald-300 font-bold text-xs">
             کۆپی کۆد
           </button>
         </div>
+        <div id="generatedCodeBox" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300">
+          KP-20261212-108E
+        </div>
       </div>
 
-      <!-- One-Click AI JSON Automation (Requested Improvement #2) -->
-      <div class="glass-card rounded-3xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-extrabold text-white">⚡ ئۆتۆماتیککردنی پێشبینییەکان (JSON)</h2>
-          <span class="text-[11px] bg-sky-500/20 text-sky-300 px-2 py-0.5 rounded-lg">بۆ ٥-٨ یاری سەرەکی</span>
-        </div>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          لەبری ئەوەی یەکە یەکە بە دەست داتاکان بنووسیت، سەرەتا <strong class="text-white">Prompt-ی ستاندارد</strong> کۆپی بکە و بیدە بە AI، پاشان وەڵامە JSONـەکە لێرە دابنێ تا یارییەکان خۆکارانە زیاد ببن.
-        </p>
-
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <h2 class="text-base font-extrabold text-emerald-300">📥 زیادکردنی یاری بە فۆرماتی JSON</h2>
+        <p class="text-xs text-slate-400">دەتوانیت لیستی یارییەکان بە JSON لێرە دابنێیت و یەکسەر زیاد ببن بۆ خشتەکە:</p>
+        <textarea id="jsonAdminInput" rows="6"
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-100"></textarea>
         <div class="flex gap-2">
-          <button onclick="copyStandardAiPrompt()" class="flex-1 py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-sky-300">
-            ١. کۆپیکردنی Prompt-ی ستاندارد
+          <button onclick="importJsonMatches()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs">
+            زیادکردنی یارییەکان
           </button>
-          <button onclick="loadSampleJsonBatch()" class="flex-1 py-2.5 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-emerald-300">
-            ٢. دانانی نموونەی JSON
+          <button onclick="resetDefaultMatches()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs">
+            گەڕانەوە بۆ داتای بنەڕەتی
           </button>
         </div>
-
-        <textarea id="admin-json-input" rows="5" placeholder='[{"homeKu":"بەرشەلۆنە","homeEn":"Barcelona","awayKu":"ڕیاڵ بیتیس","awayEn":"Real Betis","league":"La Liga","time":"20:30","safePick":"سەروو 1.5 گۆڵ","safeProb":91,"consensus":78,"xgHome":2.15,"xgAway":1.05,"corners":10.4,"cards":4.1}]' class="w-full bg-navy-950 border border-slate-700 rounded-2xl p-3 text-xs font-mono text-emerald-200 focus:outline-none focus:border-emerald-400" dir="ltr"></textarea>
-
-        <button onclick="importMatchesFromJson()" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-sm transition">
-          🚀 زیادکردنی خێرای یارییەکان بۆ ناو سایتەکە
-        </button>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- 7. RESPONSIBLE USE SECTION (بەکارهێنانی بەرپرسانە)                     -->
-    <!-- ===================================================================== -->
-    <footer class="glass-card rounded-3xl p-4 border-amber-500/30 space-y-2">
-      <div class="flex items-center gap-2 text-amber-400 font-extrabold text-xs sm:text-sm">
-        <span>🛡️</span>
-        <span>بەکارهێنانی بەرپرسانە و ڕێنمایی گرنگ</span>
-      </div>
+    <!-- Responsible Usage Footer -->
+    <div class="glass-card rounded-2xl p-4 space-y-2 border border-amber-500/20">
+      <h3 class="text-xs sm:text-sm font-extrabold text-amber-300">🛡️ بەکارهێنانی بەرپرسانە و ڕێنمایی گرنگ</h3>
       <p class="text-xs text-slate-300 leading-relaxed">
-        هەموو شیکارییەکانی <strong>KurdPredict AI PRO MAX</strong> لەسەر بنەمای ئاماری ماتماتیکی (Poisson / Monte Carlo) و زیرەکی دەستکرد دروست دەکرێن بۆ مەبەستی زانیاری و شیکردنەوەی وەرزشی. <strong>هیچ پێشبینییەک ١٠٠% مسۆگەر نییە.</strong> تکایە بە ژیری و سنووردارکردنی بڕ (Bankroll Management) مامەڵە بکە و هەرگیز بڕێک بەکارمەهێنە کە توانای لەدەستدانیت نەبێت.
+        هەموو شیکارییەکانی KurdPredict AI PRO MAX لەسەر بنەمای ئاماری ماتماتیکی (Poisson / Monte Carlo) و زیرەکی دەستکرد دروست دەکرێن بۆ مەبەستی زانیاری و شیکردنەوەی وەرزشی. هیچ پێشبینییەک ١٠٠% مسۆگەر نییە. تکایە بە ژیری و سنووردارکردنی بڕ (Bankroll Management) مامەڵە بکە و هەرگیز بڕێک بەکارمەهێنە کە توانای لەدەستدانیت نەبێت.
       </p>
-      <div class="pt-1 flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80">
-        <span>KurdPredict AI PRO MAX v3.0</span>
+      <div class="pt-2 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
         <span>Asia/Baghdad • PWA Ready</span>
+        <span>KurdPredict AI PRO MAX v3.1</span>
       </div>
-    </footer>
+    </div>
 
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- JAVASCRIPT LOGIC: STATE, UNIFORM CLUBS, UX OVERHAUL, ADMIN & PERSISTENCE -->
-  <!-- ======================================================================= -->
   <script>
-    // 1. Standardized Club Dictionary (Uniform Bilingual Names + Clean SVG Crests)
-    const CLUB_REGISTRY = {
-      'Brentford': { ku: 'برێنتفۆرد', en: 'Brentford', code: 'BRE', color1: '#e11d48', color2: '#ffffff' },
-      'Fulham': { ku: 'فولهام', en: 'Fulham', code: 'FUL', color1: '#0f172a', color2: '#f8fafc' },
-      'Newcastle': { ku: 'نیوکاسڵ یونایتد', en: 'Newcastle United', code: 'NEW', color1: '#18181b', color2: '#e4e4e7' },
-      'Ipswich': { ku: 'ئیپسویچ تاون', en: 'Ipswich Town', code: 'IPS', color1: '#2563eb', color2: '#ffffff' },
-      'Leeds': { ku: 'لیدز یونایتد', en: 'Leeds United', code: 'LEE', color1: '#eab308', color2: '#1d4ed8' },
-      'Liverpool': { ku: 'لیڤەرپوول', en: 'Liverpool', code: 'LIV', color1: '#dc2626', color2: '#fef08a' },
-      'Chelsea': { ku: 'چێڵسی', en: 'Chelsea', code: 'CHE', color1: '#1d4ed8', color2: '#93c5fd' },
-      'ManCity': { ku: 'مانچستەر سیتی', en: 'Manchester City', code: 'MCI', color1: '#38bdf8', color2: '#ffffff' },
-      'Alaves': { ku: 'ئالاڤێس', en: 'Deportivo Alavés', code: 'ALA', color1: '#1d4ed8', color2: '#ffffff' },
-      'Levante': { ku: 'لیڤانتی', en: 'Levante UD', code: 'LEV', color1: '#991b1b', color2: '#1e3a8a' },
-      'Rayo': { ku: 'ڕایۆ ڤاییکانۆ', en: 'Rayo Vallecano', code: 'RAY', color1: '#ffffff', color2: '#ef4444' },
-      'Villarreal': { ku: 'ڤیاڕیاڵ', en: 'Villarreal CF', code: 'VIL', color1: '#facc15', color2: '#1e3a8a' },
-      'Barcelona': { ku: 'بەرشەلۆنە', en: 'FC Barcelona', code: 'BAR', color1: '#1e3a8a', color2: '#b91c1c' },
-      'Malaga': { ku: 'مەلەگا', en: 'Málaga CF', code: 'MAL', color1: '#0284c7', color2: '#ffffff' },
-      'Venezia': { ku: 'ڤینیزیا', en: 'Venezia FC', code: 'VEN', color1: '#047857', color2: '#f97316' },
-      'Cagliari': { ku: 'کالیاری', en: 'Cagliari', code: 'CAG', color1: '#991b1b', color2: '#1e40af' }
+    // Official ESPN Club IDs for instant & reliable real logos
+    const TEAM_ESPN_IDS = {
+      // Premier League
+      'arsenal': '359',
+      'aston villa': '362',
+      'bournemouth': '349',
+      'brentford': '337',
+      'brighton': '331',
+      'chelsea': '363',
+      'crystal palace': '384',
+      'everton': '368',
+      'fulham': '370',
+      'ipswich town': '373',
+      'ipswich': '373',
+      'leeds united': '357',
+      'leeds': '357',
+      'leicester city': '375',
+      'liverpool': '364',
+      'manchester city': '382',
+      'man city': '382',
+      'manchester united': '360',
+      'man utd': '360',
+      'newcastle united': '361',
+      'newcastle': '361',
+      'nottingham forest': '393',
+      'southampton': '376',
+      'tottenham hotspur': '367',
+      'tottenham': '367',
+      'west ham united': '371',
+      'west ham': '371',
+      'wolves': '380',
+      // La Liga
+      'barcelona': '83',
+      'fc barcelona': '83',
+      'real madrid': '86',
+      'atletico madrid': '1068',
+      'villarreal': '102',
+      'villarreal cf': '102',
+      'rayo vallecano': '101',
+      'real betis': '244',
+      'real sociedad': '89',
+      'athletic club': '93',
+      'athletic bilbao': '93',
+      'sevilla': '243',
+      'valencia': '94',
+      'alaves': '96',
+      'deportivo alaves': '96',
+      'levante': '1538',
+      'malaga': '100',
+      'malaga cf': '100',
+      'racing santander': '109',
+      'celta vigo': '85',
+      'getafe': '106',
+      'osasuna': '97',
+      'girona': '9812',
+      // Serie A
+      'inter milan': '110',
+      'inter': '110',
+      'ac milan': '103',
+      'milan': '103',
+      'juventus': '111',
+      'napoli': '114',
+      'roma': '104',
+      'as roma': '104',
+      'lazio': '112',
+      'atalanta': '105',
+      'fiorentina': '109',
+      'bologna': '107',
+      'venezia': '118',
+      'cagliari': '2925',
+      'torino': '239',
+      'udinese': '118',
+      'genoa': '3263',
+      // Bundesliga
+      'bayern munich': '132',
+      'borussia dortmund': '124',
+      'bayer leverkusen': '131',
+      'rb leipzig': '11420',
+      'stuttgart': '134',
+      'eintracht frankfurt': '125',
+      // Ligue 1 & Others
+      'paris saint-germain': '160',
+      'psg': '160',
+      'marseille': '176',
+      'monaco': '174',
+      'lyon': '167',
+      'lille': '166'
     };
 
-    // Helper: Generate Uniform SVG Shield Badge for Any Team
-    function getTeamCrestSVG(clubKey, fallbackCode = 'CLB') {
-      const club = CLUB_REGISTRY[clubKey] || { code: fallbackCode, color1: '#0ea5e9', color2: '#10b981' };
+    const KURDISH_TO_ENGLISH_KEY = {
+      'بەرشەلۆنە': 'barcelona',
+      'بەڕشەلۆنە': 'barcelona',
+      'ڕیاڵ مەدرید': 'real madrid',
+      'ریال مەدرید': 'real madrid',
+      'ڤیاڕیاڵ': 'villarreal',
+      'فیاریال': 'villarreal',
+      'ڕایۆ ڤاییکانۆ': 'rayo vallecano',
+      'رایۆ ڤاییکانۆ': 'rayo vallecano',
+      'مەلەگا': 'malaga',
+      'لیڤەرپوول': 'liverpool',
+      'لیڤەربوول': 'liverpool',
+      'مانچستەر سیتی': 'manchester city',
+      'مانچستەر یونایتد': 'manchester united',
+      'چێڵسی': 'chelsea',
+      'ئارسناڵ': 'arsenal',
+      'تۆتنهام': 'tottenham',
+      'نیوکاسڵ': 'newcastle',
+      'برێنتفۆرد': 'brentford',
+      'فولهام': 'fulham',
+      'ئەتلەتیکۆ مەدرید': 'atletico madrid',
+      'ئینتەر میلان': 'inter milan',
+      'ئەی سی میلان': 'ac milan',
+      'یوڤێنتۆس': 'juventus',
+      'ناپۆلی': 'napoli',
+      'بایرن میونشن': 'bayern munich',
+      'دۆرتمۆند': 'borussia dortmund'
+    };
+
+    function getTeamLogoUrl(teamEn, teamKu) {
+      const kuClean = (teamKu || '').trim();
+      if (KURDISH_TO_ENGLISH_KEY[kuClean]) {
+        const id = TEAM_ESPN_IDS[KURDISH_TO_ENGLISH_KEY[kuClean]];
+        if (id) return `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+      }
+      const enClean = (teamEn || '').toLowerCase().trim();
+      if (TEAM_ESPN_IDS[enClean]) {
+        return `https://a.espncdn.com/i/teamlogos/soccer/500/${TEAM_ESPN_IDS[enClean]}.png`;
+      }
+      for (const [key, id] of Object.entries(TEAM_ESPN_IDS)) {
+        if (enClean.includes(key) || key.includes(enClean)) {
+          return `https://a.espncdn.com/i/teamlogos/soccer/500/${id}.png`;
+        }
+      }
+      return '';
+    }
+
+    function getShortCode(name) {
+      const clean = (name || 'FC').replace(/[^A-Za-z0-9\s]/g, '').trim();
+      if (!clean) return 'KP';
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return clean.slice(0, 3).toUpperCase();
+    }
+
+    function renderTeamBadge(teamEn, teamKu, size = 'md') {
+      const url = getTeamLogoUrl(teamEn, teamKu);
+      const code = getShortCode(teamEn || teamKu);
+      const dims = size === 'lg' ? 'w-14 h-14' : 'w-10 h-10';
+      const textSz = size === 'lg' ? 'text-xs' : 'text-[10px]';
+
+      if (url) {
+        return `
+          <div class="${dims} rounded-2xl bg-slate-900/95 border border-slate-700/80 p-1.5 flex items-center justify-center shrink-0 shadow">
+            <img src="${url}" alt="${teamEn}" loading="lazy"
+              class="w-full h-full object-contain"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="w-full h-full rounded-xl bg-sky-500/20 text-sky-200 font-extrabold ${textSz} items-center justify-center">${code}</div>
+          </div>
+        `;
+      }
       return `
-        <svg class="w-9 h-9 shrink-0 drop-shadow" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M20 3L34 8.5V19.5C34 28.2 28.1 35.1 20 37.5C11.9 35.1 6 28.2 6 19.5V8.5L20 3Z" fill="${club.color1}" stroke="#475569" stroke-width="1.5"/>
-          <path d="M20 3V37.5C28.1 35.1 34 28.2 34 19.5V8.5L20 3Z" fill="${club.color2}" fill-opacity="0.18"/>
-          <text x="20" y="23.5" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="Inter, sans-serif" style="text-shadow: 0 1px 2px rgba(0,0,0,0.85);">${club.code}</text>
-        </svg>
+        <div class="${dims} rounded-2xl bg-gradient-to-br from-sky-500/25 to-emerald-500/20 border border-sky-400/30 text-sky-200 font-extrabold ${textSz} flex items-center justify-center shrink-0">
+          ${code}
+        </div>
       `;
     }
 
-    // 2. Curated Top Matches Dataset (8 High-Value Key Matches)
-    let MATCHES_DATA = [
+    // Matches Data
+    const DEFAULT_MATCHES = [
       {
-        id: 'm1',
-        day: 'today',
-        league: 'Premier League',
-        leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
-        isTopLeague: true,
-        hoursFromNow: 1,
-        time: '18:00',
-        status: 'Scheduled',
-        homeKey: 'Brentford',
-        awayKey: 'Fulham',
-        homeStyle: 'تۆپڕاگرتن و کۆنترۆڵ',
-        awayStyle: 'هێرشبەری بڵند',
-        safePickTitle: 'سەروو 1.5 گۆڵ (Over 1.5 Goals)',
-        safePickCategory: '⚽ گۆڵ (بژاردەی سەلامەت)',
-        safeProbability: 88,
-        modelConsensus: 56,
-        xgHome: 1.82,
-        xgAway: 1.85,
-        over25Prob: 71,
-        bttsProb: 71,
-        cornersEst: 11.7,
-        safeCornerPick: 'سەروو 7.5 کۆرنەر',
-        cardsEst: 3.8,
-        safeCardPick: 'سەروو 1.5 کارتی زەرد',
-        winHome: 38,
-        draw: 22,
-        winAway: 40,
-        models: {
-          'Claude': { pick: 'سەروو 1.5 گۆڵ (88%)', agreement: 57, note: 'هەردوو یانە لە ٨ یاری ڕابردوودا تێکڕای xGـیان سەروو 1.7 بووە.' },
-          'GG AI': { pick: 'سەرکەوتنی Fulham / Over 1.5 (88%)', agreement: 56, note: 'فولهام لە دەرەوەی یاریگا هێرشبەرانە یاری دەکات.' },
-          'GPT': { pick: 'xG 1.82 - 1.85 | BTTS 71%', agreement: 55, note: 'ئەگەری گۆڵکردنی هەردوو لا بەرزە بەڵام Over 1.5 سەلامەتترە.' },
-          'Gemini': { pick: 'سەلامەت: سەروو 1.5 گۆڵ (88%)', agreement: 56, note: 'کۆرنەر (11.7) و گۆڵ (Over 1.5) بەهێزترین بژاردەن.' }
-        }
-      },
-      {
-        id: 'm2',
-        day: 'today',
-        league: 'Premier League',
-        leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
-        isTopLeague: true,
-        hoursFromNow: 1,
-        time: '18:00',
-        status: 'Scheduled',
-        homeKey: 'Leeds',
-        awayKey: 'Liverpool',
-        homeStyle: 'فشاری بەرز',
-        awayStyle: 'هێرشی خێرا',
-        safePickTitle: 'سەروو 1.5 گۆڵ + سەرکەوتن یان یەکسانی لیڤەرپوول',
-        safePickCategory: '⚽ گۆڵ و ئەنجام (بژاردەی سەلامەت)',
-        safeProbability: 91,
-        modelConsensus: 74,
-        xgHome: 1.15,
-        xgAway: 2.34,
-        over25Prob: 76,
-        bttsProb: 64,
-        cornersEst: 10.9,
-        safeCornerPick: 'سەروو 8.5 کۆرنەر',
-        cardsEst: 3.4,
-        safeCardPick: 'سەروو 1.5 کارتی زەرد',
-        winHome: 19,
-        draw: 21,
-        winAway: 60,
-        models: {
-          'Claude': { pick: 'سەروو 1.5 گۆڵ (91%)', agreement: 75, note: 'لیڤەرپوول خاوەنی بەرزترین ڕێژەی دروستکردنی هەلە.' },
-          'GG AI': { pick: 'لیڤەرپوول یان یەکسانی + Over 1.5', agreement: 74, note: 'جیاوازی کوالیتی هێرشبەران زۆر ڕوونە.' },
-          'GPT': { pick: 'xG 1.15 - 2.34 | Over 2.5 (76%)', agreement: 72, note: 'یارییەکی کراوە و خێرا چاوەڕوان دەکرێت.' },
-          'Gemini': { pick: 'سەلامەت: سەروو 1.5 گۆڵ (91%)', agreement: 75, note: 'بژاردەیەکی زۆر گونجاو بۆ کۆکردنەوە.' }
-        }
-      },
-      {
-        id: 'm3',
-        day: 'today',
-        league: 'Premier League',
-        leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
-        isTopLeague: true,
-        hoursFromNow: 3,
-        time: '20:30',
-        status: 'Scheduled',
-        homeKey: 'Chelsea',
-        awayKey: 'ManCity',
-        homeStyle: 'گواستنەوەی خێرا',
-        awayStyle: 'کۆنترۆڵی تۆپ',
-        safePickTitle: 'سەروو 7.5 کۆرنەر (Over 7.5 Corners)',
-        safePickCategory: '🚩 کۆرنەر (بژاردەی سەلامەت)',
-        safeProbability: 87,
-        modelConsensus: 68,
-        xgHome: 1.58,
-        xgAway: 1.92,
-        over25Prob: 69,
-        bttsProb: 73,
-        cornersEst: 12.1,
-        safeCornerPick: 'سەروو 7.5 کۆرنەر',
-        cardsEst: 4.5,
-        safeCardPick: 'سەروو 2.5 کارتی زەرد',
-        winHome: 29,
-        draw: 25,
-        winAway: 46,
-        models: {
-          'Claude': { pick: 'سەروو 7.5 کۆرنەر (87%)', agreement: 69, note: 'هەردوو یانە لە باڵەکانەوە هێرشی زۆر دەکەن.' },
-          'GG AI': { pick: 'هەردوو تیم گۆڵ (BTTS 73%)', agreement: 67, note: 'بەرگری هەردوو یانە لە یارییە گەورەکاندا هەل دەدات.' },
-          'GPT': { pick: 'کۆرنەری مەزەندەکراو: 12.1', agreement: 68, note: 'تێکڕای کۆرنەری مانچستەر سیتی 7.2ـە بە تەنها.' },
-          'Gemini': { pick: 'سەلامەت: سەروو 7.5 کۆرنەر (87%)', agreement: 68, note: 'دوورکەوتنەوە لە ئەنجامی کۆتایی و هەڵبژاردنی کۆرنەر باشترینە.' }
-        }
-      },
-      {
-        id: 'm4',
-        day: 'today',
-        league: 'La Liga',
+        id: 'esp-vil-ray',
+        league: 'لالیگا (ئیسپانیا)',
         leagueKu: 'لالیگا (ئیسپانیا)',
         isTopLeague: true,
-        hoursFromNow: 2,
+        day: 'today',
         time: '18:15',
         status: 'Scheduled',
-        homeKey: 'Rayo',
-        awayKey: 'Villarreal',
-        homeStyle: 'هێرش لە باڵەکانەوە',
-        awayStyle: 'تەکنیکی و پاسکاری',
-        safePickTitle: 'سەروو 1.5 کارتی زەرد (Over 1.5 Cards)',
-        safePickCategory: '🟨 کارتی زەرد (بژاردەی سەلامەت)',
-        safeProbability: 90,
-        modelConsensus: 71,
-        xgHome: 1.32,
-        xgAway: 1.64,
-        over25Prob: 62,
-        bttsProb: 65,
+        homeEn: 'Villarreal CF',
+        homeKu: 'ڤیاڕیاڵ',
+        homeStyle: 'تەکنیکی و پاسکاری',
+        awayEn: 'Rayo Vallecano',
+        awayKu: 'ڕایۆ ڤاییکانۆ',
+        awayStyle: 'هێرش لە باڵەکانەوە',
+        safePick: 'سەروو 1.5 کارتی زەرد (Over 1.5 Cards)',
+        safeProb: 90,
+        consensusProb: 71,
+        xgHome: 1.64,
+        xgAway: 1.32,
         cornersEst: 9.8,
-        safeCornerPick: 'سەروو 6.5 کۆرنەر',
         cardsEst: 5.2,
-        safeCardPick: 'سەروو 2.5 کارتی زەرد',
-        winHome: 31,
-        draw: 28,
-        winAway: 41,
+        mc: { home: 41, draw: 28, away: 31 },
         models: {
-          'Claude': { pick: 'سەروو 2.5 کارتی زەرد (90%)', agreement: 72, note: 'ناوبژیوانی یارییەکە تێکڕای 5.4 کارت لە هەر یارییەکدا دەدات.' },
-          'GG AI': { pick: 'ڤیاڕیاڵ یان یەکسانی (X2)', agreement: 70, note: 'ڤیاڕیاڵ لە دەرەوەی یاریگا ئاستێکی جێگیری هەیە.' },
-          'GPT': { pick: 'کارتی مەزەندەکراو: 5.2', agreement: 71, note: 'یارییەکی پڕ لە بەرکەوتنی جەستەیی دەبێت.' },
-          'Gemini': { pick: 'سەلامەت: سەروو 1.5 کارتی زەرد', agreement: 71, note: 'بەرزترین ڕێژەی دڵنیایی ئاماری لە خولی ئیسپانیا.' }
+          Claude: { pick: 'سەروو 2.5 کارتی زەرد (90%)', conf: 72, note: 'ناوبژیوانی یارییەکە تێکڕای 5.4 کارت لە هەر یارییەکدا دەدات.' },
+          'GG AI': { pick: 'ڤیاڕیاڵ یان یەکسانی (X2)', conf: 70, note: 'پارسەنگی هێرش و بەرگری لە یاریگای خۆیدا.' },
+          GPT: { pick: 'کارتی مەزەندەکراو: 5.2', conf: 71, note: 'یارییەکی خێرا و پڕ لە بەریەککەوتن لە ناوەڕاستی یاریگادا.' },
+          Gemini: { pick: 'سەلامەت: سەروو 1.5 کارتی زەرد', conf: 71, note: 'بژاردەیەکی هاوسەنگ بەپێی ئاماری وەرزی ئەمساڵ.' }
         }
       },
       {
-        id: 'm5',
-        day: 'today',
-        league: 'La Liga',
+        id: 'esp-mal-bar',
+        league: 'لالیگا (ئیسپانیا)',
         leagueKu: 'لالیگا (ئیسپانیا)',
         isTopLeague: true,
-        hoursFromNow: 3,
+        day: 'today',
         time: '20:30',
         status: 'Scheduled',
-        homeKey: 'Barcelona',
-        awayKey: 'Malaga',
-        homeStyle: 'کۆنترۆڵ و هێرشی بەردەوام',
-        awayStyle: 'بەرگری قووڵ',
-        safePickTitle: 'سەرکەوتنی بەرشەلۆنە + سەروو 1.5 گۆڵ',
-        safePickCategory: '⚽ ئەنجام و گۆڵ (بژاردەی سەلامەت)',
-        safeProbability: 89,
-        modelConsensus: 81,
-        xgHome: 2.55,
-        xgAway: 0.72,
-        over25Prob: 74,
-        bttsProb: 44,
-        cornersEst: 10.5,
-        safeCornerPick: 'سەروو 7.5 کۆرنەر',
-        cardsEst: 3.1,
-        safeCardPick: 'سەروو 1.5 کارتی زەرد',
-        winHome: 76,
-        draw: 15,
-        winAway: 9,
+        homeEn: 'Málaga CF',
+        homeKu: 'مەلەگا',
+        homeStyle: 'بەرگری چڕ و هێرشی پێچەوانە',
+        awayEn: 'FC Barcelona',
+        awayKu: 'بەرشەلۆنە',
+        awayStyle: 'کۆنترۆڵی تۆپ و فشار بەرز',
+        safePick: 'سەروو 1.5 گۆڵ (Over 1.5 Goals)',
+        safeProb: 89,
+        consensusProb: 76,
+        xgHome: 0.92,
+        xgAway: 2.35,
+        cornersEst: 10.4,
+        cardsEst: 4.1,
+        mc: { home: 18, draw: 21, away: 61 },
         models: {
-          'Claude': { pick: 'سەرکەوتنی بەرشەلۆنە (89%)', agreement: 82, note: 'باڵادەستی تەواوی بەرشەلۆنە لە یاریگای خۆیدا.' },
-          'GG AI': { pick: 'بەرشەلۆنە + Over 1.5', agreement: 80, note: 'چاوەڕوانی لانیکەم ٢ گۆڵ لە بەرشەلۆنە دەکرێت.' },
-          'GPT': { pick: 'xG 2.55 - 0.72', agreement: 81, note: 'جیاوازی ئاماری زۆر گەورەیە.' },
-          'Gemini': { pick: 'سەلامەت: بەرشەلۆنە + Over 1.5', agreement: 81, note: 'بەرزترین هاوڕایی نێوان هەر ٤ مۆدێلەکە.' }
+          Claude: { pick: 'بەرشەلۆنە براوە / Over 1.5 (89%)', conf: 77, note: 'هێزی هێرشبەری بەرشەلۆنە دروستکردنی هەلی زۆری گۆڵ دەکات.' },
+          'GG AI': { pick: 'سەروو 2.5 گۆڵ لە یارییەکەدا', conf: 75, note: 'ئەگەری کردنەوەی یارییەکە دوای گۆڵی یەکەم زۆرە.' },
+          GPT: { pick: 'xG: 0.92 - 2.35 | کۆرنەر: 10.4', conf: 76, note: 'فشارێکی زۆر لەسەر هێڵی بەرگری یانەی میواندار.' },
+          Gemini: { pick: 'سەلامەت: سەروو 1.5 گۆڵ', conf: 76, note: 'بژاردەیەکی کەم مەترسی بەپێی شیکاری ئاماری.' }
         }
       },
       {
-        id: 'm6',
-        day: 'tomorrow',
-        league: 'Serie A',
-        leagueKu: 'سێریا ئەی (ئیتاڵیا)',
+        id: 'eng-bre-ful',
+        league: 'پریمەرلیگ (ئینگلتەرا)',
+        leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
         isTopLeague: true,
-        hoursFromNow: 24,
-        time: '17:00',
-        status: 'Tomorrow',
-        homeKey: 'Venezia',
-        awayKey: 'Cagliari',
-        homeStyle: 'هێرشی پێچەوانە',
-        awayStyle: 'تۆپە بەرزەکان',
-        safePickTitle: 'سەروو 1.5 گۆڵ (Over 1.5 Goals)',
-        safePickCategory: '⚽ گۆڵ (بژاردەی سەلامەت)',
-        safeProbability: 84,
-        modelConsensus: 63,
-        xgHome: 1.45,
-        xgAway: 1.48,
-        over25Prob: 59,
-        bttsProb: 66,
-        cornersEst: 9.6,
-        safeCornerPick: 'سەروو 6.5 کۆرنەر',
-        cardsEst: 4.3,
-        safeCardPick: 'سەروو 2.5 کارتی زەرد',
-        winHome: 35,
-        draw: 29,
-        winAway: 36,
+        day: 'today',
+        time: '18:00',
+        status: 'Scheduled',
+        homeEn: 'Brentford',
+        homeKu: 'برێنتفۆرد',
+        homeStyle: 'تۆپڕاگرتن و کۆنترۆڵ',
+        awayEn: 'Fulham',
+        awayKu: 'فولهام',
+        awayStyle: 'هێرشبەری بڵند',
+        safePick: 'سەروو 1.5 گۆڵ (Over 1.5 Goals)',
+        safeProb: 88,
+        consensusProb: 68,
+        xgHome: 1.82,
+        xgAway: 1.85,
+        cornersEst: 11.7,
+        cardsEst: 3.8,
+        mc: { home: 38, draw: 22, away: 40 },
         models: {
-          'Claude': { pick: 'سەروو 1.5 گۆڵ (84%)', agreement: 64, note: 'هەردوو یانە پێویستیان بە ٣ خاڵ هەیە.' },
-          'GG AI': { pick: 'هەردوو تیم گۆڵ (66%)', agreement: 62, note: 'هێڵی بەرگری هەردوو لا لاوازە.' },
-          'GPT': { pick: 'xG 1.45 - 1.48', agreement: 63, note: 'یارییەکی هاوسەنگ و پڕ هەل.' },
-          'Gemini': { pick: 'سەلامەت: سەروو 1.5 گۆڵ', agreement: 63, note: 'باشترین بژاردەی سبەی لە ئیتاڵیا.' }
+          Claude: { pick: 'سەروو 1.5 گۆڵ (88%)', conf: 70, note: 'هەردوو تیپ لە یارییەکانی ئەم دواییەدا گۆڵ دەکەن و لێیان دەکرێت.' },
+          'GG AI': { pick: 'Over 1.5 Goals / کۆرنەر بەرز', conf: 68, note: 'ڕێژەی کۆرنەری یارییەکە لە سەروو 10 مەزەندە دەکرێت.' },
+          GPT: { pick: 'xG: 1.82 - 1.85 | BTTS 71%', conf: 67, note: 'یارییەکی نزیک لەڕووی ئاست و هەلی گۆڵکردنەوە.' },
+          Gemini: { pick: 'سەلامەت: سەروو 1.5 گۆڵ', conf: 67, note: 'گونجاو بۆ بژاردەی پارێزراو.' }
+        }
+      },
+      {
+        id: 'eng-liv-mci',
+        league: 'پریمەرلیگ (ئینگلتەرا)',
+        leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
+        isTopLeague: true,
+        day: 'tomorrow',
+        time: '19:30',
+        status: 'Scheduled',
+        homeEn: 'Liverpool',
+        homeKu: 'لیڤەرپوول',
+        homeStyle: 'خێرایی گواستنەوە و فشار',
+        awayEn: 'Manchester City',
+        awayKu: 'مانچستەر سیتی',
+        awayStyle: 'پاسکاری ورد و کۆنترۆڵ',
+        safePick: 'هەردوو تیپ گۆڵ دەکەن (BTTS)',
+        safeProb: 84,
+        consensusProb: 74,
+        xgHome: 2.05,
+        xgAway: 1.98,
+        cornersEst: 11.2,
+        cardsEst: 4.4,
+        mc: { home: 39, draw: 25, away: 36 },
+        models: {
+          Claude: { pick: 'BTTS (84%) / Over 2.5', conf: 75, note: 'دوو هێڵی هێرشبەری زۆر بەهێز لە یەک یاریگادا.' },
+          'GG AI': { pick: 'سەروو 2.5 گۆڵ', conf: 73, note: 'خێرایی یارییەکە ئەگەری گۆڵی زۆر بەرز دەکاتەوە.' },
+          GPT: { pick: 'xG: 2.05 - 1.98', conf: 74, note: 'یەکێک لە بەهێزترین یارییەکانی هەفتە.' },
+          Gemini: { pick: 'سەلامەت: BTTS', conf: 74, note: 'هاوڕایی بەرزی مۆدێلەکان لەسەر گۆڵکردنی هەردوولا.' }
         }
       }
     ];
 
-    // Past Track Record History Data (85% Win Rate: 17/20)
-    const HISTORY_RECORDS = [
-      { match: 'ئارسناڵ vs ئێڤەرتۆن', pick: 'سەروو 1.5 گۆڵ (89%)', result: '2 - 1', won: true, date: 'دوێنێ' },
-      { match: 'ڕیاڵ مەدرید vs خیرۆنا', pick: 'سەرکەوتنی ڕیاڵ مەدرید (86%)', result: '3 - 0', won: true, date: 'دوێنێ' },
-      { match: 'ئینتەر میلان vs پارما', pick: 'سەروو 7.5 کۆرنەر (88%)', result: '11 کۆرنەر', won: true, date: '٢ ڕۆژ پێش' },
-      { match: 'بایرن میونشن vs هایدنهایم', pick: 'سەروو 2.5 گۆڵ (84%)', result: '4 - 2', won: true, date: '٢ ڕۆژ پێش' },
-      { match: 'ئەتلەتیکۆ مەدرید vs سێڤییا', pick: 'سەروو 2.5 کارتی زەرد (90%)', result: '6 کارت', won: true, date: '٣ ڕۆژ پێش' },
-      { match: 'تۆتنهام vs ساوسهامپتۆن', pick: 'سەرکەوتنی تۆتنهام (83%)', result: '1 - 1', won: false, date: '٣ ڕۆژ پێش' },
-      { match: 'ئەی سی میلان vs ئیمپۆلی', pick: 'سەروو 1.5 گۆڵ (87%)', result: '3 - 0', won: true, date: '٤ ڕۆژ پێش' },
-      { match: 'بروسیا دۆرتمۆند vs فرایبۆرگ', pick: 'سەروو 7.5 کۆرنەر (85%)', result: '10 کۆرنەر', won: true, date: '٤ ڕۆژ پێش' }
-    ];
+    let matches = JSON.parse(localStorage.getItem('kp_matches_v31') || 'null') || DEFAULT_MATCHES;
+    let selectedMatchId = matches[0]?.id || '';
+    let selectedModel = 'Claude';
+    let dayFilter = 'today';
+    let quickFilter = 'all';
+    let showModelDetails = true;
 
-    // App State
-    let state = {
-      isUnlocked: true, // Default unlocked so user can test immediately, with option to lock
-      deviceId: '',
-      selectedMatchId: 'm1',
-      activeModel: 'Claude',
-      detailsExpanded: false, // Collapsed by default so busy users see Safe Pick first!
-      dayFilter: 'today',
-      quickFilter: 'all',
-      lang: 'badini'
-    };
+    function updateClock() {
+      const now = new Date();
+      const baghdadDate = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Baghdad',
+        weekday: 'short',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(now);
+      const baghdadTime = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Baghdad',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(now);
 
-    // Initialize Device Fingerprint & LocalStorage Persistence
-    function initApp() {
-      // Generate or retrieve unique device ID
-      let savedDeviceId = localStorage.getItem('kp_device_id');
-      if (!savedDeviceId) {
-        savedDeviceId = 'KP-' + Math.random().toString(36).substring(2, 6).toUpperCase() + '-' + Date.now().toString().slice(-4);
-        localStorage.setItem('kp_device_id', savedDeviceId);
-      }
-      state.deviceId = savedDeviceId;
-      document.getElementById('device-id-display').textContent = `Device ID: ${savedDeviceId}`;
-
-      // Load custom imported matches if any
-      const savedMatches = localStorage.getItem('kp_custom_matches');
-      if (savedMatches) {
-        try {
-          const parsed = JSON.parse(savedMatches);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            MATCHES_DATA = parsed;
-          }
-        } catch (e) {}
-      }
-
-      // Check lock state
-      const lockPref = localStorage.getItem('kp_unlocked');
-      if (lockPref !== null) {
-        state.isUnlocked = lockPref === 'true';
-      }
-
-      updateBaghdadClock();
-      setInterval(updateBaghdadClock, 1000);
-      updateLockUI();
-      renderMatches();
-      renderSelectedMatchAnalysis();
-      renderHistory();
-      generateSocialPost('telegram');
-      generateFibCodeForCustomer();
+      document.getElementById('currentDateText').textContent = baghdadDate;
+      document.getElementById('currentTimeText').textContent = baghdadTime;
+      document.getElementById('deviceIdText').textContent = 'Device ID: KP-S3A4-6716';
     }
 
-    // Live Asia/Baghdad Clock & Date
-    function updateBaghdadClock() {
-      try {
-        const now = new Date();
-        const timeFormatter = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Baghdad',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false
-        });
-        document.getElementById('baghdad-clock').textContent = timeFormatter.format(now);
-      } catch (e) {
-        const d = new Date();
-        document.getElementById('baghdad-clock').textContent = d.toTimeString().split(' ')[0];
-      }
-    }
-
-    // Toast Message Helper (Never uses alert())
-    function showToast(msg, type = 'success') {
-      const container = document.getElementById('toast-container');
-      const box = document.getElementById('toast-box');
-      const msgEl = document.getElementById('toast-message');
-
-      msgEl.textContent = msg;
-      box.className = 'rounded-2xl px-4 py-3 shadow-2xl border backdrop-blur-md flex items-center justify-between gap-3 text-xs sm:text-sm font-bold ';
-      if (type === 'success') {
-        box.className += 'bg-emerald-950/90 border-emerald-500/60 text-emerald-200';
-      } else if (type === 'warning') {
-        box.className += 'bg-amber-950/90 border-amber-500/60 text-amber-200';
-      } else {
-        box.className += 'bg-sky-950/90 border-sky-500/60 text-sky-200';
-      }
-
-      container.classList.remove('opacity-0', '-translate-y-4');
-      container.classList.add('opacity-100', 'translate-y-0');
-
-      clearTimeout(window.toastTimer);
-      window.toastTimer = setTimeout(() => {
-        container.classList.remove('opacity-100', 'translate-y-0');
-        container.classList.add('opacity-0', '-translate-y-4');
-      }, 3200);
-    }
-
-    // Safe Clipboard Copy (Works in iFrames)
-    function copyText(text, successMessage = 'کۆپی کرا!') {
-      const temp = document.createElement('textarea');
-      temp.value = text;
-      temp.style.position = 'fixed';
-      temp.style.opacity = '0';
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand('copy');
-        showToast(successMessage, 'success');
-      } catch (err) {
-        showToast('نەتوانرا کۆپی بکرێت، تکایە بە دەست کۆپی بکە.', 'warning');
-      }
-      document.body.removeChild(temp);
-    }
-
-    // FIB Activation Flow
-    function requestFibCode() {
-      copyText('07508632803', 'ژمارەی FIB (07508632803) کۆپی کرا! بڕی 5,000 IQD بنێرە و کۆد وەربگرە.');
-    }
-
-    function verifyActivationCode() {
-      const input = document.getElementById('activation-code-input').value.trim().toUpperCase();
-      if (!input) {
-        showToast('تکایە سەرەتا کۆدی چالاککردن بنووسە.', 'warning');
-        return;
-      }
-
-      // Accepts valid date-stamped KP codes or VIP demo codes, and binds to device
-      if (input.startsWith('KP-') && input.length >= 8) {
-        const boundDevice = localStorage.getItem('kp_bound_code_' + input);
-        if (boundDevice && boundDevice !== state.deviceId) {
-          showToast('ئەم کۆدە پێشتر لەسەر ئامێرێکی تر بەکارهێنراوە!', 'warning');
-          return;
-        }
-        localStorage.setItem('kp_bound_code_' + input, state.deviceId);
-        state.isUnlocked = true;
-        localStorage.setItem('kp_unlocked', 'true');
-        updateLockUI();
-        renderSelectedMatchAnalysis();
-        showToast('پیرۆزە! کۆدەکە لەسەر ئەم ئامێرە چالاک کرا و هەموو مۆدێلەکان کرانەوە.', 'success');
-      } else {
-        showToast('کۆدەکە هەڵەیە! نموونەی کۆدی دروست: KP-20261212-PRO', 'warning');
-      }
-    }
-
-    function toggleDemoLock() {
-      state.isUnlocked = !state.isUnlocked;
-      localStorage.setItem('kp_unlocked', String(state.isUnlocked));
-      updateLockUI();
-      renderSelectedMatchAnalysis();
-      showToast(state.isUnlocked ? 'پێشبینییەکان کرانەوە (Unlocked)' : 'دۆخی قفڵکراو چالاک کرا بۆ بینینی شێوازی قفڵ', 'info');
-    }
-
-    function updateLockUI() {
-      const badge = document.getElementById('lock-status-badge');
-      const helper = document.getElementById('activation-helper-text');
-      const demoBtn = document.getElementById('demo-lock-btn');
-
-      if (state.isUnlocked) {
-        badge.innerHTML = '🔓 پێشبینییەکان کراوە';
-        badge.className = 'text-xs font-bold text-emerald-400 flex items-center gap-1';
-        helper.textContent = `کۆدی چالاککردن لەسەر ئامێری (${state.deviceId}) چالاکە.`;
-        helper.className = 'text-[11px] text-emerald-400/90';
-        demoBtn.textContent = 'تاقیکردنەوەی قفڵ';
-      } else {
-        badge.innerHTML = '🔒 قفڵکراوە (5,000 IQD)';
-        badge.className = 'text-xs font-bold text-amber-400 flex items-center gap-1';
-        helper.textContent = 'بۆ بینینی شیکاری هەر ٤ مۆدێلەکە و بژاردە سەلامەتەکان کۆد داخڵ بکە.';
-        helper.className = 'text-[11px] text-amber-400/90';
-        demoBtn.textContent = 'کردنەوەی خێرا (Demo)';
-      }
-    }
-
-    // Language Switcher
-    function setLanguage(lang) {
-      state.lang = lang;
-      document.querySelectorAll('.lang-btn').forEach(btn => {
-        if (btn.dataset.lang === lang) {
-          btn.className = 'lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition bg-sky-500 text-white shadow';
-        } else {
-          btn.className = 'lang-btn px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white transition';
-        }
-      });
-
-      const subtitles = {
-        badini: 'بە کاتی کوردستان (Asia/Baghdad): شیکردنەوەی ئاماری و پێشبینیی هاوبەشی Claude، Gemini، GPT و GG AI، لەگەڵ مێژووی پێشبینی و بەڕێوەبەری سیستەم.',
-        sorani: 'بە کاتی کوردستان (Asia/Baghdad): شیکردنەوەی ئاماری و پێشبینیی هاوبەشی مۆدێلەکانی زیرەکی دەستکرد لەگەڵ تۆماری ڕاستەقینەی سەرکەوتن و بژاردەی سەلامەت.',
-        ar: 'بتوقيت كوردستان (Asia/Baghdad): تحليل إحصائي وتوقعات مشتركة بالذكاء الاصطناعي مع سجل النتائج الموثق وخيارات اللعب الآمنة.',
-        en: 'Kurdistan Time (Asia/Baghdad): Multi-model AI & Poisson/Monte Carlo sports analytics with verified track record and safe daily picks.'
-      };
-      document.getElementById('app-subtitle').textContent = subtitles[lang] || subtitles.badini;
-      renderMatches();
-    }
-
-    // Main Navigation Tabs
-    function switchMainTab(tabName) {
-      const tabs = ['predictions', 'stats', 'montecarlo', 'history', 'story', 'admin'];
-      tabs.forEach(t => {
-        const el = document.getElementById('tab-' + t);
-        if (el) el.classList.toggle('hidden', t !== tabName);
-      });
-
-      document.querySelectorAll('.main-tab-btn').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.className = 'main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 bg-sky-500/20 border border-sky-400/60 text-sky-300 transition';
-        } else {
-          btn.className = 'main-tab-btn py-2.5 px-2 rounded-2xl text-xs font-bold flex flex-col items-center justify-center gap-1 text-slate-300 hover:bg-slate-800/70 transition';
-        }
-      });
-
-      if (tabName === 'stats') renderProStatsTab();
-      if (tabName === 'montecarlo') renderMonteCarloTab();
-      if (tabName === 'story') generateSocialPost('telegram');
-    }
-
-    // Filters: Day, Quick Filter & Search
-    function setDayFilter(day) {
-      state.dayFilter = day;
-      document.querySelectorAll('.day-filter-btn').forEach(btn => {
-        if (btn.dataset.day === day) {
-          btn.className = 'day-filter-btn py-2.5 px-2 rounded-2xl text-xs font-bold bg-sky-500/20 border border-sky-400 text-sky-300 transition';
-        } else {
-          btn.className = 'day-filter-btn py-2.5 px-2 rounded-2xl text-xs font-bold bg-navy-900 border border-slate-700/70 text-slate-300 hover:border-slate-500 transition';
+    function setDayFilter(d) {
+      dayFilter = d;
+      ['today', 'tomorrow', 'week'].forEach(key => {
+        const el = document.getElementById('btnDay' + key.charAt(0).toUpperCase() + key.slice(1));
+        if (el) {
+          el.className = key === d
+            ? 'py-2 rounded-xl bg-sky-500 text-slate-950 font-bold'
+            : 'py-2 rounded-xl bg-slate-800 text-slate-300 font-bold';
         }
       });
       renderMatches();
     }
 
-    function setQuickFilter(qfilter) {
-      state.quickFilter = qfilter;
-      document.querySelectorAll('.qfilter-btn').forEach(btn => {
-        if (btn.dataset.qfilter === qfilter) {
-          btn.className = 'qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-navy-950 transition';
-        } else {
-          btn.className = 'qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 border border-slate-700 text-slate-300 hover:text-white transition';
-        }
+    function setQuickFilter(qf) {
+      quickFilter = qf;
+      document.querySelectorAll('.qf-btn').forEach(btn => {
+        btn.className = 'qf-btn px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold';
       });
+      const active = document.getElementById('qf-' + qf);
+      if (active) active.className = 'qf-btn px-3 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold';
       renderMatches();
     }
 
-    function clearSearch() {
-      document.getElementById('team-search-input').value = '';
-      document.getElementById('league-select').value = 'all';
+    function clearFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('leagueSelect').value = 'all';
+      quickFilter = 'all';
       setQuickFilter('all');
     }
 
-    // Render Uniform Match List Cards
-    function renderMatches() {
-      const container = document.getElementById('matches-list-container');
-      const leagueFilter = document.getElementById('league-select').value;
-      const searchQuery = document.getElementById('team-search-input').value.trim().toLowerCase();
+    function populateLeagues() {
+      const select = document.getElementById('leagueSelect');
+      const current = select.value;
+      const leagues = [...new Set(matches.map(m => m.leagueKu || m.league))];
+      select.innerHTML = '<option value="all">هەموو خولەکان</option>' +
+        leagues.map(l => `<option value="${l}">${l}</option>`).join('');
+      if (leagues.includes(current)) select.value = current;
+    }
 
-      const filtered = MATCHES_DATA.filter(m => {
-        if (state.dayFilter === 'today' && m.day !== 'today') return false;
-        if (state.dayFilter === 'tomorrow' && m.day !== 'tomorrow') return false;
-        if (state.quickFilter === 'top_leagues' && !m.isTopLeague) return false;
-        if (state.quickFilter === 'next_3h' && m.hoursFromNow > 3) return false;
-        if (leagueFilter !== 'all' && m.league !== leagueFilter) return false;
+    function getFilteredMatches() {
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+      const leagueVal = document.getElementById('leagueSelect')?.value || 'all';
 
-        if (searchQuery) {
-          const homeClub = CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey, en: m.homeKey };
-          const awayClub = CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey, en: m.awayKey };
-          const haystack = `${homeClub.ku} ${homeClub.en} ${awayClub.ku} ${awayClub.en} ${m.leagueKu}`.toLowerCase();
-          if (!haystack.includes(searchQuery)) return false;
+      return matches.filter(m => {
+        if (dayFilter !== 'week' && m.day !== dayFilter) return false;
+        if (quickFilter === 'top' && !m.isTopLeague) return false;
+        if (quickFilter === 'soon') {
+          const hour = parseInt((m.time || '18:00').split(':')[0], 10);
+          if (hour < 16 || hour > 21) return false;
+        }
+        if (leagueVal !== 'all' && (m.leagueKu || m.league) !== leagueVal) return false;
+        if (q) {
+          const hay = `${m.homeEn} ${m.homeKu} ${m.awayEn} ${m.awayKu} ${m.league}`.toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
       });
+    }
 
-      document.getElementById('matches-count-pill').textContent = `${filtered.length} یاری`;
+    function renderMatches() {
+      populateLeagues();
+      const list = getFilteredMatches();
+      document.getElementById('matchCountBadge').textContent = `${list.length} یاری`;
+      const container = document.getElementById('matchesList');
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-8 bg-navy-900/70 rounded-2xl border border-slate-800">
-            <p class="text-sm font-bold text-slate-300">هیچ یارییەک بەم فلتەرە نەدۆزرایەوە</p>
-            <button onclick="clearSearch()" class="mt-2 text-xs text-sky-400 underline">پیشاندانی هەموو یارییەکان</button>
-          </div>
-        `;
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center py-6 text-xs text-slate-400">هیچ یارییەک بەم فلتەرە نەدۆزرایەوە.</div>`;
+        renderDetail(null);
         return;
       }
 
-      container.innerHTML = filtered.map(m => {
-        const home = CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey, en: m.homeKey, code: 'HOM' };
-        const away = CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey, en: m.awayKey, code: 'AWY' };
-        const isSelected = m.id === state.selectedMatchId;
+      if (!list.some(m => m.id === selectedMatchId)) {
+        selectedMatchId = list[0].id;
+      }
 
+      container.innerHTML = list.map(m => {
+        const active = m.id === selectedMatchId;
         return `
-          <div onclick="selectMatch('${m.id}')" class="cursor-pointer rounded-2xl p-3 border transition ${isSelected ? 'bg-emerald-950/35 border-emerald-500/70 shadow-lg shadow-emerald-950/40' : 'bg-navy-900/85 border-slate-800 hover:border-slate-600'}">
-            <!-- Top Meta Row -->
-            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-2">
-              <span class="font-semibold text-sky-400">${m.leagueKu}</span>
-              <span class="px-2 py-0.5 rounded-md bg-slate-800/90 text-emerald-300 font-bold">
-                بژاردەی سەلامەت: ${m.safeProbability}%
+          <div onclick="selectMatch('${m.id}')"
+            class="cursor-pointer rounded-2xl p-3 transition border ${active
+              ? 'bg-emerald-950/35 border-emerald-400/60 shadow-lg'
+              : 'bg-slate-900/85 border-slate-800 hover:border-slate-600'}">
+            <div class="flex items-center justify-between text-[11px] mb-2">
+              <span class="text-sky-300 font-bold">${m.leagueKu || m.league}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">
+                بژاردەی سەلامەت: ${m.safeProb}%
               </span>
             </div>
 
-            <!-- Uniform Teams Row -->
-            <div class="grid grid-cols-11 items-center gap-1">
-              <!-- Home Team -->
-              <div class="col-span-4 flex items-center gap-2">
-                ${getTeamCrestSVG(m.homeKey, home.code)}
+            <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderTeamBadge(m.homeEn, m.homeKu, 'md')}
                 <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-extrabold text-white truncate">${home.ku}</p>
-                  <p class="text-[10px] text-slate-400 truncate font-sans">${home.en}</p>
+                  <div class="text-xs sm:text-sm font-extrabold text-white team-name-safe">${m.homeKu}</div>
+                  <div class="text-[11px] text-slate-400 team-name-safe">${m.homeEn}</div>
                 </div>
               </div>
 
-              <!-- Kickoff Time -->
-              <div class="col-span-3 text-center">
-                <div class="inline-block bg-navy-950 border border-slate-700/80 rounded-xl px-2.5 py-1">
-                  <span class="block text-xs sm:text-sm font-extrabold text-white font-mono" dir="ltr">${m.time}</span>
-                  <span class="block text-[10px] text-emerald-400 font-semibold">${m.status}</span>
-                </div>
+              <div class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-700 text-center shrink-0">
+                <div class="text-xs font-extrabold text-white font-mono">${m.time}</div>
+                <div class="text-[10px] text-emerald-400">${m.status}</div>
               </div>
 
-              <!-- Away Team -->
-              <div class="col-span-4 flex items-center justify-end gap-2 text-left">
+              <div class="flex items-center justify-end gap-2 min-w-0 text-left">
                 <div class="min-w-0">
-                  <p class="text-xs sm:text-sm font-extrabold text-white truncate">${away.ku}</p>
-                  <p class="text-[10px] text-slate-400 truncate font-sans">${away.en}</p>
+                  <div class="text-xs sm:text-sm font-extrabold text-white team-name-safe">${m.awayKu}</div>
+                  <div class="text-[11px] text-slate-400 team-name-safe">${m.awayEn}</div>
                 </div>
-                ${getTeamCrestSVG(m.awayKey, away.code)}
+                ${renderTeamBadge(m.awayEn, m.awayKu, 'md')}
               </div>
             </div>
           </div>
         `;
       }).join('');
+
+      const currentMatch = matches.find(m => m.id === selectedMatchId) || list[0];
+      renderDetail(currentMatch);
+      renderStatsAndMC(currentMatch);
+      updateShareText(list);
     }
 
-    function selectMatch(matchId) {
-      state.selectedMatchId = matchId;
+    function selectMatch(id) {
+      selectedMatchId = id;
       renderMatches();
-      renderSelectedMatchAnalysis();
-      document.getElementById('selected-match-analysis').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function toggleDetailsExpand() {
-      state.detailsExpanded = !state.detailsExpanded;
-      renderSelectedMatchAnalysis();
-    }
-
-    function selectAiModel(modelName) {
-      state.activeModel = modelName;
-      renderSelectedMatchAnalysis();
-    }
-
-    // 4. Render Selected Match Analysis (UX/UI Overhaul: Top Safe Pick + Expandable Deep Analytics)
-    function renderSelectedMatchAnalysis() {
-      const container = document.getElementById('selected-match-analysis');
-      const m = MATCHES_DATA.find(item => item.id === state.selectedMatchId) || MATCHES_DATA[0];
-      if (!m) return;
-
-      const home = CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey, en: m.homeKey, code: 'HOM' };
-      const away = CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey, en: m.awayKey, code: 'AWY' };
-      const currentModelData = m.models[state.activeModel] || m.models['Claude'];
-
-      // Locked Overlay Gate if user toggled lock
-      if (!state.isUnlocked) {
-        container.innerHTML = `
-          <div class="glass-card rounded-3xl p-6 text-center space-y-3 border-amber-500/40">
-            <div class="text-3xl">🔒</div>
-            <h3 class="text-base font-extrabold text-white">شیکارییەکانی یاریی ${home.ku} بەرامبەر ${away.ku} قفڵکراون</h3>
-            <p class="text-xs text-slate-300 max-w-sm mx-auto leading-relaxed">
-              بۆ بینینی «باشترین بژاردەی سەلامەت» و شیکاریی هەر ٤ مۆدێلی AI (Claude, GPT, Gemini, GG AI)، تکایە کۆدی FIB بە ٥,٠٠٠ دینار چالاک بکە.
-            </p>
-            <button onclick="toggleDemoLock()" class="px-5 py-2.5 rounded-2xl bg-emerald-500 text-navy-950 font-extrabold text-xs">
-              🔓 کردنەوەی خێرا بۆ بینین
-            </button>
-          </div>
-        `;
+    function renderDetail(m) {
+      const box = document.getElementById('matchDetailCard');
+      if (!m) {
+        box.innerHTML = '';
         return;
       }
 
-      container.innerHTML = `
-        <!-- Match Header Faceoff -->
-        <div class="glass-card rounded-3xl p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300">
-              متمانەی ${state.activeModel}: ${currentModelData.agreement}%
-            </span>
-            <span class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-200 font-mono" dir="ltr">
-              🕒 ${m.time} • ${m.leagueKu}
-            </span>
-          </div>
-
-          <div class="grid grid-cols-3 items-center text-center py-1">
-            <div class="flex flex-col items-center gap-1.5">
-              ${getTeamCrestSVG(m.homeKey, home.code)}
-              <span class="text-sm font-extrabold text-white">${home.ku}</span>
-              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">${m.homeStyle}</span>
-            </div>
-            <div class="text-xs font-extrabold text-slate-400">بەرامبەر</div>
-            <div class="flex flex-col items-center gap-1.5">
-              ${getTeamCrestSVG(m.awayKey, away.code)}
-              <span class="text-sm font-extrabold text-white">${away.ku}</span>
-              <span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${m.awayStyle}</span>
-            </div>
-          </div>
-
-          <!-- =============================================================== -->
-          <!-- TOP PRIORITY CARD: باشترین بژاردەی ڕۆژ (بژاردەی سەلامەت)          -->
-          <!-- =============================================================== -->
-          <div class="rounded-2xl bg-gradient-to-br from-emerald-950/90 via-navy-900 to-navy-950 border-2 border-emerald-500/70 p-4 emerald-glow space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500 text-navy-950">
-                ⭐ باشترین بژاردەی ڕۆژ (بژاردەی سەلامەت)
-              </span>
-              <span class="text-xs font-bold text-emerald-300">${m.safePickCategory}</span>
-            </div>
-
-            <div class="pt-1">
-              <h3 class="text-lg sm:text-xl font-extrabold text-white">${m.safePickTitle}</h3>
-              <div class="flex flex-wrap items-center gap-3 mt-2 text-xs">
-                <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-1 rounded-xl font-bold">
-                  ڕێژەی ئەگەری ڕوودان: ${m.safeProbability}%
-                </span>
-                <span class="bg-sky-500/20 border border-sky-400/40 text-sky-300 px-2.5 py-1 rounded-xl font-bold">
-                  هاوڕایی مۆدێلەکان: ${m.modelConsensus}%
-                </span>
-              </div>
-              <p class="text-[11px] text-slate-300 mt-2 leading-relaxed">
-                💡 <strong>ڕوونکردنەوە:</strong> ڕێژەی <strong>${m.safeProbability}%</strong> واتە ئەگەری ڕوودانی ئەم بژاردەیە لە یارییەکەدا بە پێی ئامار، و <strong>${m.modelConsensus}%</strong> واتە ڕێژەی یەکدەنگی نێوان هەر ٤ مۆدێلی AI.
-              </p>
-            </div>
-
-            <!-- Toggle Button to Expand/Collapse Deep Model Details -->
-            <button onclick="toggleDetailsExpand()" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600/80 text-xs font-extrabold text-sky-300 flex items-center justify-center gap-2 transition">
-              <span>${state.detailsExpanded ? '🔼 شاردنەوەی وردەکاری مۆدێلەکان' : '🔽 بینینی وردەکاری مۆدێلەکان و شیکاری قووڵ'}</span>
-            </button>
-          </div>
-
-          <!-- =============================================================== -->
-          <!-- EXPANDABLE DEEP ANALYTICS SECTION (4 AI MODELS + CONSENSUS)     -->
-          <!-- =============================================================== -->
-          <div class="${state.detailsExpanded ? 'block' : 'hidden'} space-y-4 pt-2 border-t border-slate-800">
-            
-            <!-- 4 AI Model Switcher Buttons -->
-            <div>
-              <span class="text-xs font-bold text-slate-400 block mb-2">هەڵبژاردنی مۆدێلی زیرەکی دەستکرد:</span>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                ${['GG AI', 'Claude', 'Gemini', 'GPT'].map(mod => `
-                  <button onclick="selectAiModel('${mod}')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold transition ${state.activeModel === mod ? 'bg-sky-500 text-white shadow-lg shadow-sky-500/25' : 'bg-navy-900 border border-slate-700 text-slate-300 hover:text-white'}">
-                    ${mod}
-                  </button>
-                `).join('')}
-              </div>
-            </div>
-
-            <!-- Active Model Highlight Box -->
-            <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/40 p-3.5 space-y-1.5">
-              <div class="text-sm font-extrabold text-emerald-400">
-                [${state.activeModel.toUpperCase()}] پێشبینی: ${currentModelData.pick}
-              </div>
-              <p class="text-xs text-slate-200 leading-relaxed">${currentModelData.note}</p>
-              <p class="text-[11px] text-slate-400 pt-1">
-                چاوەڕوانی گۆڵ (xG): ${home.ku} (${m.xgHome}) - ${away.ku} (${m.xgAway}) | کۆرنەری مەزەندەکراو: ${m.cornersEst} | کارتی زەرد: ${m.cardsEst}
-              </p>
-            </div>
-
-            <!-- 1X2 Probability Bar -->
-            <div class="bg-navy-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-xs font-bold">
-                <span class="text-emerald-400">${away.ku}: ${m.winAway}%</span>
-                <span class="text-slate-300">یەکسانبوون: ${m.draw}%</span>
-                <span class="text-sky-400">${home.ku}: ${m.winHome}%</span>
-              </div>
-              <div class="w-full h-3 rounded-full overflow-hidden flex bg-slate-800">
-                <div style="width: ${m.winAway}%" class="bg-emerald-500 h-full"></div>
-                <div style="width: ${m.draw}%" class="bg-slate-400 h-full"></div>
-                <div style="width: ${m.winHome}%" class="bg-sky-500 h-full"></div>
-              </div>
-              <p class="text-[11px] text-slate-400 text-center">
-                ڕێژەی ئەگەری براوەبوون بە پێی 10,000 تاقیکردنەوەی Monte Carlo
-              </p>
-            </div>
-
-            <!-- Safe Sub-Markets Grid (Goals, Corners, Yellow Cards) -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div class="bg-navy-900 border border-slate-800 rounded-2xl p-3 text-center space-y-1">
-                <span class="text-xs font-bold text-slate-300 block">⚽ گۆڵ (سەلامەت)</span>
-                <span class="text-sm font-extrabold text-sky-400 block">سەروو 1.5 گۆڵ</span>
-                <span class="text-[11px] text-slate-400 block">ئەگەری ڕوودان: ${m.safeProbability}%</span>
-              </div>
-              <div class="bg-navy-900 border border-slate-800 rounded-2xl p-3 text-center space-y-1">
-                <span class="text-xs font-bold text-slate-300 block">🚩 کۆرنەر (سەلامەت)</span>
-                <span class="text-sm font-extrabold text-sky-400 block">${m.safeCornerPick}</span>
-                <span class="text-[11px] text-slate-400 block">تێکڕای مەزەندەکراو: ${m.cornersEst}</span>
-              </div>
-              <div class="bg-navy-900 border border-slate-800 rounded-2xl p-3 text-center space-y-1">
-                <span class="text-xs font-bold text-slate-300 block">🟨 کارتی زەرد (سەلامەت)</span>
-                <span class="text-sm font-extrabold text-sky-400 block">${m.safeCardPick}</span>
-                <span class="text-[11px] text-slate-400 block">تێکڕای مەزەندەکراو: ${m.cardsEst}</span>
-              </div>
-            </div>
-
-            <!-- 4-Model Comparison Table -->
-            <div class="bg-navy-900 border border-slate-800 rounded-2xl overflow-hidden">
-              <div class="grid grid-cols-12 bg-slate-800/70 px-3 py-2 text-[11px] font-bold text-sky-300">
-                <div class="col-span-3">مۆدێل</div>
-                <div class="col-span-6">پێشبینیی سەرەکی</div>
-                <div class="col-span-3 text-left">هاوڕایی AI</div>
-              </div>
-              <div class="divide-y divide-slate-800 text-xs">
-                ${Object.entries(m.models).map(([name, info]) => `
-                  <div class="grid grid-cols-12 px-3 py-2.5 items-center">
-                    <div class="col-span-3 font-extrabold text-white">${name}</div>
-                    <div class="col-span-6 text-slate-200">${info.pick}</div>
-                    <div class="col-span-3 text-left font-bold text-emerald-400">${info.agreement}%</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-
-          </div>
-        </div>
-      `;
-    }
-
-    // Tab 2: Pro Stats Rendering
-    function renderProStatsTab() {
-      const m = MATCHES_DATA.find(item => item.id === state.selectedMatchId) || MATCHES_DATA[0];
-      const home = CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey };
-      const away = CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey };
-      document.getElementById('stats-match-label').textContent = `${home.ku} vs ${away.ku}`;
-
-      const metrics = [
-        { title: 'سەروو 1.5 گۆڵ (Over 1.5)', val: `${m.safeProbability}%`, sub: 'ڕێژەی ئەگەری ڕوودان (Poisson / 10k)' },
-        { title: 'سەروو 2.5 گۆڵ (Over 2.5)', val: `${m.over25Prob}%`, sub: 'ڕێژەی ئەگەری ڕوودان بە پێی xG' },
-        { title: 'هەردوو تیم گۆڵ (BTTS)', val: `${m.bttsProb}%`, sub: 'ئەگەری تۆمارکردنی گۆڵ لەلایەن هەردوو یانە' },
-        { title: 'کۆی کۆرنەرەکان', val: `${m.cornersEst}`, sub: 'تێکڕای کۆرنەری مەزەندەکراو لە یارییەکەدا' },
-        { title: 'کۆی کارتی زەرد', val: `${m.cardsEst}`, sub: 'تێکڕای کارتی مەزەندەکراوی ناوبژیوان' },
-        { title: 'ڕێژەی هاوڕایی مۆدێلەکان', val: `${m.modelConsensus}%`, sub: 'یەکدەنگی نێوان Claude, GPT, Gemini و GG AI' }
-      ];
-
-      document.getElementById('pro-stats-cards').innerHTML = metrics.map(item => `
-        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-3.5 text-center space-y-1">
-          <span class="text-xs font-bold text-slate-200 block">${item.title}</span>
-          <span class="text-2xl font-extrabold text-sky-400 block">${item.val}</span>
-          <span class="text-[11px] text-slate-400 block">${item.sub}</span>
-        </div>
+      const modelObj = m.models[selectedModel] || Object.values(m.models)[0];
+      const modelButtons = ['Claude', 'GG AI', 'GPT', 'Gemini'].map(name => `
+        <button onclick="selectModel('${name}')"
+          class="py-2 px-3 rounded-xl text-xs font-extrabold transition ${selectedModel === name
+            ? 'bg-sky-500 text-slate-950'
+            : 'bg-slate-900 text-slate-300 border border-slate-700 hover:bg-slate-800'}">
+          ${name}
+        </button>
       `).join('');
-    }
 
-    // Tab 3: Monte Carlo 10k Rendering
-    function renderMonteCarloTab(jitter = 0) {
-      const m = MATCHES_DATA.find(item => item.id === state.selectedMatchId) || MATCHES_DATA[0];
-      const home = CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey };
-      const away = CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey };
+      const rowsHtml = Object.entries(m.models).map(([name, info]) => `
+        <tr class="border-t border-slate-800/90">
+          <td class="py-2.5 px-2 font-bold text-white">${name}</td>
+          <td class="py-2.5 px-2 text-slate-200">${info.pick}</td>
+          <td class="py-2.5 px-2 font-extrabold text-emerald-300">${info.conf}%</td>
+        </tr>
+      `).join('');
 
-      const wHome = Math.min(85, Math.max(10, m.winHome + jitter));
-      const wAway = Math.min(85, Math.max(10, m.winAway - jitter));
-      const draw = Math.max(5, 100 - wHome - wAway);
+      box.innerHTML = `
+        <div class="flex items-center justify-between text-xs text-slate-300">
+          <span>🕒 ${m.time} • ${m.leagueKu || m.league}</span>
+          <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-200 font-bold">متمانەی ${selectedModel}: ${modelObj.conf}%</span>
+        </div>
 
-      document.getElementById('montecarlo-content').innerHTML = `
-        <div class="bg-navy-900 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-emerald-400 bg-emerald-500/15 px-2.5 py-1 rounded-lg">Monte Carlo 10,000 Sims</span>
-            <span class="text-xs font-extrabold text-white">${home.ku} vs ${away.ku}</span>
+        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 bg-slate-900/70 rounded-2xl p-3 border border-slate-800">
+          <div class="flex flex-col items-center text-center gap-1.5">
+            ${renderTeamBadge(m.homeEn, m.homeKu, 'lg')}
+            <div class="text-sm font-extrabold text-white team-name-safe">${m.homeKu}</div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">${m.homeStyle}</span>
           </div>
 
-          <div class="space-y-2">
-            <div class="flex items-center justify-between bg-emerald-950/40 border border-emerald-500/40 rounded-xl px-3.5 py-2.5">
-              <span class="text-xs font-bold text-white">${away.ku} (بردنەوە)</span>
-              <span class="text-sm font-extrabold text-emerald-400">${wAway}%</span>
+          <div class="text-xs font-extrabold text-slate-400">بەرامبەر</div>
+
+          <div class="flex flex-col items-center text-center gap-1.5">
+            ${renderTeamBadge(m.awayEn, m.awayKu, 'lg')}
+            <div class="text-sm font-extrabold text-white team-name-safe">${m.awayKu}</div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] bg-sky-500/15 text-sky-300 border border-sky-500/30">${m.awayStyle}</span>
+          </div>
+        </div>
+
+        <!-- Safe Pick Highlight Box -->
+        <div class="rounded-2xl p-4 bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-400/40 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-400 text-slate-950">★ باشترین بژاردەی ڕۆژ (بژاردەی سەلامەت)</span>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-950/80 text-amber-300 border border-amber-400/30">${m.safePick}</span>
+          </div>
+
+          <div class="text-base sm:text-lg font-extrabold text-white">${m.safePick}</div>
+
+          <div class="flex flex-wrap gap-2 text-xs font-bold">
+            <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">ڕێژەی ئەگەری ڕوودان: ${m.safeProb}%</span>
+            <span class="px-3 py-1 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-500/30">هاوڕایی مۆدێلەکان: ${m.consensusProb}%</span>
+          </div>
+
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            💡 ڕوونکردنەوە: ڕێژەی ${m.safeProb}% واتە ئەگەری ڕوودانی ئەم بژاردەیە لە یارییەکەدا بە پێی ئامار، و ${m.consensusProb}% واتە ڕێژەی یەکدەنگی نێوان هەر ٤ مۆدێلی AI.
+          </p>
+
+          <button onclick="toggleModelDetails()" class="w-full py-2 rounded-xl bg-slate-950/90 hover:bg-slate-900 text-sky-300 border border-slate-700 text-xs font-extrabold">
+            ${showModelDetails ? '▲ شاردنەوەی وردەکاری مۆدێلەکان' : '▼ بینینی وردەکاری مۆدێلەکان'}
+          </button>
+        </div>
+
+        ${showModelDetails ? `
+          <div class="space-y-3 bg-slate-900/70 rounded-2xl p-3.5 border border-slate-800">
+            <div class="text-xs font-bold text-slate-300">هەڵبژاردنی مۆدێلی زیرەکی دەستکرد:</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${modelButtons}</div>
+
+            <div class="rounded-xl p-3 bg-emerald-950/40 border border-emerald-500/30 space-y-1">
+              <div class="text-xs sm:text-sm font-extrabold text-emerald-300">[${selectedModel.toUpperCase()}] پێشبینی: ${modelObj.pick}</div>
+              <div class="text-xs text-slate-200">${modelObj.note}</div>
+              <div class="text-[11px] text-slate-400 pt-1">
+                چاوەڕوانی گۆڵ (xG): ${m.homeEn} (${m.xgHome}) - ${m.awayEn} (${m.xgAway}) | کۆرنەری مەزەندەکراو: ${m.cornersEst} | کارتی زەرد: ${m.cardsEst}
+              </div>
             </div>
-            <div class="flex items-center justify-between bg-navy-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
-              <span class="text-xs font-bold text-slate-300">یەکسانبوون (Draw)</span>
-              <span class="text-sm font-extrabold text-sky-400">${draw}%</span>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-right">
+                <thead class="text-slate-400 border-b border-slate-800">
+                  <tr>
+                    <th class="py-2 px-2">مۆدێل</th>
+                    <th class="py-2 px-2">پێشبینیی سەرەکی</th>
+                    <th class="py-2 px-2">هاوڕایی AI</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
             </div>
-            <div class="flex items-center justify-between bg-navy-950 border border-slate-800 rounded-xl px-3.5 py-2.5">
-              <span class="text-xs font-bold text-white">${home.ku} (بردنەوە)</span>
-              <span class="text-sm font-extrabold text-sky-400">${wHome}%</span>
-            </div>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function selectModel(name) {
+      selectedModel = name;
+      renderMatches();
+    }
+
+    function toggleModelDetails() {
+      showModelDetails = !showModelDetails;
+      renderMatches();
+    }
+
+    function renderStatsAndMC(m) {
+      if (!m) return;
+      document.getElementById('statsContent').innerHTML = `
+        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+          <div class="text-slate-400">چاوەڕوانی گۆڵ (xG)</div>
+          <div class="text-base font-extrabold text-emerald-300 mt-1">${m.xgHome} — ${m.xgAway}</div>
+        </div>
+        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+          <div class="text-slate-400">کۆرنەری مەزەندەکراو</div>
+          <div class="text-base font-extrabold text-sky-300 mt-1">${m.cornersEst}</div>
+        </div>
+        <div class="bg-slate-900 rounded-xl p-3 border border-slate-800">
+          <div class="text-slate-400">کارتی زەردی مەزەندەکراو</div>
+          <div class="text-base font-extrabold text-amber-300 mt-1">${m.cardsEst}</div>
+        </div>
+      `;
+
+      document.getElementById('mcContent').innerHTML = `
+        <div class="text-xs font-bold text-white">${m.homeKu} (${m.homeEn}) بەرامبەر ${m.awayKu} (${m.awayEn})</div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs">
+          <div class="bg-slate-900 rounded-xl p-3 border border-emerald-500/30">
+            <div class="text-slate-400">${m.homeKu}</div>
+            <div class="text-base font-extrabold text-emerald-300 mt-1">${m.mc.home}%</div>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 border border-slate-700">
+            <div class="text-slate-400">یەکسانبوون</div>
+            <div class="text-base font-extrabold text-slate-200 mt-1">${m.mc.draw}%</div>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-3 border border-sky-500/30">
+            <div class="text-slate-400">${m.awayKu}</div>
+            <div class="text-base font-extrabold text-sky-300 mt-1">${m.mc.away}%</div>
           </div>
         </div>
       `;
     }
 
-    function rerunMonteCarlo() {
-      const jitter = Math.floor(Math.random() * 5) - 2;
-      renderMonteCarloTab(jitter);
-      showToast('١٠,٠٠٠ تاقیکردنەوەی نوێی Monte Carlo ئەنجام درا!', 'success');
-    }
-
-    // Tab 4: Render Track Record History
     function renderHistory() {
-      const container = document.getElementById('history-list-container');
-      container.innerHTML = HISTORY_RECORDS.map(rec => `
-        <div class="bg-navy-900/90 border border-slate-800 rounded-2xl p-3 flex items-center justify-between gap-2">
+      const sampleHistory = [
+        { match: 'ڤیاڕیاڵ vs ڕایۆ ڤاییکانۆ', pick: 'Over 1.5 Cards', status: 'سەرکەوتوو ✅' },
+        { match: 'بەرشەلۆنە vs مەلەگا', pick: 'Over 1.5 Goals', status: 'سەرکەوتوو ✅' },
+        { match: 'برێنتفۆرد vs فولهام', pick: 'Over 1.5 Goals', status: 'سەرکەوتوو ✅' },
+        { match: 'لیڤەرپوول vs مانچستەر سیتی', pick: 'BTTS', status: 'سەرکەوتوو ✅' }
+      ];
+      document.getElementById('historyList').innerHTML = sampleHistory.map(item => `
+        <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 rounded-xl p-3">
           <div>
-            <p class="text-xs sm:text-sm font-extrabold text-white">${rec.match}</p>
-            <p class="text-xs text-sky-400 mt-0.5">${rec.pick} • <span class="text-slate-400">${rec.date}</span></p>
+            <div class="font-bold text-white">${item.match}</div>
+            <div class="text-slate-400 text-[11px]">بژاردە: ${item.pick}</div>
           </div>
-          <div class="text-left shrink-0">
-            <span class="inline-block px-2.5 py-1 rounded-xl text-xs font-extrabold ${rec.won ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">
-              ${rec.won ? '✅ سەرکەوتوو' : '❌ دەرنەچوو'} (${rec.result})
-            </span>
-          </div>
+          <span class="font-extrabold text-emerald-300">${item.status}</span>
         </div>
       `).join('');
     }
 
-    // Tab 5: One-Click Social / Telegram Story Generator
-    function generateSocialPost(format = 'telegram') {
-      const topPicks = MATCHES_DATA.slice(0, 4);
-      let text = '';
-
-      if (format === 'story') {
-        text = `🔥 باشترین بژاردە سەلامەتەکانی ئەمڕۆ (KurdPredict AI)\n\n`;
-        topPicks.forEach((m, idx) => {
-          const h = (CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey }).ku;
-          const a = (CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey }).ku;
-          text += `${idx + 1}. ⚽ ${h} × ${a} (${m.time})\n✅ ${m.safePickTitle} — ئەگەر: ${m.safeProbability}%\n\n`;
-        });
-        text += `📊 ڕێژەی سەرکەوتنی ڕابردوو: 85% (17/20)\n📲 بۆ بینینی شیکاری هەر ٤ مۆدێلی AI سەردانی سایت بکە.`;
-      } else {
-        text = `🏆 شیکاری و پێشبینییە سەلامەتەکانی ئەمڕۆ • KurdPredict AI PRO MAX\n⏰ بە کاتی هەولێر و بەغدا (Asia/Baghdad)\n━━━━━━━━━━━━━━━━━━━━\n\n`;
-        topPicks.forEach((m, idx) => {
-          const h = (CLUB_REGISTRY[m.homeKey] || { ku: m.homeKey }).ku;
-          const a = (CLUB_REGISTRY[m.awayKey] || { ku: m.awayKey }).ku;
-          text += `🔹 یاری ${idx + 1}: ${h} 🆚 ${a}\n`;
-          text += `🕒 کات: ${m.time} | 🏆 ${m.leagueKu}\n`;
-          text += `⭐ بژاردەی سەلامەت: ${m.safePickTitle}\n`;
-          text += `📈 ڕێژەی ئەگەر: ${m.safeProbability}% | هاوڕایی AI: ${m.modelConsensus}%\n\n`;
-        });
-        text += `━━━━━━━━━━━━━━━━━━━━\n✅ تۆماری ڕاستەقینە: ١٧ سەرکەوتوو لە ٢٠ پێشبینی (85%)\n⚠️ تێبینی: هیچ پێشبینییەک ١٠٠% مسۆگەر نییە، بە بەرپرسیارێتی یاری بکە.`;
-      }
-
-      document.getElementById('social-post-output').value = text;
+    function updateShareText(list) {
+      const topList = (list.length ? list : matches).slice(0, 5);
+      const lines = [
+        '⚽ KurdPredict AI PRO MAX — باشترین بژاردەکانی ڕۆژ',
+        '🕒 کاتی هەولێر/بەغدا (Asia/Baghdad)',
+        '-----------------------------------',
+        ...topList.map(m => `• ${m.homeKu} vs ${m.awayKu} (${m.time})\n  ✅ بژاردەی سەلامەت: ${m.safePick} (${m.safeProb}%)`),
+        '-----------------------------------',
+        '⚠️ تێبینی: شیکاری ئامارییە و ١٠٠% مسۆگەر نییە.'
+      ];
+      document.getElementById('shareTextArea').value = lines.join('\n');
     }
 
-    function copySocialPost() {
-      const text = document.getElementById('social-post-output').value;
-      copyText(text, 'پوختەی پێشبینییەکان کۆپی کرا! ئێستا دەتوانیت لە ستۆری یان تێلێگرام بڵاوی بکەیتەوە.');
+    function copyShareText() {
+      copyText(document.getElementById('shareTextArea').value);
     }
 
-    // Tab 6: Admin FIB Code Generator & JSON Automation
-    function generateFibCodeForCustomer() {
-      const phone = document.getElementById('admin-customer-phone').value.trim();
-      const suffix = phone ? phone.slice(-4) : Math.random().toString(36).substring(2, 6).toUpperCase();
-      const code = `KP-20261212-${suffix}`;
-      document.getElementById('generated-code-value').textContent = code;
-      document.getElementById('activation-code-input').value = code;
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt).catch(() => {});
+    }
+
+    function showFibInfo() {
+      alert('بۆ وەرگرتنی کۆدی چالاککردن بە بڕی 5,000 IQD، پارە بۆ ژمارەی FIB (07508632803) بنێرە و کۆدەکە لە بەڕێوەبەر وەربگرە.');
+    }
+
+    function unlockWithCode() {
+      const val = document.getElementById('activationCodeInput').value.trim();
+      if (!val) return;
+      document.getElementById('lockStatusBadge').textContent = '🔓 کراوەیە';
+      document.getElementById('activationInfoText').textContent = `کۆدی (${val}) چالاک کرا و هەموو پێشبینییەکان کراوەن.`;
+    }
+
+    function lockApp() {
+      document.getElementById('lockStatusBadge').textContent = '🔒 قفڵ کراوە';
+      document.getElementById('activationInfoText').textContent = 'دۆخی تاقیکردنەوەی قفڵ چالاک کرا؛ بۆ کردنەوە کۆد بنووسە.';
+    }
+
+    function generateFibCode() {
+      const now = new Date();
+      const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+      const rnd = Math.random().toString(36).substring(2, 6).toUpperCase();
+      const code = `KP-${ymd}-${rnd}`;
+      document.getElementById('generatedCodeBox').textContent = code;
     }
 
     function copyGeneratedCode() {
-      const code = document.getElementById('generated-code-value').textContent;
-      copyText(code, `کۆدی چالاککردن (${code}) کۆپی کرا بۆ ناردن بۆ کڕیار!`);
+      copyText(document.getElementById('generatedCodeBox').textContent.trim());
     }
 
-    function copyStandardAiPrompt() {
-      const prompt = `بۆ ٥ یاریی سەرەکی ئەمڕۆ لە خولە گەورەکانی ئەوروپا، شیکاری ئاماری بکە و تەنها بە فۆرماتی JSON بەم شێوەیە وەڵامم بدەرەوە:
-[{"homeKey":"Barcelona","awayKey":"Malaga","league":"La Liga","leagueKu":"لالیگا (ئیسپانیا)","time":"20:30","safePickTitle":"سەروو 1.5 گۆڵ","safeProbability":89,"modelConsensus":78,"xgHome":2.2,"xgAway":0.9,"cornersEst":10.5,"cardsEst":3.8}]`;
-      copyText(prompt, 'Prompt-ی ستاندارد کۆپی کرا! بیدە بە AI تا JSONـەکەت بۆ ئامادە بکات.');
-    }
-
-    function loadSampleJsonBatch() {
-      const sample = [
-        {
-          homeKey: 'Newcastle',
-          awayKey: 'Ipswich',
-          league: 'Premier League',
-          leagueKu: 'پریمەرلیگ (ئینگلتەرا)',
-          time: '18:00',
-          safePickTitle: 'سەروو 1.5 گۆڵ + سەرکەوتنی نیوکاسڵ',
-          safeProbability: 89,
-          modelConsensus: 76,
-          xgHome: 2.18,
-          xgAway: 0.88,
-          cornersEst: 11.2,
-          cardsEst: 3.6
-        }
-      ];
-      document.getElementById('admin-json-input').value = JSON.stringify(sample, null, 2);
-      showToast('نموونەی JSON دانرا، ئێستا کلیک لە «زیادکردنی خێرای یارییەکان» بکە.', 'info');
-    }
-
-    function importMatchesFromJson() {
-      const raw = document.getElementById('admin-json-input').value.trim();
-      if (!raw) {
-        showToast('تکایە سەرەتا کۆدی JSON لێرە دابنێ.', 'warning');
-        return;
-      }
-
+    function importJsonMatches() {
       try {
-        const items = JSON.parse(raw);
-        if (!Array.isArray(items) || items.length === 0) {
-          throw new Error('Invalid array');
+        const raw = document.getElementById('jsonAdminInput').value.trim();
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          matches = parsed;
+          localStorage.setItem('kp_matches_v31', JSON.stringify(matches));
+          selectedMatchId = matches[0].id;
+          renderMatches();
         }
-
-        items.forEach((item, idx) => {
-          const newMatch = {
-            id: 'custom_' + Date.now() + '_' + idx,
-            day: 'today',
-            league: item.league || 'Premier League',
-            leagueKu: item.leagueKu || 'خولی ئەوروپی',
-            isTopLeague: true,
-            hoursFromNow: 2,
-            time: item.time || '21:00',
-            status: 'Scheduled',
-            homeKey: item.homeKey || 'Newcastle',
-            awayKey: item.awayKey || 'Ipswich',
-            homeStyle: 'هێرشبەری ڕێکخراو',
-            awayStyle: 'بەرگری و هێرشی پێچەوانە',
-            safePickTitle: item.safePickTitle || 'سەروو 1.5 گۆڵ',
-            safePickCategory: '⭐ بژاردەی سەلامەت',
-            safeProbability: Number(item.safeProbability) || 86,
-            modelConsensus: Number(item.modelConsensus) || 72,
-            xgHome: Number(item.xgHome) || 1.85,
-            xgAway: Number(item.xgAway) || 1.15,
-            over25Prob: 68,
-            bttsProb: 64,
-            cornersEst: Number(item.cornersEst) || 10.2,
-            safeCornerPick: 'سەروو 7.5 کۆرنەر',
-            cardsEst: Number(item.cardsEst) || 3.9,
-            safeCardPick: 'سەروو 1.5 کارتی زەرد',
-            winHome: 54,
-            draw: 24,
-            winAway: 22,
-            models: {
-              'Claude': { pick: `${item.safePickTitle} (${item.safeProbability || 86}%)`, agreement: item.modelConsensus || 72, note: 'شیکاری ئۆتۆماتیکی JSON.' },
-              'GG AI': { pick: `${item.safePickTitle}`, agreement: item.modelConsensus || 72, note: 'پشتڕاستکراوە بە پێی xG.' },
-              'GPT': { pick: `xG ${item.xgHome || 1.85} - ${item.xgAway || 1.15}`, agreement: item.modelConsensus || 72, note: 'ئاماری هێرشبردن بەرزە.' },
-              'Gemini': { pick: `سەلامەت: ${item.safePickTitle}`, agreement: item.modelConsensus || 72, note: 'هاوڕایی بەرز لە نێوان مۆدێلەکان.' }
-            }
-          };
-          MATCHES_DATA.unshift(newMatch);
-        });
-
-        localStorage.setItem('kp_custom_matches', JSON.stringify(MATCHES_DATA));
-        state.selectedMatchId = MATCHES_DATA[0].id;
-        renderMatches();
-        renderSelectedMatchAnalysis();
-        switchMainTab('predictions');
-        showToast(`${items.length} یاری بە سەرکەوتوویی زیاد کران!`, 'success');
       } catch (e) {
-        showToast('فۆرماتی JSON هەڵەیە! تکایە دڵنیابە لە کەوانە و نیشانەکان.', 'warning');
+        alert('فۆرماتی JSON هەڵەیە؛ تکایە دڵنیابە لە ڕێکبوونی کەوانە و کۆماکان.');
       }
     }
 
-    // Start Application on Window Load
-    window.onload = function () {
-      initApp();
-    };
+    function resetDefaultMatches() {
+      matches = DEFAULT_MATCHES;
+      localStorage.removeItem('kp_matches_v31');
+      selectedMatchId = matches[0].id;
+      renderMatches();
+    }
+
+    // Tabs
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.className = 'nav-tab py-2.5 px-2 rounded-xl bg-slate-900 text-slate-300 hover:bg-slate-800 text-xs font-bold';
+        });
+        btn.className = 'nav-tab py-2.5 px-2 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/40 text-xs font-bold';
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('tab-' + tab)?.classList.remove('hidden');
+      });
+    });
+
+    // Language switcher
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lang-btn').forEach(b => {
+          b.className = 'lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700';
+        });
+        btn.className = 'lang-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-sky-500 text-white';
+      });
+    });
+
+    document.getElementById('jsonAdminInput').value = JSON.stringify(DEFAULT_MATCHES.slice(0, 2), null, 2);
+    updateClock();
+    setInterval(updateClock, 1000);
+    renderHistory();
+    renderMatches();
   </script>
 </body>
 </html>
