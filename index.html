@@ -39,6 +39,33 @@
       word-break: break-word;
       line-height: 1.25;
     }
+    /* New Added Styles: Monte Carlo & Live Center Polish + Old/Today Match Separation */
+    #tab-montecarlo .glass-card,
+    #statsContent > div,
+    #mcContent > div {
+      border-color: rgba(56, 189, 248, 0.22);
+    }
+    .kp-day-tag-old {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .kp-day-tag-today {
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .kp-row-old {
+      opacity: 0.62;
+    }
   </style>
 </head>
 <body class="min-h-screen bg-[#090d16] text-slate-100 pb-16">
@@ -754,6 +781,12 @@
       });
     }
 
+    function isOldMatchItem(m) {
+      if (!m) return false;
+      const st = String(m.status || '').trim().toUpperCase();
+      return st === 'FT' || st.includes('FULL TIME') || st.includes('FINAL') || m.day === 'yesterday' || m.isOld === true;
+    }
+
     function renderMatches() {
       populateLeagues();
       const list = getFilteredMatches();
@@ -778,16 +811,23 @@
 
       container.innerHTML = list.map(m => {
         const active = m.id === selectedMatchId;
+        const oldFlag = isOldMatchItem(m);
+        const dayBadge = oldFlag
+          ? `<span class="kp-day-tag-old">یاری کۆن</span>`
+          : `<span class="kp-day-tag-today">یاری ئەمڕۆ</span>`;
         return `
           <div onclick="selectMatch('${m.id}')"
-            class="cursor-pointer rounded-2xl p-3 transition border ${active
+            class="cursor-pointer rounded-2xl p-3 transition border ${oldFlag ? 'kp-row-old ' : ''}${active
               ? 'bg-emerald-950/35 border-emerald-400/60 shadow-lg'
               : 'bg-slate-900/85 border-slate-800 hover:border-slate-600'}">
-            <div class="flex items-center justify-between text-[11px] mb-2">
+            <div class="flex items-center justify-between text-[11px] mb-2 gap-1 flex-wrap">
               <span class="text-sky-300 font-bold">${m.leagueKu || m.league}</span>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">
-                بژاردەی سەلامەت: ${m.safeProb}%
-              </span>
+              <div class="flex items-center gap-1.5">
+                ${dayBadge}
+                <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-extrabold">
+                  بژاردەی سەلامەت: ${m.safeProb}%
+                </span>
+              </div>
             </div>
 
             <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
@@ -1176,6 +1216,94 @@
     setInterval(updateClock, 1000);
     renderHistory();
     renderMatches();
+
+    // New Added Module: Double Chance, Safe Banker & 4-AI Consensus + Old/Today Separation
+    (function initKurdPredictAddedFeatures() {
+      const origRenderStatsAndMC = window.renderStatsAndMC;
+      window.renderStatsAndMC = function(m) {
+        if (typeof origRenderStatsAndMC === 'function') {
+          origRenderStatsAndMC(m);
+        }
+        if (!m) return;
+
+        const mc = m.mc || { home: 40, draw: 25, away: 35 };
+        const dc1X = Math.min(96, (mc.home || 0) + (mc.draw || 0));
+        const dcX2 = Math.min(96, (mc.away || 0) + (mc.draw || 0));
+        const dc12 = Math.min(96, (mc.home || 0) + (mc.away || 0));
+        const bestDC = dc1X >= dcX2 ? `1X (${dc1X}%)` : `X2 (${dcX2}%)`;
+        const totalXg = ((Number(m.xgHome) || 0) + (Number(m.xgAway) || 0)).toFixed(2);
+
+        const statsEl = document.getElementById('statsContent');
+        if (statsEl && !document.getElementById('kpAddedStatsExtra')) {
+          const extra = document.createElement('div');
+          extra.id = 'kpAddedStatsExtra';
+          extra.className = 'col-span-1 sm:col-span-3 grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1';
+          extra.innerHTML = `
+            <div class="bg-slate-900 rounded-xl p-3 border border-emerald-500/25">
+              <div class="text-slate-400">دوو هەڵبژاردە (Double Chance)</div>
+              <div class="text-sm font-extrabold text-emerald-300 mt-1">${bestDC}</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl p-3 border border-sky-500/25">
+              <div class="text-slate-400">کۆی xG یاری</div>
+              <div class="text-sm font-extrabold text-sky-300 mt-1">${totalXg} Goals</div>
+            </div>
+            <div class="bg-slate-900 rounded-xl p-3 border border-amber-500/25">
+              <div class="text-slate-400">هاوڕایی 4-AI</div>
+              <div class="text-sm font-extrabold text-amber-300 mt-1">${m.consensusProb || 70}%</div>
+            </div>
+          `;
+          statsEl.appendChild(extra);
+        } else if (statsEl) {
+          const extra = document.getElementById('kpAddedStatsExtra');
+          if (extra) {
+            extra.innerHTML = `
+              <div class="bg-slate-900 rounded-xl p-3 border border-emerald-500/25">
+                <div class="text-slate-400">دوو هەڵبژاردە (Double Chance)</div>
+                <div class="text-sm font-extrabold text-emerald-300 mt-1">${bestDC}</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-3 border border-sky-500/25">
+                <div class="text-slate-400">کۆی xG یاری</div>
+                <div class="text-sm font-extrabold text-sky-300 mt-1">${totalXg} Goals</div>
+              </div>
+              <div class="bg-slate-900 rounded-xl p-3 border border-amber-500/25">
+                <div class="text-slate-400">هاوڕایی 4-AI</div>
+                <div class="text-sm font-extrabold text-amber-300 mt-1">${m.consensusProb || 70}%</div>
+              </div>
+            `;
+          }
+        }
+
+        const mcEl = document.getElementById('mcContent');
+        if (mcEl) {
+          let dcBox = document.getElementById('kpAddedMcDoubleChance');
+          if (!dcBox) {
+            dcBox = document.createElement('div');
+            dcBox.id = 'kpAddedMcDoubleChance';
+            dcBox.className = 'grid grid-cols-3 gap-2 text-center text-xs pt-1';
+            mcEl.appendChild(dcBox);
+          }
+          dcBox.innerHTML = `
+            <div class="bg-slate-950/90 rounded-xl p-2.5 border border-slate-800">
+              <div class="text-slate-400">1X (بردنەوە/یەکسان)</div>
+              <div class="text-sm font-extrabold text-emerald-300 mt-0.5">${dc1X}%</div>
+            </div>
+            <div class="bg-slate-950/90 rounded-xl p-2.5 border border-slate-800">
+              <div class="text-slate-400">12 (بێ یەکسانبوون)</div>
+              <div class="text-sm font-extrabold text-amber-300 mt-0.5">${dc12}%</div>
+            </div>
+            <div class="bg-slate-950/90 rounded-xl p-2.5 border border-slate-800">
+              <div class="text-slate-400">X2 (یەکسان/میوان)</div>
+              <div class="text-sm font-extrabold text-sky-300 mt-0.5">${dcX2}%</div>
+            </div>
+          `;
+        }
+      };
+
+      const activeM = (Array.isArray(window.matches) && window.matches.find(x => x.id === window.selectedMatchId)) || (window.matches && window.matches[0]);
+      if (activeM) {
+        window.renderStatsAndMC(activeM);
+      }
+    })();
   </script>
 </body>
 </html>
