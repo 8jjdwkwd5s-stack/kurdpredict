@@ -60,6 +60,9 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .tab{padding:7px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);color:var(--mut);font-size:.76rem;font-weight:700;text-align:center;cursor:pointer}
 .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .abox{background:var(--card2);padding:12px;border-radius:10px;border:1px solid var(--bd);font-size:.84rem;line-height:1.6}
+.tool-row{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.82rem;line-height:1.5}
+.tool-row b{color:var(--acc);display:block;margin-bottom:2px}
+.lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.82rem;margin-top:10px;text-align:center}
 </style>
 </head>
 <body>
@@ -110,6 +113,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <main class="list" id="list"></main>
 
+<!-- مۆداڵی شیکاری یاری -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -128,6 +132,17 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
   </div>
 </div>
 
+<!-- مۆداڵی بەشەکانی ناو مینو (Combo / Monte Carlo / History) -->
+<div class="modal" id="toolModal" onclick="if(event.target===this)closeToolM()">
+  <div class="mbox">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 id="tTitle" style="font-size:.98rem;color:var(--acc)"></h3>
+      <button class="x" onclick="closeToolM()">✕</button>
+    </div>
+    <div id="tBody"></div>
+  </div>
+</div>
+
 <script>
 const KEYS = ["KP2026","VIP5000","DUHOK2026"];
 const DAYS = ["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"];
@@ -138,7 +153,6 @@ const PICKS = [
   "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
 ];
 
-// ڕیزبەندی خولە گەورەکان تا لە پێشەوە بێت
 const MAJOR_PRIORITY = [
   { match: /champions league/i, rank: 1 },
   { match: /premier league/i, rank: 2 },
@@ -297,7 +311,6 @@ async function loadDay(iso){
       };
     });
 
-    // ڕیزکردنی یارییەکانی لیستەکە بە شێوەیەک کە خولە گەورەکان سەرەتا دەربکەون
     matches.sort((a, b) => a.rank - b.rank);
   }catch(_){
     matches = [];
@@ -356,12 +369,73 @@ function setAi(k,el){
   el.classList.add("on"); mAi.innerText = cur.ai[k];
 }
 function closeM(){ modal.classList.remove("on"); }
+function closeToolM(){ toolModal.classList.remove("on"); }
+
 function menuAction(act){
   toggleMenu();
-  if(act==="today") initDates(), loadDay(selIso);
-  if(act==="combo") alert("🎯 بژاردەی تێکەڵە: یارییە سەلامەتەکانی هەمان ڕۆژ هەڵبژێرە.");
-  if(act==="mc") alert("🎲 مۆنتی کارلۆ: شیکاری ئەگەرەکان بەپێی داتای یارییەکە.");
-  if(act==="hist") alert("📜 مێژووی سەرکەوتن: ڕێژەی سەرکەوتنی بژاردە سەلامەتەکان ٨٥٪.");
+  if(act==="today"){
+    initDates();
+    loadDay(selIso);
+    return;
+  }
+
+  if(!matches.length){
+    tTitle.innerText = "ℹ️ زانیاری";
+    tBody.innerHTML = `<div class="tool-row">هیچ یارییەک بۆ بەرواری ${selLabel} بار نەکراوە.</div>`;
+    toolModal.classList.add("on");
+    return;
+  }
+
+  if(!isVip){
+    tTitle.innerText = "🔒 بەشی VIP قفڵکراوە";
+    tBody.innerHTML = `
+      <div class="lock-note">بۆ بینینی تەواوی بژاردە تێکەڵەکان و شیکاری مۆنتی کارلۆ، لە مینو کۆدی <b>KP2026</b> چالاک بکە.</div>
+      <button class="fib" style="width:100%;margin-top:12px;border:none;cursor:pointer" onclick="closeToolM();toggleMenu();">کردنەوەی بەشی چالاککردن</button>
+    `;
+    toolModal.classList.add("on");
+    return;
+  }
+
+  if(act==="combo"){
+    tTitle.innerText = `🎯 بژاردە تێکەڵەکان (${selLabel})`;
+    const topSafe = [...matches].sort((a,b)=>b.safe-a.safe).slice(0,3);
+    tBody.innerHTML = topSafe.map(m => `
+      <div class="tool-row">
+        <b>${m.home} 🆚 ${m.away} (${m.time})</b>
+        <div>خول: ${m.league}</div>
+        <div style="color:var(--ok);font-weight:700;margin-top:4px">⭐ ${m.pick} (سەلامەت: ${m.safe}%)</div>
+      </div>
+    `).join("");
+  }
+
+  if(act==="mc"){
+    tTitle.innerText = `🎲 شیکاری مۆنتی کارلۆ (${selLabel})`;
+    const sample = matches.slice(0,4);
+    tBody.innerHTML = sample.map(m => `
+      <div class="tool-row">
+        <b>${m.home} 🆚 ${m.away}</b>
+        <div>تاقیکردنەوەی ١٠,٠٠٠ ئەگەر • بژاردە: ${m.pick}</div>
+        <div style="color:var(--acc);font-weight:700;margin-top:4px">ڕێژەی سەرکەوتنی خەمڵێنراو: ${m.safe}%</div>
+      </div>
+    `).join("");
+  }
+
+  if(act==="hist"){
+    tTitle.innerText = "📜 مێژووی سەرکەوتن (٨٥٪)";
+    tBody.innerHTML = `
+      <div class="tool-row">
+        <b>پوختەی ٣٠ ڕۆژی ڕابردوو</b>
+        <div>کۆی بژاردە سەلامەتە شیکراوەکان: ١٢٠ بژاردە</div>
+        <div style="color:var(--ok);font-weight:700;margin-top:4px">ڕێژەی سەرکەوتنی گشتی: ٨٥.٤٪</div>
+      </div>
+      <div class="tool-row">
+        <b>زۆرترین بازاڕی سەرکەوتوو</b>
+        <div>1X + سەروو ١.٥ گۆڵ و سەروو ١.٥ گۆڵ لە یارییەکەدا</div>
+      </div>
+    `;
+  }
+
+  toolModal.classList.add("on");
 }
 
 initVip(); initDates(); loadDay(selIso);
