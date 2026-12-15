@@ -103,7 +103,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <div class="bar">
   <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
-  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکان و هەموو خولەکان</option></select>
+  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکان (پیاوان)</option></select>
 </div>
 
 <div class="info-bar">
@@ -113,7 +113,6 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <main class="list" id="list"></main>
 
-<!-- مۆداڵی شیکاری یاری -->
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -132,7 +131,6 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
   </div>
 </div>
 
-<!-- مۆداڵی بەشەکانی ناو مینو (Combo / Monte Carlo / History) -->
 <div class="modal" id="toolModal" onclick="if(event.target===this)closeToolM()">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
@@ -153,21 +151,42 @@ const PICKS = [
   "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
 ];
 
-const MAJOR_PRIORITY = [
+// ڕیزبەندی تەنها خولە گەورەکانی پیاوان
+const ALLOWED_LEAGUES = [
   { match: /champions league/i, rank: 1 },
   { match: /premier league/i, rank: 2 },
   { match: /la liga|primera división/i, rank: 3 },
   { match: /serie a/i, rank: 4 },
   { match: /bundesliga/i, rank: 5 },
   { match: /ligue 1/i, rank: 6 },
-  { match: /europa league|conference league/i, rank: 7 },
-  { match: /fa cup|copa del rey|coppa italia|dfb pokal/i, rank: 8 },
-  { match: /saudi|pro league/i, rank: 9 }
+  { match: /süper lig|super lig|turkish/i, rank: 7 },
+  { match: /saudi|pro league/i, rank: 8 },
+  { match: /copa del rey|fa cup|coppa italia|dfb pokal|europa league/i, rank: 9 }
 ];
+
+// ڕێگری لە ئافرەتان، خوار تەمەنەکان (U21, U17...)، و یانە لاوەکییەکان
+const BLOCKED_REGEX = /\b(women|woman|ladies|girl|girls|u-?23|u-?21|u-?20|u-?19|u-?18|u-?17|u-?16|youth|junior|reserve|reserves|primavera|castilla|b)\b|\s+w$|\(w\)/i;
+
+function isAllowedSeniorMatch(row){
+  const leagueName = String(row?.league?.name || "").trim();
+  const homeName = String(row?.teams?.home?.name || "").trim();
+  const awayName = String(row?.teams?.away?.name || "").trim();
+
+  if (BLOCKED_REGEX.test(leagueName) || BLOCKED_REGEX.test(homeName) || BLOCKED_REGEX.test(awayName)) {
+    return false;
+  }
+
+  for (const item of ALLOWED_LEAGUES) {
+    if (item.match.test(leagueName)) {
+      return true;
+    }
+  }
+  return false;
+}
 
 function getLeagueRank(name){
   const s = String(name || "");
-  for(const item of MAJOR_PRIORITY){
+  for(const item of ALLOWED_LEAGUES){
     if(item.match.test(s)) return item.rank;
   }
   return 99;
@@ -254,14 +273,12 @@ function fillSortedLeagues(){
   });
 
   const prev = lgSel.value;
-  lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان و هەموو خولەکان (${sortedLeagues.length} خول)</option>`;
+  lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکانی پیاوان (${sortedLeagues.length} خول)</option>`;
 
   sortedLeagues.forEach(lg => {
-    const isMajor = getLeagueRank(lg) < 99;
-    const prefix = isMajor ? "⭐ " : "• ";
     const opt = document.createElement("option");
     opt.value = lg;
-    opt.textContent = `${prefix}${lg} (${counts[lg]})`;
+    opt.textContent = `⭐ ${lg} (${counts[lg]})`;
     lgSel.appendChild(opt);
   });
 
@@ -277,13 +294,14 @@ async function loadDay(iso){
 
     if(!r.ok || j.error){
       matches = [];
-      lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+      lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
       list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا"}</div>`;
       cntTxt.innerText = "0 یاری";
       return;
     }
 
-    const items = Array.isArray(j.response) ? j.response : [];
+    const rawItems = Array.isArray(j.response) ? j.response : [];
+    const items = rawItems.filter(isAllowedSeniorMatch);
     const shortD = iso.split("-").reverse().slice(0,2).join("/");
 
     matches = items.map((row, idx)=>{
@@ -291,7 +309,7 @@ async function loadDay(iso){
       const away = row?.teams?.away?.name || "Team B";
       const homeLogo = row?.teams?.home?.logo || "";
       const awayLogo = row?.teams?.away?.logo || "";
-      const league = row?.league?.name || "خولی نێودەوڵەتی";
+      const league = row?.league?.name || "خولی گەورە";
       const leagueLogo = row?.league?.logo || "";
       const time = formatTimeBaghdad(row?.fixture?.date);
       const rank = getLeagueRank(league);
@@ -301,7 +319,7 @@ async function loadDay(iso){
       const pick = PICKS[seed % PICKS.length];
 
       return {
-        league, leagueLogo, rank, isTop: rank < 99, home, away, homeLogo, awayLogo, time, dateShort: shortD, safe, pick,
+        league, leagueLogo, rank, isTop: true, home, away, homeLogo, awayLogo, time, dateShort: shortD, safe, pick,
         ai:{
           "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ئاست و هێرشبردنی ${home} بەرامبەر ${away}.`,
           "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردەی سەلامەت: ${pick} (${safe-2}%).`,
@@ -314,7 +332,7 @@ async function loadDay(iso){
     matches.sort((a, b) => a.rank - b.rank);
   }catch(_){
     matches = [];
-    lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+    lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
     list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.</div>`;
     cntTxt.innerText = "0 یاری";
     return;
@@ -329,13 +347,13 @@ function render(){
   const rows = matches.filter(m=>(lg==="ALL"||m.league===lg) && (!q||(m.home+m.away+m.league).toLowerCase().includes(q)));
   cntTxt.innerText = `${rows.length} یاری`;
   if(!rows.length){
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک لە خولە گەورەکانی پیاوان بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
     return;
   }
   list.innerHTML = rows.map((m,i)=>{
     const ok = isVip || i<2;
-    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : (m.isTop ? "⭐" : "🏆");
-    return `<div class="card ${m.isTop ? "top-card" : ""}" onclick="openM(${i})">
+    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "⭐";
+    return `<div class="card top-card" onclick="openM(${i})">
       <div class="c-top">
         <div class="lg-wrap">${lgImg}<span>${m.league}</span></div>
         <span class="badge">سەلامەت: ${m.safe}%</span>
@@ -381,7 +399,7 @@ function menuAction(act){
 
   if(!matches.length){
     tTitle.innerText = "ℹ️ زانیاری";
-    tBody.innerHTML = `<div class="tool-row">هیچ یارییەک بۆ بەرواری ${selLabel} بار نەکراوە.</div>`;
+    tBody.innerHTML = `<div class="tool-row">هیچ یارییەک لە خولە گەورەکان بۆ بەرواری ${selLabel} بار نەکراوە.</div>`;
     toolModal.classList.add("on");
     return;
   }
