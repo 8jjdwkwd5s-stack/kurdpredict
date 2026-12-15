@@ -103,7 +103,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <div class="bar">
   <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
-  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکان (پیاوان)</option></select>
+  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکانی پیاوان</option></select>
 </div>
 
 <div class="info-bar">
@@ -151,41 +151,35 @@ const PICKS = [
   "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
 ];
 
-// ڕیزبەندی تەنها خولە گەورەکانی پیاوان
 const ALLOWED_LEAGUES = [
-  { match: /champions league/i, rank: 1 },
-  { match: /premier league/i, rank: 2 },
-  { match: /la liga|primera división/i, rank: 3 },
-  { match: /serie a/i, rank: 4 },
-  { match: /bundesliga/i, rank: 5 },
-  { match: /ligue 1/i, rank: 6 },
-  { match: /süper lig|super lig|turkish/i, rank: 7 },
-  { match: /saudi|pro league/i, rank: 8 },
-  { match: /copa del rey|fa cup|coppa italia|dfb pokal|europa league/i, rank: 9 }
+  { match: /^uefa champions league$/i, rank: 1 },
+  { match: /^premier league$/i, rank: 2 },
+  { match: /^(la liga|primera división)$/i, rank: 3 },
+  { match: /^serie a$/i, rank: 4 },
+  { match: /^bundesliga$/i, rank: 5 },
+  { match: /^ligue 1$/i, rank: 6 },
+  { match: /^(süper lig|super lig)$/i, rank: 7 },
+  { match: /^pro league$/i, rank: 8 },
+  { match: /^(copa del rey|fa cup|coppa italia|dfb pokal|uefa europa league)$/i, rank: 9 }
 ];
 
-// ڕێگری لە ئافرەتان، خوار تەمەنەکان (U21, U17...)، و یانە لاوەکییەکان
-const BLOCKED_REGEX = /\b(women|woman|ladies|girl|girls|u-?23|u-?21|u-?20|u-?19|u-?18|u-?17|u-?16|youth|junior|reserve|reserves|primavera|castilla|b)\b|\s+w$|\(w\)/i;
+// قەدەغەکردنی هەموو تەمەنە بچووکەکان، ئافرەتان، و یانە لاوەکییەکان
+const FORBIDDEN_REGEX = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
 
 function isAllowedSeniorMatch(row){
   const leagueName = String(row?.league?.name || "").trim();
   const homeName = String(row?.teams?.home?.name || "").trim();
   const awayName = String(row?.teams?.away?.name || "").trim();
 
-  if (BLOCKED_REGEX.test(leagueName) || BLOCKED_REGEX.test(homeName) || BLOCKED_REGEX.test(awayName)) {
+  if (!leagueName || FORBIDDEN_REGEX.test(leagueName) || FORBIDDEN_REGEX.test(homeName) || FORBIDDEN_REGEX.test(awayName)) {
     return false;
   }
 
-  for (const item of ALLOWED_LEAGUES) {
-    if (item.match.test(leagueName)) {
-      return true;
-    }
-  }
-  return false;
+  return ALLOWED_LEAGUES.some(item => item.match.test(leagueName));
 }
 
 function getLeagueRank(name){
-  const s = String(name || "");
+  const s = String(name || "").trim();
   for(const item of ALLOWED_LEAGUES){
     if(item.match.test(s)) return item.rank;
   }
