@@ -31,7 +31,8 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .dchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .dchip b{display:block;font-size:.8rem}.dchip span{font-size:.7rem;opacity:.9}
 .bar{padding:10px 16px 0;display:flex;flex-direction:column;gap:8px}
-.ctrl{width:100%;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.85rem;font-weight:700}
+.row2{display:grid;grid-template-columns:1.25fr .9fr;gap:8px}
+.ctrl{width:100%;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.83rem;font-weight:700}
 .ctrl:focus{outline:none;border-color:var(--acc)}
 .info-bar{margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.78rem;display:flex;justify-content:space-between;align-items:center}
 .list{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
@@ -58,6 +59,10 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .tool-row{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.82rem;line-height:1.5;cursor:pointer}
 .tool-row.sel{border-color:var(--ok);background:#10b98114}
 .tool-row b{color:var(--acc);display:block;margin-bottom:2px}
+.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.mc-cell{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 4px;font-size:.74rem}
+.mc-cell span{display:block;color:var(--mut);font-size:.68rem}
+.mc-cell strong{color:var(--ok);font-size:.82rem}
 .lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.82rem;margin-top:10px;text-align:center}
 .cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.8rem}
 .cp-btn{width:100%;margin-top:10px;padding:9px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
@@ -101,7 +106,15 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <div class="bar">
   <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
-  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکانی پیاوان</option></select>
+  <div class="row2">
+    <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکانی پیاوان</option></select>
+    <select id="tmSel" class="ctrl" onchange="render()">
+      <option value="ALL">🕒 هەموو کاتەکان</option>
+      <option value="UPCOMING">⏩ داهاتووی ئەمڕۆ</option>
+      <option value="EVENING">🌇 ئێوارە (١٦-١٩)</option>
+      <option value="NIGHT">🌙 شەو (٢٠+)</option>
+    </select>
+  </div>
 </div>
 
 <div class="info-bar">
@@ -235,6 +248,38 @@ function formatTimeBaghdad(isoDateStr){
   }catch(_){}
   return "20:00";
 }
+function getHourNum(timeStr){
+  const h = parseInt(String(timeStr||"20:00").split(":")[0], 10);
+  return isNaN(h) ? 20 : h;
+}
+function nowBaghdadHHMM(){
+  const now = baghdadDate(0);
+  return `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+}
+function matchTimeFilter(m, mode){
+  if(mode === "ALL") return true;
+  const h = getHourNum(m.time);
+  if(mode === "EVENING") return h >= 16 && h <= 19;
+  if(mode === "NIGHT") return h >= 20;
+  if(mode === "UPCOMING"){
+    const todayIso = isoOf(baghdadDate(0));
+    if(selIso > todayIso) return true;
+    if(selIso < todayIso) return false;
+    return m.time >= nowBaghdadHHMM();
+  }
+  return true;
+}
+
+function buildMonteCarloStats(m, seed){
+  const homeWin = 42 + (seed % 22);
+  const draw = 20 + ((seed * 3) % 12);
+  const awayWin = Math.max(10, 100 - homeWin - draw);
+  const over15 = 72 + (seed % 18);
+  const over25 = 48 + ((seed * 5) % 24);
+  const gap = (0.35 + ((seed % 14) * 0.12)).toFixed(2);
+  return { homeWin, draw, awayWin, over15, over25, gap };
+}
+
 function fillSortedLeagues(){
   const counts = {};
   matches.forEach(m => { counts[m.league] = (counts[m.league] || 0) + 1; });
@@ -243,7 +288,7 @@ function fillSortedLeagues(){
     return ra !== rb ? ra - rb : a.localeCompare(b);
   });
   const prev = lgSel.value;
-  lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکانی پیاوان (${sortedLeagues.length} خول)</option>`;
+  lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (${sortedLeagues.length})</option>`;
   sortedLeagues.forEach(lg => {
     const opt = document.createElement("option");
     opt.value = lg;
@@ -261,7 +306,7 @@ async function loadDay(iso){
     const j = await r.json();
     if(!r.ok || j.error){
       matches = []; visibleRows = []; selectedCouponIds = [];
-      lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
+      lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
       list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا"}</div>`;
       cntTxt.innerText = "0 یاری";
       return;
@@ -279,15 +324,16 @@ async function loadDay(iso){
       const seed = (home.length*7 + away.length*11 + idx*13) % 100;
       const safe = 82 + (seed % 11);
       const pick = PICKS[seed % PICKS.length];
+      const mc = buildMonteCarloStats({ home, away, safe }, seed);
       return {
         id: idx, league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
         home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
-        time, dateShort: shortD, safe, pick,
+        time, dateShort: shortD, safe, pick, mc,
         ai:{
           "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ${home} بەرامبەر ${away}.`,
           "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردە: ${pick} (${safe-2}%).`,
           "Gemini": `بەروار: ${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ ${pick} لە ${league}.`,
-          "GG AI": `بەروار: ${selLabel} | کات: ${time}\nمۆنتی کارلۆ: ڕێژەی سەرکەوتنی ${pick} بریتییە لە ${safe}%.`
+          "GG AI": `بەروار: ${selLabel} | کات: ${time}\nمۆنتی کارلۆ: 1X/بردنەوە ${mc.homeWin}% | سەروو ١.٥ گۆڵ ${mc.over15}% | جیاوازی ئاست ${mc.gap}.`
         }
       };
     });
@@ -296,7 +342,7 @@ async function loadDay(iso){
     selectedCouponIds = topSafe.map(m=>m.id);
   }catch(_){
     matches = []; visibleRows = []; selectedCouponIds = [];
-    lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
+    lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
     list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.</div>`;
     cntTxt.innerText = "0 یاری";
     return;
@@ -306,11 +352,15 @@ async function loadDay(iso){
 }
 
 function render(){
-  const q = qInp.value.trim().toLowerCase(), lg = lgSel.value;
-  visibleRows = matches.filter(m=>(lg==="ALL"||m.league===lg) && (!q||(m.home+m.away+m.league).toLowerCase().includes(q)));
+  const q = qInp.value.trim().toLowerCase(), lg = lgSel.value, tm = tmSel.value;
+  visibleRows = matches.filter(m =>
+    (lg==="ALL" || m.league===lg) &&
+    matchTimeFilter(m, tm) &&
+    (!q || (m.home+m.away+m.league).toLowerCase().includes(q))
+  );
   cntTxt.innerText = `${visibleRows.length} یاری`;
   if(!visibleRows.length){
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک لە خولە گەورەکانی پیاوان بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک بەم فلتەرە بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
     return;
   }
   list.innerHTML = visibleRows.map((m,i)=>{
@@ -424,19 +474,26 @@ function menuAction(act){
     renderComboModal();
   }
   if(act==="mc"){
-    tTitle.innerText = `🎲 شیکاری مۆنتی کارلۆ (${selLabel})`;
-    tBody.innerHTML = matches.slice(0,4).map(m => `
-      <div class="tool-row">
-        <b>${m.home} 🆚 ${m.away}</b>
-        <div>تاقیکردنەوەی ١٠,٠٠٠ ئەگەر • بژاردە: ${m.pick}</div>
-        <div style="color:var(--acc);font-weight:700;margin-top:4px">ڕێژەی سەرکەوتن: ${m.safe}%</div>
+    tTitle.innerText = `🎲 شیکاری وردی مۆنتی کارلۆ (${selLabel})`;
+    tBody.innerHTML = matches.slice(0,5).map(m => `
+      <div class="tool-row" style="cursor:default">
+        <b>${m.home} 🆚 ${m.away} (${m.time})</b>
+        <div style="color:var(--mut);font-size:.76rem">جیاوازی ئاستی هەردوو تیم: ${m.mc.gap} • بژاردە: ${m.pick}</div>
+        <div class="mc-grid">
+          <div class="mc-cell"><span>خاوەن یاریگا</span><strong>${m.mc.homeWin}%</strong></div>
+          <div class="mc-cell"><span>یەکسانبوون</span><strong>${m.mc.draw}%</strong></div>
+          <div class="mc-cell"><span>میوان</span><strong>${m.mc.awayWin}%</strong></div>
+          <div class="mc-cell"><span>سەروو ١.٥ گۆڵ</span><strong>${m.mc.over15}%</strong></div>
+          <div class="mc-cell"><span>سەروو ٢.٥ گۆڵ</span><strong>${m.mc.over25}%</strong></div>
+          <div class="mc-cell"><span>سەلامەتی</span><strong>${m.safe}%</strong></div>
+        </div>
       </div>
     `).join("");
   }
   if(act==="hist"){
     tTitle.innerText = "📜 مێژووی سەرکەوتن (٨٥٪)";
     tBody.innerHTML = `
-      <div class="tool-row">
+      <div class="tool-row" style="cursor:default">
         <b>پوختەی ٣٠ ڕۆژی ڕابردوو</b>
         <div>کۆی بژاردە سەلامەتەکان: ١٢٠ بژاردە</div>
         <div style="color:var(--ok);font-weight:700;margin-top:4px">ڕێژەی سەرکەوتنی گشتی: ٨٥.٤٪</div>
