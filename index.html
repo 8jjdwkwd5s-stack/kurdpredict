@@ -34,12 +34,14 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .dchip b{display:block;font-size:.8rem}.dchip span{font-size:.7rem;opacity:.9}
 
 .bar{padding:10px 16px 0;display:flex;flex-direction:column;gap:8px}
-.ctrl{width:100%;padding:9px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.85rem;font-weight:600}
+.ctrl{width:100%;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.85rem;font-weight:700}
+.ctrl:focus{outline:none;border-color:var(--acc)}
 .info-bar{margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.78rem;display:flex;justify-content:space-between;align-items:center}
 
 .list{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;cursor:pointer;transition:.2s}
 .card:hover{border-color:var(--acc)}
+.card.top-card{border-color:#0ea5e955;background:linear-gradient(180deg,#131d31 0%,#111827 100%)}
 .c-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem;color:var(--mut);margin-bottom:10px}
 .lg-wrap{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg-wrap img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
@@ -98,7 +100,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <div class="bar">
   <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
-  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">🌍 هەموو خولەکان</option></select>
+  <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکان و هەموو خولەکان</option></select>
 </div>
 
 <div class="info-bar">
@@ -135,6 +137,28 @@ const PICKS = [
   "سەروو ١.٥ گۆڵ لە یارییەکەدا (Over 1.5)",
   "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
 ];
+
+// ڕیزبەندی خولە گەورەکان تا لە پێشەوە بێت
+const MAJOR_PRIORITY = [
+  { match: /champions league/i, rank: 1 },
+  { match: /premier league/i, rank: 2 },
+  { match: /la liga|primera división/i, rank: 3 },
+  { match: /serie a/i, rank: 4 },
+  { match: /bundesliga/i, rank: 5 },
+  { match: /ligue 1/i, rank: 6 },
+  { match: /europa league|conference league/i, rank: 7 },
+  { match: /fa cup|copa del rey|coppa italia|dfb pokal/i, rank: 8 },
+  { match: /saudi|pro league/i, rank: 9 }
+];
+
+function getLeagueRank(name){
+  const s = String(name || "");
+  for(const item of MAJOR_PRIORITY){
+    if(item.match.test(s)) return item.rank;
+  }
+  return 99;
+}
+
 let isVip=false, selIso="", selLabel="", matches=[], cur=null;
 
 function baghdadDate(off=0){
@@ -204,18 +228,43 @@ function formatTimeBaghdad(isoDateStr){
   return "20:00";
 }
 
+function fillSortedLeagues(){
+  const counts = {};
+  matches.forEach(m => { counts[m.league] = (counts[m.league] || 0) + 1; });
+
+  const sortedLeagues = Object.keys(counts).sort((a, b) => {
+    const ra = getLeagueRank(a);
+    const rb = getLeagueRank(b);
+    if (ra !== rb) return ra - rb;
+    return a.localeCompare(b);
+  });
+
+  const prev = lgSel.value;
+  lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان و هەموو خولەکان (${sortedLeagues.length} خول)</option>`;
+
+  sortedLeagues.forEach(lg => {
+    const isMajor = getLeagueRank(lg) < 99;
+    const prefix = isMajor ? "⭐ " : "• ";
+    const opt = document.createElement("option");
+    opt.value = lg;
+    opt.textContent = `${prefix}${lg} (${counts[lg]})`;
+    lgSel.appendChild(opt);
+  });
+
+  if (sortedLeagues.includes(prev)) lgSel.value = prev;
+}
+
 async function loadDay(iso){
   dayTxt.innerText = `📅 ${selLabel}`;
-  list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso} لە /api/fixtures...</div>`;
+  list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso}...</div>`;
   try{
     const r = await fetch(`/api/fixtures?date=${encodeURIComponent(iso)}`);
     const j = await r.json();
 
     if(!r.ok || j.error){
       matches = [];
-      const lgs = [];
-      lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (0)</option>`;
-      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا لە /api/fixtures"}</div>`;
+      lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا"}</div>`;
       cntTxt.innerText = "0 یاری";
       return;
     }
@@ -231,13 +280,14 @@ async function loadDay(iso){
       const league = row?.league?.name || "خولی نێودەوڵەتی";
       const leagueLogo = row?.league?.logo || "";
       const time = formatTimeBaghdad(row?.fixture?.date);
+      const rank = getLeagueRank(league);
 
       const seed = (home.length*7 + away.length*11 + idx*13) % 100;
       const safe = 82 + (seed % 11);
       const pick = PICKS[seed % PICKS.length];
 
       return {
-        league, leagueLogo, home, away, homeLogo, awayLogo, time, dateShort: shortD, safe, pick,
+        league, leagueLogo, rank, isTop: rank < 99, home, away, homeLogo, awayLogo, time, dateShort: shortD, safe, pick,
         ai:{
           "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ئاست و هێرشبردنی ${home} بەرامبەر ${away}.`,
           "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردەی سەلامەت: ${pick} (${safe-2}%).`,
@@ -246,16 +296,18 @@ async function loadDay(iso){
         }
       };
     });
-  }catch(err){
+
+    // ڕیزکردنی یارییەکانی لیستەکە بە شێوەیەک کە خولە گەورەکان سەرەتا دەربکەون
+    matches.sort((a, b) => a.rank - b.rank);
+  }catch(_){
     matches = [];
-    lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (0)</option>`;
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە /api/fixtures سەرکەوتوو نەبوو.</div>`;
+    lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.</div>`;
     cntTxt.innerText = "0 یاری";
     return;
   }
 
-  const lgs = [...new Set(matches.map(m=>m.league))];
-  lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (${lgs.length} خول)</option>` + lgs.map(x=>`<option value="${x}">${x}</option>`).join("");
+  fillSortedLeagues();
   render();
 }
 
@@ -269,8 +321,8 @@ function render(){
   }
   list.innerHTML = rows.map((m,i)=>{
     const ok = isVip || i<2;
-    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "🏆";
-    return `<div class="card" onclick="openM(${i})">
+    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : (m.isTop ? "⭐" : "🏆");
+    return `<div class="card ${m.isTop ? "top-card" : ""}" onclick="openM(${i})">
       <div class="c-top">
         <div class="lg-wrap">${lgImg}<span>${m.league}</span></div>
         <span class="badge">سەلامەت: ${m.safe}%</span>
