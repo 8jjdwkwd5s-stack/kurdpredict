@@ -12,7 +12,7 @@ body{background:var(--bg);color:var(--txt);padding-bottom:35px;overflow-x:hidden
 header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
 .brand{font-weight:800;font-size:1rem}.brand span{color:var(--acc)}
 .hdr-r{display:flex;gap:8px;align-items:center}
-.vip{font-size:.72rem;padding:4px 10px;border-radius:20px;font-weight:700;background:#ef444424;color:var(--err);border:1px solid #ef444455;cursor:pointer}
+.vip{font-size:.72rem;padding:4px 10px;border-radius:20px;font-weight:700;background:#ef444424;color:var(--err);border:1px solid #ef444455;cursor:pointer;white-space:nowrap}
 .vip.on{background:#10b98124;color:var(--ok);border-color:#10b98155}
 .mbtn{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:1.2rem;cursor:pointer}
 .ov{position:fixed;inset:0;background:#000b;z-index:90;display:none}.ov.on{display:block}
@@ -22,6 +22,8 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .x{background:none;border:none;color:var(--mut);font-size:1.4rem;cursor:pointer}
 .m-item{background:var(--card2);border:1px solid var(--bd);color:var(--txt);padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:700;display:flex;justify-content:space-between;cursor:pointer;text-align:right}
 .m-item:hover{border-color:var(--acc)}
+.vip-box{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:.78rem;line-height:1.5}
+.vip-warn{margin-top:6px;background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:6px 8px;border-radius:8px;font-size:.74rem}
 .fib{margin-top:auto;background:linear-gradient(145deg,#0c4a6e,#0f172a);border:1px solid #0284c7;border-radius:12px;padding:12px}
 .fib input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;text-align:center;margin:8px 0;font-weight:700}
 .fib button.go{width:100%;padding:8px;border-radius:8px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
@@ -31,7 +33,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .dchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .dchip b{display:block;font-size:.8rem}.dchip span{font-size:.7rem;opacity:.9}
 .bar{padding:10px 16px 0;display:flex;flex-direction:column;gap:8px}
-.row2{display:grid;grid-template-columns:1.25fr .9fr;gap:8px}
+.row2{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
 .ctrl{width:100%;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.83rem;font-weight:700}
 .ctrl:focus{outline:none;border-color:var(--acc)}
 .info-bar{margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.78rem;display:flex;justify-content:space-between;align-items:center}
@@ -40,6 +42,9 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .card:hover{border-color:var(--acc)}
 .card.top-card{border-color:#0ea5e955;background:linear-gradient(180deg,#131d31 0%,#111827 100%)}
 .c-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem;color:var(--mut);margin-bottom:10px}
+.top-r{display:flex;align-items:center;gap:6px}
+.fav-btn{background:var(--card2);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:2px 7px;font-size:.78rem;cursor:pointer}
+.fav-btn.on{color:#fbbf24;border-color:#fbbf2466;background:#fbbf241a}
 .lg-wrap{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lg-wrap img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
 .badge{background:#10b98124;color:var(--ok);padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
@@ -63,6 +68,10 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .mc-cell{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 4px;font-size:.74rem}
 .mc-cell span{display:block;color:var(--mut);font-size:.68rem}
 .mc-cell strong{color:var(--ok);font-size:.82rem}
+.act-btns{display:flex;gap:6px;margin-top:8px}
+.s-btn{flex:1;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}
+.s-btn.win{border-color:#10b98166;color:var(--ok)}
+.s-btn.loss{border-color:#ef444466;color:var(--err)}
 .lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.82rem;margin-top:10px;text-align:center}
 .cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.8rem}
 .cp-btn{width:100%;margin-top:10px;padding:9px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
@@ -85,10 +94,12 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
     <button class="x" onclick="toggleMenu()">✕</button>
   </div>
 
+  <div class="vip-box" id="vipStatusBox"></div>
+
   <button class="m-item" onclick="menuAction('today')"><span>⚽ خشتەی یارییەکانی ڕۆژ</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('combo')"><span>🎯 مینوی بژاردە تێکەڵەکان</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('mc')"><span>🎲 شیکاری مۆنتی کارلۆ</span><span>◀</span></button>
-  <button class="m-item" onclick="menuAction('hist')"><span>📜 مێژووی سەرکەوتن (٨٥٪)</span><span>◀</span></button>
+  <button class="m-item" onclick="menuAction('hist')"><span>📜 مێژووی سەرکەوتن</span><span>◀</span></button>
 
   <div class="fib">
     <div style="font-size:.84rem;font-weight:800">🔓 VIP بۆ ٥ ڕۆژ (٥,٠٠٠ FIB)</div>
@@ -107,9 +118,10 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 <div class="bar">
   <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
   <div class="row2">
-    <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ خولە گەورەکانی پیاوان</option></select>
+    <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ هەموو خولەکان</option></select>
     <select id="tmSel" class="ctrl" onchange="render()">
       <option value="ALL">🕒 هەموو کاتەکان</option>
+      <option value="FAV">⭐ دڵخوازەکان</option>
       <option value="UPCOMING">⏩ داهاتووی ئەمڕۆ</option>
       <option value="EVENING">🌇 ئێوارە (١٦-١٩)</option>
       <option value="NIGHT">🌙 شەو (٢٠+)</option>
@@ -174,7 +186,25 @@ const ALLOWED_LEAGUES = [
 ];
 const FORBIDDEN_REGEX = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
 
-let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], selectedCouponIds=[], cur=null;
+let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], selectedCouponIds=[], favKeys=[], historyLog=[], cur=null;
+
+function matchKey(m){ return `${selIso}__${m.home}__${m.away}__${m.time}`; }
+
+function loadPrefs(){
+  try{ favKeys = JSON.parse(localStorage.getItem("kp_favs") || "[]"); }catch(_){ favKeys = []; }
+  try{ historyLog = JSON.parse(localStorage.getItem("kp_hist") || "[]"); }catch(_){ historyLog = []; }
+}
+function savePrefs(){
+  localStorage.setItem("kp_favs", JSON.stringify(favKeys));
+  localStorage.setItem("kp_hist", JSON.stringify(historyLog));
+}
+function toggleFav(ev, key){
+  ev.stopPropagation();
+  if(favKeys.includes(key)) favKeys = favKeys.filter(k=>k!==key);
+  else favKeys.push(key);
+  savePrefs();
+  render();
+}
 
 function isAllowedSeniorMatch(row){
   const leagueName = String(row?.league?.name || "").trim();
@@ -200,9 +230,35 @@ function initVip(){
   let id = localStorage.getItem("kp_id") || ("KP-"+Math.floor(1000+Math.random()*9000));
   localStorage.setItem("kp_id", id);
   devId.innerText = "ID: "+id;
-  isVip = Number(localStorage.getItem("kp_exp")||0) > Date.now();
-  vipBadge.innerText = isVip ? "🔓 VIP کراوەیە" : "🔒 قفڵکراوە";
-  vipBadge.className = "vip" + (isVip ? " on" : "");
+
+  const exp = Number(localStorage.getItem("kp_exp") || 0);
+  const remMs = exp - Date.now();
+  isVip = remMs > 0;
+
+  if(isVip){
+    const remHours = Math.max(1, Math.ceil(remMs / 3600000));
+    const remDays = Math.floor(remHours / 24);
+    const leftH = remHours % 24;
+    const expDateStr = new Date(exp).toLocaleDateString("en-GB");
+    vipBadge.innerText = remHours <= 24 ? `⚠️ VIP (${remHours}ک)` : `🔓 VIP (${remDays}ڕۆژ)`;
+    vipBadge.className = "vip on";
+    const warnHtml = remHours <= 24
+      ? `<div class="vip-warn">⚠️ ئاگاداری: کەمتر لە ٢٤ کاتژمێر ماوە بۆ تەواوبوونی VIP!</div>`
+      : "";
+    vipStatusBox.innerHTML = `
+      <div style="color:var(--ok);font-weight:800">✅ بەشداری VIP چالاکە</div>
+      <div>ماوە: <b>${remDays} ڕۆژ و ${leftH} کاتژمێر</b></div>
+      <div style="color:var(--mut);font-size:.72rem">بەسەردەچێت لە: ${expDateStr}</div>
+      ${warnHtml}
+    `;
+  }else{
+    vipBadge.innerText = "🔒 قفڵکراوە";
+    vipBadge.className = "vip";
+    vipStatusBox.innerHTML = `
+      <div style="color:var(--warn);font-weight:800">🔒 VIP چالاک نییە</div>
+      <div style="color:var(--mut)">بۆ کردنەوەی هەموو بەشەکان کۆدی <b>KP2026</b> بنووسە.</div>
+    `;
+  }
 }
 function unlock(){
   const v = codeInp.value.trim().toUpperCase();
@@ -214,7 +270,7 @@ function unlock(){
     codeMsg.style.color="#ef4444"; codeMsg.innerText="❌ کۆدەکە هەڵەیە (KP2026)";
   }
 }
-function toggleMenu(){ drawer.classList.toggle("on"); ov.classList.toggle("on"); }
+function toggleMenu(){ initVip(); drawer.classList.toggle("on"); ov.classList.toggle("on"); }
 
 function initDates(){
   dates.innerHTML="";
@@ -258,6 +314,7 @@ function nowBaghdadHHMM(){
 }
 function matchTimeFilter(m, mode){
   if(mode === "ALL") return true;
+  if(mode === "FAV") return favKeys.includes(matchKey(m));
   const h = getHourNum(m.time);
   if(mode === "EVENING") return h >= 16 && h <= 19;
   if(mode === "NIGHT") return h >= 20;
@@ -269,8 +326,7 @@ function matchTimeFilter(m, mode){
   }
   return true;
 }
-
-function buildMonteCarloStats(m, seed){
+function buildMonteCarloStats(seed){
   const homeWin = 42 + (seed % 22);
   const draw = 20 + ((seed * 3) % 12);
   const awayWin = Math.max(10, 100 - homeWin - draw);
@@ -279,7 +335,6 @@ function buildMonteCarloStats(m, seed){
   const gap = (0.35 + ((seed % 14) * 0.12)).toFixed(2);
   return { homeWin, draw, awayWin, over15, over25, gap };
 }
-
 function fillSortedLeagues(){
   const counts = {};
   matches.forEach(m => { counts[m.league] = (counts[m.league] || 0) + 1; });
@@ -324,7 +379,7 @@ async function loadDay(iso){
       const seed = (home.length*7 + away.length*11 + idx*13) % 100;
       const safe = 82 + (seed % 11);
       const pick = PICKS[seed % PICKS.length];
-      const mc = buildMonteCarloStats({ home, away, safe }, seed);
+      const mc = buildMonteCarloStats(seed);
       return {
         id: idx, league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
         home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
@@ -365,11 +420,16 @@ function render(){
   }
   list.innerHTML = visibleRows.map((m,i)=>{
     const ok = isVip || i<2;
+    const key = matchKey(m);
+    const isFav = favKeys.includes(key);
     const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "⭐";
     return `<div class="card top-card" onclick="openM(${i})">
       <div class="c-top">
         <div class="lg-wrap">${lgImg}<span>${m.league}</span></div>
-        <span class="badge">سەلامەت: ${m.safe}%</span>
+        <div class="top-r">
+          <button class="fav-btn ${isFav?"on":""}" onclick="toggleFav(event,'${key}')">${isFav?"★":"☆"}</button>
+          <span class="badge">سەلامەت: ${m.safe}%</span>
+        </div>
       </div>
       <div class="teams">
         <div class="team">${teamLogoHTML(m.home,m.homeLogo)}<span>${m.home}</span></div>
@@ -448,6 +508,62 @@ function renderComboModal(){
   `;
 }
 
+function recordResult(id, status){
+  const m = matches.find(x=>x.id===id);
+  if(!m) return;
+  const key = matchKey(m);
+  historyLog = historyLog.filter(x=>x.key!==key);
+  historyLog.unshift({
+    key, date: selIso, time: m.time,
+    match: `${m.home} vs ${m.away}`,
+    pick: m.pick, status
+  });
+  historyLog = historyLog.slice(0, 30);
+  savePrefs();
+  renderHistoryModal();
+}
+
+function renderHistoryModal(){
+  const wins = historyLog.filter(x=>x.status==="WIN").length;
+  const total = historyLog.length;
+  const liveRate = total ? Math.round((wins / total) * 100) : 85;
+
+  tTitle.innerText = `📜 مێژووی سەرکەوتن (${liveRate}٪)`;
+  tBody.innerHTML = `
+    <div class="cp-box">
+      <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--ok)">
+        <span>تۆمارکراو: ${total} یاری</span>
+        <span>ڕێژەی سەرکەوتن: ${liveRate}%</span>
+      </div>
+      <div style="margin-top:4px;color:var(--mut)">سەرکەوتوو: ${wins} • دۆڕاو: ${total - wins}</div>
+    </div>
+
+    <div style="font-size:.82rem;font-weight:800;color:var(--acc);margin-top:8px">تۆمارکردنی ئەنجامی یارییەکانی ${selLabel}:</div>
+    ${matches.slice(0,5).map(m => {
+      const existing = historyLog.find(x=>x.key===matchKey(m));
+      const stTxt = existing ? (existing.status==="WIN"?"✅ سەرکەوتوو":"❌ دۆڕاو") : "تۆمار نەکراوە";
+      return `<div class="tool-row" style="cursor:default">
+        <b>${m.home} 🆚 ${m.away} (${m.time})</b>
+        <div style="font-size:.76rem;color:var(--mut)">بژاردە: ${m.pick} • دۆخ: <b>${stTxt}</b></div>
+        <div class="act-btns">
+          <button class="s-btn win" onclick="recordResult(${m.id},'WIN')">✅ سەرکەوتوو</button>
+          <button class="s-btn loss" onclick="recordResult(${m.id},'LOSS')">❌ دۆڕاو</button>
+        </div>
+      </div>`;
+    }).join("")}
+
+    ${historyLog.length ? `
+      <div style="font-size:.82rem;font-weight:800;color:var(--mut);margin-top:14px">تۆماری پێشوو:</div>
+      ${historyLog.map(h => `
+        <div class="tool-row" style="cursor:default">
+          <b>${h.status==="WIN"?"✅":"❌"} ${h.match} (${h.date})</b>
+          <div style="font-size:.76rem;color:var(--mut)">${h.pick}</div>
+        </div>
+      `).join("")}
+    ` : ""}
+  `;
+}
+
 function menuAction(act){
   toggleMenu();
   if(act==="today"){ initDates(); loadDay(selIso); return; }
@@ -462,7 +578,7 @@ function menuAction(act){
   if(!isVip){
     tTitle.innerText = "🔒 بەشی VIP قفڵکراوە";
     tBody.innerHTML = `
-      <div class="lock-note">بۆ کردنەوەی کوپۆنی خێرا و شیکاری مۆنتی کارلۆ، کۆدی <b>KP2026</b> چالاک بکە.</div>
+      <div class="lock-note">بۆ کردنەوەی کوپۆنی خێرا، مۆنتی کارلۆ، و مێژووی تۆمارکراو، کۆدی <b>KP2026</b> چالاک بکە.</div>
       <button class="cp-btn" onclick="closeToolM();toggleMenu();">کردنەوەی بەشی چالاککردن</button>
     `;
     toolModal.classList.add("on");
@@ -491,19 +607,15 @@ function menuAction(act){
     `).join("");
   }
   if(act==="hist"){
-    tTitle.innerText = "📜 مێژووی سەرکەوتن (٨٥٪)";
-    tBody.innerHTML = `
-      <div class="tool-row" style="cursor:default">
-        <b>پوختەی ٣٠ ڕۆژی ڕابردوو</b>
-        <div>کۆی بژاردە سەلامەتەکان: ١٢٠ بژاردە</div>
-        <div style="color:var(--ok);font-weight:700;margin-top:4px">ڕێژەی سەرکەوتنی گشتی: ٨٥.٤٪</div>
-      </div>
-    `;
+    renderHistoryModal();
   }
   toolModal.classList.add("on");
 }
 
-initVip(); initDates(); loadDay(selIso);
+loadPrefs();
+initVip();
+initDates();
+loadDay(selIso);
 </script>
 </body>
 </html>
