@@ -7,77 +7,74 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070b14;--card:#111827;--card2:#172033;--acc:#0ea5e9;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--txt:#f8fafc;--mut:#94a3b8;--bd:#1e293b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--txt);overflow-x:clip;touch-action:manipulation}
-body{padding-bottom:28px}
-header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.brand{font-weight:800;font-size:.96rem;white-space:nowrap}.brand span{color:var(--acc)}
-.hdr-r{display:flex;gap:6px;align-items:center}
-.vip{font-size:.7rem;padding:5px 9px;border-radius:20px;font-weight:700;background:#ef444424;color:var(--err);border:1px solid #ef444455;cursor:pointer;white-space:nowrap}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Vazirmatn',sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:35px;overflow-x:hidden}
+header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.brand{font-weight:800;font-size:1rem}.brand span{color:var(--acc)}
+.hdr-r{display:flex;gap:8px;align-items:center}
+.vip{font-size:.72rem;padding:4px 10px;border-radius:20px;font-weight:700;background:#ef444424;color:var(--err);border:1px solid #ef444455;cursor:pointer;white-space:nowrap}
 .vip.on{background:#10b98124;color:var(--ok);border-color:#10b98155}
-.mbtn{min-width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:1.15rem;cursor:pointer}
+.mbtn{width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:1.2rem;cursor:pointer}
 .ov{position:fixed;inset:0;background:#000b;z-index:90;display:none}.ov.on{display:block}
-.drawer{position:fixed;top:0;right:-300px;width:min(290px,86vw);height:100%;background:var(--card);border-left:1px solid var(--bd);z-index:91;padding:14px;transition:.22s;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.drawer{position:fixed;top:0;right:-300px;width:290px;height:100%;background:var(--card);border-left:1px solid var(--bd);z-index:91;padding:16px;transition:.25s;display:flex;flex-direction:column;gap:10px;overflow-y:auto}
 .drawer.on{right:0}
-.d-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px}
-.x{min-width:34px;height:34px;background:none;border:none;color:var(--mut);font-size:1.3rem;cursor:pointer}
-.m-item{background:var(--card2);border:1px solid var(--bd);color:var(--txt);padding:11px 12px;border-radius:10px;font-size:.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:right}
+.d-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:10px}
+.x{background:none;border:none;color:var(--mut);font-size:1.4rem;cursor:pointer}
+.m-item{background:var(--card2);border:1px solid var(--bd);color:var(--txt);padding:10px 12px;border-radius:10px;font-size:.86rem;font-weight:700;display:flex;justify-content:space-between;cursor:pointer;text-align:right}
 .m-item:hover{border-color:var(--acc)}
-.vip-box{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:.76rem;line-height:1.5}
-.vip-warn{margin-top:6px;background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:6px 8px;border-radius:8px;font-size:.72rem}
-.fib{margin-top:8px;background:linear-gradient(145deg,#0c4a6e,#0f172a);border:1px solid #0284c7;border-radius:12px;padding:11px}
-.fib input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;text-align:center;margin:7px 0;font-weight:700;font-size:.86rem}
-.fib button.go{width:100%;padding:9px;border-radius:8px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer;font-size:.84rem}
-.dates{display:flex;gap:7px;overflow-x:auto;padding:9px 14px;background:#0a101d;border-bottom:1px solid var(--bd);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vip-box{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:.78rem;line-height:1.5}
+.vip-warn{margin-top:6px;background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:6px 8px;border-radius:8px;font-size:.74rem}
+.fib{margin-top:auto;background:linear-gradient(145deg,#0c4a6e,#0f172a);border:1px solid #0284c7;border-radius:12px;padding:12px}
+.fib input{width:100%;padding:8px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;text-align:center;margin:8px 0;font-weight:700}
+.fib button.go{width:100%;padding:8px;border-radius:8px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer}
+.dates{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#0a101d;border-bottom:1px solid var(--bd);scrollbar-width:none}
 .dates::-webkit-scrollbar{display:none}
-.dchip{min-width:78px;padding:7px 6px;border-radius:11px;background:var(--card);border:1px solid var(--bd);text-align:center;cursor:pointer;flex-shrink:0}
+.dchip{min-width:84px;padding:8px;border-radius:12px;background:var(--card);border:1px solid var(--bd);text-align:center;cursor:pointer;flex-shrink:0}
 .dchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.dchip b{display:block;font-size:.78rem}.dchip span{font-size:.68rem;opacity:.9}
-.bar{padding:9px 14px 0;display:flex;flex-direction:column;gap:7px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.ctrl{width:100%;min-width:0;padding:10px 10px;border-radius:11px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.8rem;font-weight:700}
+.dchip b{display:block;font-size:.8rem}.dchip span{font-size:.7rem;opacity:.9}
+.bar{padding:10px 16px 0;display:flex;flex-direction:column;gap:8px}
+.row2{display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.ctrl{width:100%;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.83rem;font-weight:700}
 .ctrl:focus{outline:none;border-color:var(--acc)}
-.info-bar{margin:9px 14px 0;padding:8px 11px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.76rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.list{padding:10px 14px;display:flex;flex-direction:column;gap:10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:12px;cursor:pointer;transition:.18s}
+.info-bar{margin:10px 16px 0;padding:8px 12px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.78rem;display:flex;justify-content:space-between;align-items:center}
+.list{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;cursor:pointer;transition:.2s}
 .card:hover{border-color:var(--acc)}
 .card.top-card{border-color:#0ea5e955;background:linear-gradient(180deg,#131d31 0%,#111827 100%)}
-.c-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.72rem;color:var(--mut);margin-bottom:9px}
-.top-r{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.fav-btn{min-width:30px;height:26px;background:var(--card2);border:1px solid var(--bd);color:var(--mut);border-radius:7px;font-size:.8rem;cursor:pointer}
+.c-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem;color:var(--mut);margin-bottom:10px}
+.top-r{display:flex;align-items:center;gap:6px}
+.fav-btn{background:var(--card2);border:1px solid var(--bd);color:var(--mut);border-radius:6px;padding:2px 7px;font-size:.78rem;cursor:pointer}
 .fav-btn.on{color:#fbbf24;border-color:#fbbf2466;background:#fbbf241a}
-.lg-wrap{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg-wrap img{width:15px;height:15px;object-fit:contain;flex-shrink:0}
-.badge{background:#10b98124;color:var(--ok);padding:2px 7px;border-radius:6px;font-weight:700;white-space:nowrap}
+.lg-wrap{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-wrap img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
+.badge{background:#10b98124;color:var(--ok);padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
 .teams{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.team{width:38%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-weight:800;font-size:.82rem;word-break:break-word}
-.logo-box{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.74rem;font-weight:800;color:#fff;padding:4px;flex-shrink:0}
+.team{width:38%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:.86rem}
+.logo-box{width:42px;height:42px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.78rem;font-weight:800;color:#fff;padding:4px}
 .logo-box img{width:100%;height:100%;object-fit:contain}
-.mid{background:var(--card2);padding:5px 8px;border-radius:8px;text-align:center;color:var(--acc);font-size:.74rem;line-height:1.3;white-space:nowrap;flex-shrink:0}
-.c-bot{margin-top:9px;padding-top:8px;border-top:1px dashed var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.75rem}
-.disc-foot{margin:8px 14px 0;padding:11px 12px;border-radius:12px;background:#111827;border:1px solid var(--bd);color:var(--mut);font-size:.74rem;line-height:1.6}
-.disc-foot b{color:#e2e8f0;display:block;margin-bottom:3px}
+.mid{background:var(--card2);padding:5px 10px;border-radius:8px;text-align:center;color:var(--acc);font-size:.78rem;line-height:1.3;white-space:nowrap}
+.c-bot{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);display:flex;justify-content:space-between;gap:8px;font-size:.78rem}
 .modal{position:fixed;inset:0;background:#000c;z-index:120;display:none;align-items:flex-end;justify-content:center}
 .modal.on{display:flex}
-.mbox{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 14px 20px;border-top:2px solid var(--acc);max-height:86vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
-.tab{padding:8px 3px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);color:var(--mut);font-size:.74rem;font-weight:700;text-align:center;cursor:pointer}
+.mbox{background:var(--card);width:100%;max-width:520px;border-radius:20px 20px 0 0;padding:18px;border-top:2px solid var(--acc);max-height:86vh;overflow-y:auto}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.tab{padding:7px 4px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);color:var(--mut);font-size:.76rem;font-weight:700;text-align:center;cursor:pointer}
 .tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.abox{background:var(--card2);padding:11px;border-radius:10px;border:1px solid var(--bd);font-size:.82rem;line-height:1.6;white-space:pre-line}
-.tool-row{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 11px;margin-top:8px;font-size:.8rem;line-height:1.5;cursor:pointer}
+.abox{background:var(--card2);padding:12px;border-radius:10px;border:1px solid var(--bd);font-size:.84rem;line-height:1.6}
+.tool-row{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:.82rem;line-height:1.5;cursor:pointer}
 .tool-row.sel{border-color:var(--ok);background:#10b98114}
 .tool-row b{color:var(--acc);display:block;margin-bottom:2px}
-.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px;text-align:center}
-.mc-cell{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 3px;font-size:.72rem}
-.mc-cell span{display:block;color:var(--mut);font-size:.66rem}
-.mc-cell strong{color:var(--ok);font-size:.8rem}
+.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center}
+.mc-cell{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 4px;font-size:.74rem}
+.mc-cell span{display:block;color:var(--mut);font-size:.68rem}
+.mc-cell strong{color:var(--ok);font-size:.82rem}
 .act-btns{display:flex;gap:6px;margin-top:8px}
-.s-btn{flex:1;padding:7px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;font-size:.74rem;font-weight:700;cursor:pointer}
+.s-btn{flex:1;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;font-size:.75rem;font-weight:700;cursor:pointer}
 .s-btn.win{border-color:#10b98166;color:var(--ok)}
 .s-btn.loss{border-color:#ef444466;color:var(--err)}
-.lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.8rem;margin-top:8px;text-align:center}
-.cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 11px;margin-bottom:8px;font-size:.78rem}
-.cp-btn{width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;font-size:.82rem}
+.lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.82rem;margin-top:10px;text-align:center}
+.cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:.8rem}
+.cp-btn{width:100%;margin-top:10px;padding:9px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer}
 </style>
 </head>
 <body>
@@ -86,7 +83,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
   <div class="brand">⚽ KurdPredict <span>AI PRO</span></div>
   <div class="hdr-r">
     <div id="vipBadge" class="vip" onclick="toggleMenu()">🔒 قفڵکراوە</div>
-    <button class="mbtn" onclick="toggleMenu()" aria-label="مینو">☰</button>
+    <button class="mbtn" onclick="toggleMenu()">☰</button>
   </div>
 </header>
 
@@ -94,7 +91,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 <aside class="drawer" id="drawer">
   <div class="d-top">
     <div><strong>KurdPredict AI</strong><div id="devId" style="font-size:.7rem;color:var(--mut)">ID: KP-0000</div></div>
-    <button class="x" onclick="toggleMenu()" aria-label="داخستن">✕</button>
+    <button class="x" onclick="toggleMenu()">✕</button>
   </div>
 
   <div class="vip-box" id="vipStatusBox"></div>
@@ -103,17 +100,16 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
   <button class="m-item" onclick="menuAction('combo')"><span>🎯 مینوی بژاردە تێکەڵەکان</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('mc')"><span>🎲 شیکاری مۆنتی کارلۆ</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('hist')"><span>📜 مێژووی سەرکەوتن</span><span>◀</span></button>
-  <button class="m-item" onclick="menuAction('disc')"><span>ℹ️ ڕێنمایی و بەرپرسیارێتی</span><span>◀</span></button>
 
   <div class="fib">
-    <div style="font-size:.82rem;font-weight:800">🔓 VIP بۆ ٥ ڕۆژ (٥,٠٠٠ FIB)</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#0005;padding:6px 8px;border-radius:8px;margin-top:6px;font-size:.8rem">
+    <div style="font-size:.84rem;font-weight:800">🔓 VIP بۆ ٥ ڕۆژ (٥,٠٠٠ FIB)</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:#0005;padding:6px 8px;border-radius:8px;margin-top:6px;font-size:.82rem">
       <span>07508632803</span>
-      <button onclick="navigator.clipboard.writeText('07508632803');alert('کۆپی کرا')" style="background:var(--acc);border:none;color:#fff;padding:3px 8px;border-radius:6px;font-size:.7rem;cursor:pointer">کۆپی</button>
+      <button onclick="navigator.clipboard.writeText('07508632803');alert('کۆپی کرا')" style="background:var(--acc);border:none;color:#fff;padding:2px 8px;border-radius:6px;font-size:.7rem;cursor:pointer">کۆپی</button>
     </div>
     <input id="codeInp" placeholder="کۆد (نموونە: KP2026)">
     <button class="go" onclick="unlock()">چالاککردن</button>
-    <div id="codeMsg" style="font-size:.72rem;margin-top:6px;text-align:center"></div>
+    <div id="codeMsg" style="font-size:.74rem;margin-top:6px;text-align:center"></div>
   </div>
 </aside>
 
@@ -140,19 +136,14 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <main class="list" id="list"></main>
 
-<footer class="disc-foot">
-  <b>ℹ️ ڕێنمایی و بەرپرسیارێتی بەکارهێنان</b>
-  شیکاری و ئەگەرەکانی ناو KurdPredict AI PRO تەنها ئامرازی زانیاری و خەمڵاندنی ئامارین و هیچ گرەنتییەکی ڕەهای ئەنجام نادەن. تکایە بە شێوەی بەرپرسانە و بەپێی توانای خۆت بڕیار بدە.
-</footer>
-
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()">
   <div class="mbox">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <span id="mLg" style="font-size:.74rem;color:var(--acc);font-weight:700"></span>
+      <span id="mLg" style="font-size:.76rem;color:var(--acc);font-weight:700"></span>
       <button class="x" onclick="closeM()">✕</button>
     </div>
-    <h3 id="mTitle" style="text-align:center;font-size:.96rem;margin:6px 0"></h3>
-    <div id="mPick" style="background:#10b98124;border:1px solid #10b98155;color:var(--ok);padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.8rem"></div>
+    <h3 id="mTitle" style="text-align:center;font-size:1rem;margin:8px 0"></h3>
+    <div id="mPick" style="background:#10b98124;border:1px solid #10b98155;color:var(--ok);padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.84rem"></div>
     <div class="tabs">
       <div class="tab on" onclick="setAi('Claude',this)">Claude</div>
       <div class="tab" onclick="setAi('GPT',this)">GPT</div>
@@ -165,8 +156,8 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 
 <div class="modal" id="toolModal" onclick="if(event.target===this)closeToolM()">
   <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <h3 id="tTitle" style="font-size:.94rem;color:var(--acc)"></h3>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 id="tTitle" style="font-size:.98rem;color:var(--acc)"></h3>
       <button class="x" onclick="closeToolM()">✕</button>
     </div>
     <div id="tBody"></div>
@@ -257,7 +248,7 @@ function initVip(){
     vipStatusBox.innerHTML = `
       <div style="color:var(--ok);font-weight:800">✅ بەشداری VIP چالاکە</div>
       <div>ماوە: <b>${remDays} ڕۆژ و ${leftH} کاتژمێر</b></div>
-      <div style="color:var(--mut);font-size:.7rem">بەسەردەچێت لە: ${expDateStr}</div>
+      <div style="color:var(--mut);font-size:.72rem">بەسەردەچێت لە: ${expDateStr}</div>
       ${warnHtml}
     `;
   }else{
@@ -274,7 +265,7 @@ function unlock(){
   if(KEYS.includes(v) || v.startsWith("VIP-") || v.startsWith("FIB-")){
     localStorage.setItem("kp_exp", String(Date.now()+5*86400000));
     codeMsg.style.color="#10b981"; codeMsg.innerText="✅ بۆ ٥ ڕۆژ کرایەوە";
-    initVip(); render(); setTimeout(toggleMenu,450);
+    initVip(); render(); setTimeout(toggleMenu,500);
   }else{
     codeMsg.style.color="#ef4444"; codeMsg.innerText="❌ کۆدەکە هەڵەیە (KP2026)";
   }
@@ -442,7 +433,7 @@ function render(){
       </div>
       <div class="teams">
         <div class="team">${teamLogoHTML(m.home,m.homeLogo)}<span>${m.home}</span></div>
-        <div class="mid"><div>${m.time}</div><div style="font-size:.66rem;color:var(--mut)">${m.dateShort}</div></div>
+        <div class="mid"><div>${m.time}</div><div style="font-size:.68rem;color:var(--mut)">${m.dateShort}</div></div>
         <div class="team">${teamLogoHTML(m.away,m.awayLogo)}<span>${m.away}</span></div>
       </div>
       <div class="c-bot">
@@ -503,7 +494,7 @@ function renderComboModal(){
         <span>یاری هەڵبژێردراو: ${picked.length}/4</span>
         <span>ئەگەری کوپۆن: ${comboPct}%</span>
       </div>
-      <div style="margin-top:5px;color:var(--mut)">${riskTxt} • کلیک لەسەر یارییەکان بکە بۆ زیادکردن یان لابردن (٢ بۆ ٤ یاری)</div>
+      <div style="margin-top:6px;color:var(--mut)">${riskTxt} • کلیک لەسەر یارییەکان بکە بۆ زیادکردن یان لابردن (٢ بۆ ٤ یاری)</div>
       <button class="cp-btn" onclick="copyCouponText()">📋 کۆپی کردنی کوپۆن</button>
     </div>
     ${matches.slice(0,8).map(m => {
@@ -547,13 +538,13 @@ function renderHistoryModal(){
       <div style="margin-top:4px;color:var(--mut)">سەرکەوتوو: ${wins} • دۆڕاو: ${total - wins}</div>
     </div>
 
-    <div style="font-size:.8rem;font-weight:800;color:var(--acc);margin-top:8px">تۆمارکردنی ئەنجامی یارییەکانی ${selLabel}:</div>
+    <div style="font-size:.82rem;font-weight:800;color:var(--acc);margin-top:8px">تۆمارکردنی ئەنجامی یارییەکانی ${selLabel}:</div>
     ${matches.slice(0,5).map(m => {
       const existing = historyLog.find(x=>x.key===matchKey(m));
       const stTxt = existing ? (existing.status==="WIN"?"✅ سەرکەوتوو":"❌ دۆڕاو") : "تۆمار نەکراوە";
       return `<div class="tool-row" style="cursor:default">
         <b>${m.home} 🆚 ${m.away} (${m.time})</b>
-        <div style="font-size:.74rem;color:var(--mut)">بژاردە: ${m.pick} • دۆخ: <b>${stTxt}</b></div>
+        <div style="font-size:.76rem;color:var(--mut)">بژاردە: ${m.pick} • دۆخ: <b>${stTxt}</b></div>
         <div class="act-btns">
           <button class="s-btn win" onclick="recordResult(${m.id},'WIN')">✅ سەرکەوتوو</button>
           <button class="s-btn loss" onclick="recordResult(${m.id},'LOSS')">❌ دۆڕاو</button>
@@ -562,11 +553,11 @@ function renderHistoryModal(){
     }).join("")}
 
     ${historyLog.length ? `
-      <div style="font-size:.8rem;font-weight:800;color:var(--mut);margin-top:12px">تۆماری پێشوو:</div>
+      <div style="font-size:.82rem;font-weight:800;color:var(--mut);margin-top:14px">تۆماری پێشوو:</div>
       ${historyLog.map(h => `
         <div class="tool-row" style="cursor:default">
           <b>${h.status==="WIN"?"✅":"❌"} ${h.match} (${h.date})</b>
-          <div style="font-size:.74rem;color:var(--mut)">${h.pick}</div>
+          <div style="font-size:.76rem;color:var(--mut)">${h.pick}</div>
         </div>
       `).join("")}
     ` : ""}
@@ -576,19 +567,6 @@ function renderHistoryModal(){
 function menuAction(act){
   toggleMenu();
   if(act==="today"){ initDates(); loadDay(selIso); return; }
-
-  if(act==="disc"){
-    tTitle.innerText = "ℹ️ ڕێنمایی و بەرپرسیارێتی بەکارهێنان";
-    tBody.innerHTML = `
-      <div class="tool-row" style="cursor:default">
-        <b>تێبینی گرنگ بۆ بەکارهێنەر</b>
-        <div>هەموو پێشبینی و شیکارییەکانی ناو KurdPredict AI PRO لەسەر بنەمای ئامار و خەمڵاندنی ئەگەرەکان دروست کراون و گرەنتی ١٠٠٪ـی ئەنجام نادەن.</div>
-        <div style="color:var(--warn);margin-top:6px">بەکارهێنان بە شێوەی بەرپرسانە لە ئەستۆی خودی بەکارهێنەرە.</div>
-      </div>
-    `;
-    toolModal.classList.add("on");
-    return;
-  }
 
   if(!matches.length){
     tTitle.innerText = "ℹ️ زانیاری";
@@ -616,7 +594,7 @@ function menuAction(act){
     tBody.innerHTML = matches.slice(0,5).map(m => `
       <div class="tool-row" style="cursor:default">
         <b>${m.home} 🆚 ${m.away} (${m.time})</b>
-        <div style="color:var(--mut);font-size:.74rem">جیاوازی ئاستی هەردوو تیم: ${m.mc.gap} • بژاردە: ${m.pick}</div>
+        <div style="color:var(--mut);font-size:.76rem">جیاوازی ئاستی هەردوو تیم: ${m.mc.gap} • بژاردە: ${m.pick}</div>
         <div class="mc-grid">
           <div class="mc-cell"><span>خاوەن یاریگا</span><strong>${m.mc.homeWin}%</strong></div>
           <div class="mc-cell"><span>یەکسانبوون</span><strong>${m.mc.draw}%</strong></div>
