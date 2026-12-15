@@ -163,7 +163,6 @@ const ALLOWED_LEAGUES = [
   { match: /^(copa del rey|fa cup|coppa italia|dfb pokal|uefa europa league)$/i, rank: 9 }
 ];
 
-// قەدەغەکردنی هەموو تەمەنە بچووکەکان، ئافرەتان، و یانە لاوەکییەکان
 const FORBIDDEN_REGEX = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
 
 function isAllowedSeniorMatch(row){
@@ -186,7 +185,7 @@ function getLeagueRank(name){
   return 99;
 }
 
-let isVip=false, selIso="", selLabel="", matches=[], cur=null;
+let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], cur=null;
 
 function baghdadDate(off=0){
   const d = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Baghdad"}));
@@ -287,7 +286,7 @@ async function loadDay(iso){
     const j = await r.json();
 
     if(!r.ok || j.error){
-      matches = [];
+      matches = []; visibleRows = [];
       lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
       list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا"}</div>`;
       cntTxt.innerText = "0 یاری";
@@ -325,7 +324,7 @@ async function loadDay(iso){
 
     matches.sort((a, b) => a.rank - b.rank);
   }catch(_){
-    matches = [];
+    matches = []; visibleRows = [];
     lgSel.innerHTML = `<option value="ALL">⭐ خولە گەورەکان (0)</option>`;
     list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.</div>`;
     cntTxt.innerText = "0 یاری";
@@ -338,13 +337,13 @@ async function loadDay(iso){
 
 function render(){
   const q = qInp.value.trim().toLowerCase(), lg = lgSel.value;
-  const rows = matches.filter(m=>(lg==="ALL"||m.league===lg) && (!q||(m.home+m.away+m.league).toLowerCase().includes(q)));
-  cntTxt.innerText = `${rows.length} یاری`;
-  if(!rows.length){
+  visibleRows = matches.filter(m=>(lg==="ALL"||m.league===lg) && (!q||(m.home+m.away+m.league).toLowerCase().includes(q)));
+  cntTxt.innerText = `${visibleRows.length} یاری`;
+  if(!visibleRows.length){
     list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک لە خولە گەورەکانی پیاوان بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
     return;
   }
-  list.innerHTML = rows.map((m,i)=>{
+  list.innerHTML = visibleRows.map((m,i)=>{
     const ok = isVip || i<2;
     const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "⭐";
     return `<div class="card top-card" onclick="openM(${i})">
@@ -367,7 +366,8 @@ function render(){
 
 function openM(i){
   if(!isVip && i>=2){ toggleMenu(); return; }
-  cur = matches[i];
+  cur = visibleRows[i];
+  if(!cur) return;
   mLg.innerText = `${cur.league} • ${selLabel} • ${cur.time}`;
   mTitle.innerText = `${cur.home} 🆚 ${cur.away}`;
   mPick.innerText = `⭐ باشترین بژاردە: ${cur.pick}`;
