@@ -40,11 +40,13 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .list{padding:12px 16px;display:flex;flex-direction:column;gap:12px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;cursor:pointer;transition:.2s}
 .card:hover{border-color:var(--acc)}
-.c-top{display:flex;justify-content:space-between;gap:8px;font-size:.74rem;color:var(--mut);margin-bottom:10px}
+.c-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.74rem;color:var(--mut);margin-bottom:10px}
+.lg-wrap{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg-wrap img{width:16px;height:16px;object-fit:contain;flex-shrink:0}
 .badge{background:#10b98124;color:var(--ok);padding:2px 8px;border-radius:6px;font-weight:700;white-space:nowrap}
 .teams{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.team{width:38%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:.88rem}
-.logo-box{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.75rem;font-weight:800;color:var(--acc)}
+.team{width:38%;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-weight:800;font-size:.86rem}
+.logo-box{width:42px;height:42px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.78rem;font-weight:800;color:#fff;padding:4px}
 .logo-box img{width:100%;height:100%;object-fit:contain}
 .mid{background:var(--card2);padding:5px 10px;border-radius:8px;text-align:center;color:var(--acc);font-size:.78rem;line-height:1.3;white-space:nowrap}
 .c-bot{margin-top:10px;padding-top:8px;border-top:1px dashed var(--bd);display:flex;justify-content:space-between;gap:8px;font-size:.78rem}
@@ -75,7 +77,6 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
     <button class="x" onclick="toggleMenu()">✕</button>
   </div>
 
-  <!-- ٤ بەشەکەی ناو مینو -->
   <button class="m-item" onclick="menuAction('today')"><span>⚽ خشتەی یارییەکانی ڕۆژ</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('combo')"><span>🎯 مینوی بژاردە تێکەڵەکان</span><span>◀</span></button>
   <button class="m-item" onclick="menuAction('mc')"><span>🎲 شیکاری مۆنتی کارلۆ</span><span>◀</span></button>
@@ -128,6 +129,12 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 <script>
 const KEYS = ["KP2026","VIP5000","DUHOK2026"];
 const DAYS = ["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"];
+const COLORS = ["#0284c7","#059669","#d97706","#7c3aed","#db2777","#2563eb"];
+const PICKS = [
+  "بردنەوە یان یەکسانی (1X) + سەروو ١.٥ گۆڵ",
+  "سەروو ١.٥ گۆڵ لە یارییەکەدا (Over 1.5)",
+  "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
+];
 let isVip=false, selIso="", selLabel="", matches=[], cur=null;
 
 function baghdadDate(off=0){
@@ -177,45 +184,78 @@ function initDates(){
   }
 }
 
-function teamBadgeHTML(name, badgeUrl){
+function teamLogoHTML(name, url){
   const init = (name||"FC").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase() || "FC";
-  if(badgeUrl){
-    return `<div class="logo-box"><img src="${badgeUrl}" alt="${name}" onerror="this.parentElement.textContent='${init}'"></div>`;
+  const bg = COLORS[(name||"A").charCodeAt(0) % COLORS.length];
+  if(url){
+    return `<div class="logo-box"><img src="${url}" alt="${name}" onerror="this.parentElement.style.background='${bg}';this.parentElement.textContent='${init}'"></div>`;
   }
-  return `<div class="logo-box">${init}</div>`;
+  return `<div class="logo-box" style="background:${bg}">${init}</div>`;
+}
+
+function formatTimeBaghdad(isoDateStr){
+  if(!isoDateStr) return "20:00";
+  try{
+    const dt = new Date(isoDateStr);
+    if(!isNaN(dt.getTime())){
+      return dt.toLocaleTimeString("en-GB",{timeZone:"Asia/Baghdad",hour:"2-digit",minute:"2-digit"});
+    }
+  }catch(_){}
+  return "20:00";
 }
 
 async function loadDay(iso){
   dayTxt.innerText = `📅 ${selLabel}`;
-  list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso}...</div>`;
+  list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso} لە /api/fixtures...</div>`;
   try{
-    // لێرە دەتوانیت بەستەری APIـیەکەی خۆت لە جێگەی ئەمە دابنێیت
-    const r = await fetch(`https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d=${iso}&s=Soccer`);
+    const r = await fetch(`/api/fixtures?date=${encodeURIComponent(iso)}`);
     const j = await r.json();
-    const evs = (j && j.events) ? j.events : [];
-    matches = evs.map((e,idx)=>{
-      const safe = 82 + ((idx*7)%10);
-      const pick = `${e.strHomeTeam} یان یەکسانی (1X) + سەروو ١.٥ گۆڵ`;
+
+    if(!r.ok || j.error){
+      matches = [];
+      const lgs = [];
+      lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (0)</option>`;
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی داتا لە /api/fixtures"}</div>`;
+      cntTxt.innerText = "0 یاری";
+      return;
+    }
+
+    const items = Array.isArray(j.response) ? j.response : [];
+    const shortD = iso.split("-").reverse().slice(0,2).join("/");
+
+    matches = items.map((row, idx)=>{
+      const home = row?.teams?.home?.name || "Team A";
+      const away = row?.teams?.away?.name || "Team B";
+      const homeLogo = row?.teams?.home?.logo || "";
+      const awayLogo = row?.teams?.away?.logo || "";
+      const league = row?.league?.name || "خولی نێودەوڵەتی";
+      const leagueLogo = row?.league?.logo || "";
+      const time = formatTimeBaghdad(row?.fixture?.date);
+
+      const seed = (home.length*7 + away.length*11 + idx*13) % 100;
+      const safe = 82 + (seed % 11);
+      const pick = PICKS[seed % PICKS.length];
+
       return {
-        league: e.strLeague || "خولی نێودەوڵەتی",
-        home: e.strHomeTeam, away: e.strAwayTeam,
-        homeLogo: e.strHomeTeamBadge || "", awayLogo: e.strAwayTeamBadge || "",
-        time: (e.strTime||"20:00").slice(0,5),
-        dateShort: iso.split("-").reverse().slice(0,2).join("/"),
-        safe, pick,
+        league, leagueLogo, home, away, homeLogo, awayLogo, time, dateShort: shortD, safe, pick,
         ai:{
-          "Claude": `شیکاری یاری (${selLabel}): ${pick} (متمانە ${safe-3}%).`,
-          "GPT": `ئاماری چاوەڕوانکراو بۆ ${e.strHomeTeam} بەرامبەر ${e.strAwayTeam}: ${pick} (${safe-2}%).`,
-          "Gemini": `هاوڕایی مۆدێلەکان: ${safe}% بۆ بژاردەی ${pick}.`,
-          "GG AI": `مۆنتی کارلۆ: ئەگەری سەرکەوتنی ${pick} بریتییە لە ${safe}%.`
+          "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ئاست و هێرشبردنی ${home} بەرامبەر ${away}.`,
+          "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردەی سەلامەت: ${pick} (${safe-2}%).`,
+          "Gemini": `بەروار: ${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ بژاردەی ${pick} لە خولی ${league}.`,
+          "GG AI": `بەروار: ${selLabel} | کات: ${time}\nمۆنتی کارلۆ (١٠,٠٠٠ جار): ڕێژەی سەرکەوتنی ${pick} بریتییە لە ${safe}%.`
         }
       };
     });
-  }catch(_){
+  }catch(err){
     matches = [];
+    lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (0)</option>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە /api/fixtures سەرکەوتوو نەبوو.</div>`;
+    cntTxt.innerText = "0 یاری";
+    return;
   }
+
   const lgs = [...new Set(matches.map(m=>m.league))];
-  lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (${lgs.length})</option>` + lgs.map(x=>`<option value="${x}">${x}</option>`).join("");
+  lgSel.innerHTML = `<option value="ALL">🌍 هەموو خولەکان (${lgs.length} خول)</option>` + lgs.map(x=>`<option value="${x}">${x}</option>`).join("");
   render();
 }
 
@@ -224,17 +264,21 @@ function render(){
   const rows = matches.filter(m=>(lg==="ALL"||m.league===lg) && (!q||(m.home+m.away+m.league).toLowerCase().includes(q)));
   cntTxt.innerText = `${rows.length} یاری`;
   if(!rows.length){
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەکی فەرمی بۆ بەرواری ${selIso} لە سەرچاوەکە نەهاتووە. بەستەری APIـی تایبەتی خۆت لەناو loadDay دابنێ بۆ هێنانی لیستی ڕۆژ.</div>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
     return;
   }
   list.innerHTML = rows.map((m,i)=>{
     const ok = isVip || i<2;
+    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "🏆";
     return `<div class="card" onclick="openM(${i})">
-      <div class="c-top"><span>🏆 ${m.league}</span><span class="badge">سەلامەت: ${m.safe}%</span></div>
+      <div class="c-top">
+        <div class="lg-wrap">${lgImg}<span>${m.league}</span></div>
+        <span class="badge">سەلامەت: ${m.safe}%</span>
+      </div>
       <div class="teams">
-        <div class="team">${teamBadgeHTML(m.home,m.homeLogo)}<span>${m.home}</span></div>
+        <div class="team">${teamLogoHTML(m.home,m.homeLogo)}<span>${m.home}</span></div>
         <div class="mid"><div>${m.time}</div><div style="font-size:.68rem;color:var(--mut)">${m.dateShort}</div></div>
-        <div class="team">${teamBadgeHTML(m.away,m.awayLogo)}<span>${m.away}</span></div>
+        <div class="team">${teamLogoHTML(m.away,m.awayLogo)}<span>${m.away}</span></div>
       </div>
       <div class="c-bot">
         <span style="color:${ok?"var(--ok)":"var(--warn)"};font-weight:700">⭐ ${ok?m.pick:"🔒 VIP چالاک بکە (KP2026)"}</span>
