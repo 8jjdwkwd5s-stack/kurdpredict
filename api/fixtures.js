@@ -1,34 +1,46 @@
-const FD_COMPETITIONS = [
-  { code: "CL", name: "UEFA Champions League", rank: 1 },
-  { code: "PL", name: "Premier League", rank: 2 },
-  { code: "PD", name: "La Liga", rank: 3 },
-  { code: "SA", name: "Serie A", rank: 4 },
-  { code: "BL1", name: "Bundesliga", rank: 5 },
-  { code: "FL1", name: "Ligue 1", rank: 6 }
-];
+const COMP_RANKS = {
+  WC: 1,
+  CL: 2,
+  EC: 3,
+  PL: 4,
+  PD: 5,
+  SA: 6,
+  BL1: 7,
+  FL1: 8,
+  ELC: 9,
+  DED: 10,
+  PPL: 11,
+  BSA: 12
+};
 
-function mapFootballDataMatches(matches, fallbackLeagueName, fallbackLeagueId) {
-  return (Array.isArray(matches) ? matches : []).map((m, idx) => ({
-    fixture: {
-      id: m?.id || idx + 1,
-      date: m?.utcDate || new Date().toISOString()
-    },
-    league: {
-      id: m?.competition?.id || fallbackLeagueId,
-      name: m?.competition?.name || fallbackLeagueName,
-      logo: m?.competition?.emblem || ""
-    },
-    teams: {
-      home: {
-        name: m?.homeTeam?.name || m?.homeTeam?.shortName || "Home Team",
-        logo: m?.homeTeam?.crest || ""
+function mapFootballDataMatches(matches) {
+  return (Array.isArray(matches) ? matches : []).map((m, idx) => {
+    const code = m?.competition?.code || "";
+    return {
+      fixture: {
+        id: m?.id || idx + 1,
+        date: m?.utcDate || new Date().toISOString(),
+        status: m?.status || "TIMED"
       },
-      away: {
-        name: m?.awayTeam?.name || m?.awayTeam?.shortName || "Away Team",
-        logo: m?.awayTeam?.crest || ""
+      league: {
+        id: m?.competition?.id || code || idx + 1,
+        code,
+        rank: COMP_RANKS[code] || 50,
+        name: m?.competition?.name || "Football League",
+        logo: m?.competition?.emblem || ""
+      },
+      teams: {
+        home: {
+          name: m?.homeTeam?.shortName || m?.homeTeam?.name || "Home Team",
+          logo: m?.homeTeam?.crest || ""
+        },
+        away: {
+          name: m?.awayTeam?.shortName || m?.awayTeam?.name || "Away Team",
+          logo: m?.awayTeam?.crest || ""
+        }
       }
-    }
-  }));
+    };
+  });
 }
 
 export default async function handler(req, res) {
@@ -60,7 +72,7 @@ export default async function handler(req, res) {
 
   const rawDate = typeof req.query?.date === "string" ? req.query.date.trim() : "";
   const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getBaghdadDate();
-  const fdKey = process.env.FOOTBALL_DATA_KEY || "";
+  const fdKey = (process.env.FOOTBALL_DATA_KEY || "").trim();
 
   if (!fdKey) {
     return res.status(500).json({
@@ -69,25 +81,29 @@ export default async function handler(req, res) {
   }
 
   try {
-    const collected = [];
-    for (const comp of FD_COMPETITIONS) {
-      const url = `https://api.football-data.org/v4/competitions/${comp.code}/matches?dateFrom=${encodeURIComponent(date)}&dateTo=${encodeURIComponent(date)}`;
-      const r = await fetch(url, {
-        headers: { "X-Auth-Token": fdKey }
+    // یەک داواکاری خێرا بۆ هێنانی هەموو یاری و خولەکانی ئەو ڕۆژە بێ سنووردارکردن
+    const url = `https://api.football-data.org/v4/matches?dateFrom=${encodeURIComponent(date)}&dateTo=${encodeURIComponent(date)}`;
+    const r = await fetch(url, {
+      headers: { "X-Auth-Token": fdKey }
+    });
+
+    const json = await r.json();
+    if (!r.ok) {
+      return res.status(r.status).json({
+        error: json?.message || `football-data.org error (HTTP ${r.status})`
       });
-      if (!r.ok) continue;
-      const json = await r.json();
-      if (Array.isArray(json?.matches) && json.matches.length > 0) {
-        collected.push(...mapFootballDataMatches(json.matches, comp.name, comp.code));
-      }
     }
+
+    const mapped = mapFootballDataMatches(json?.matches);
+    // ڕیزکردنی یارییەکان بەپێی کاتی یاری (لە زووترینەوە بۆ درەنگترین)
+    mapped.sort((a, b) => new Date(a.fixture.date) - new Date(b.fixture.date));
 
     return res.status(200).json({
       timezone: timeZone,
       date,
       source: "football-data.org",
-      results: collected.length,
-      response: collected
+      results: mapped.length,
+      response: mapped
     });
   } catch (err) {
     return res.status(502).json({
