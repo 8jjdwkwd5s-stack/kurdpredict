@@ -80,6 +80,15 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .cp-btn{width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;font-size:.82rem}
 .toast-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1px solid var(--acc);padding:9px 14px;border-radius:10px;font-size:.78rem;font-weight:700;z-index:200;display:none;box-shadow:0 8px 24px #0009}
 .toast-msg.on{display:block}
+.ai-pred{white-space:normal;display:flex;flex-direction:column;gap:9px}
+.ai-score{display:flex;justify-content:center;align-items:center;gap:10px;font-weight:800}
+.ai-score strong{font-size:1.5rem;color:var(--txt)}
+.ai-score span{font-size:.76rem;color:var(--mut);max-width:38%;text-align:center}
+.ai-pick{background:#10b98124;border:1px solid #10b98155;color:var(--ok);padding:7px;border-radius:8px;text-align:center;font-weight:800;font-size:.8rem}
+.ai-list{list-style:none;display:flex;flex-direction:column;gap:4px;font-size:.78rem}
+.ai-list li::before{content:"• ";color:var(--acc)}
+.ai-meta{font-size:.66rem;color:var(--mut);text-align:center}
+.ai-retry{padding:7px 12px;border-radius:8px;border:1px solid var(--acc);background:none;color:var(--acc);font-weight:700;font-size:.74rem;cursor:pointer;align-self:center}
 </style>
 </head>
 <body>
@@ -417,7 +426,8 @@ async function loadDay(iso){
       const pick = PICKS[seed % PICKS.length];
       const mc = buildMonteCarloStats(seed);
       return {
-        id: idx, league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
+        id: idx, fixtureId: row?.fixture?.id || null, statusShort: row?.fixture?.status?.short || "",
+        league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
         home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
         time, dateShort: shortD, safe, pick, mc,
         ai:{
@@ -487,14 +497,90 @@ function openM(i){
   mLg.innerText = `${cur.league} • ${selLabel} • ${cur.time}`;
   mTitle.innerText = `${cur.home} 🆚 ${cur.away}`;
   mPick.innerText = `⭐ باشترین بژاردە: ${cur.pick}`;
-  document.querySelectorAll(".tab").forEach((t,idx)=>t.classList.toggle("on",idx===0));
-  mAi.innerText = cur.ai["Claude"];
+  const geminiTab = [...document.querySelectorAll(".tab")].find(t=>t.textContent.trim()==="Gemini");
+  setAi("Gemini", geminiTab);
   modal.classList.add("on");
 }
 function setAi(k,el){
   if(!cur)return;
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
-  el.classList.add("on"); mAi.innerText = cur.ai[k];
+  if(el) el.classList.add("on");
+  activeAiTab = k;
+  if(k === "Gemini"){ showGeminiPrediction(cur); return; }
+  mAi.innerText = cur.ai[k];
+}
+
+const AI_LANG = "ckb";
+const aiPredictionCache = new Map();
+let activeAiTab = "Gemini";
+
+function escHtml(s){
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function aiErrorText(status){
+  if(status === 409) return "پێشبینی AI تەنها پێش دەستپێکردنی یاری بەردەستە.";
+  if(status === 422) return "پێشبینی AI بۆ ئەم یارییە بەردەست نییە.";
+  if(status === 404) return "یارییەکە نەدۆزرایەوە.";
+  return "Gemini ئێستا ناتوانێت پێشبینی بکات. تکایە دووبارە هەوڵ بدەرەوە.";
+}
+function fetchGeminiPrediction(fixtureId){
+  const key = `${fixtureId}:${AI_LANG}`;
+  if(!aiPredictionCache.has(key)){
+    const p = fetch(`/api/predict?fixture=${encodeURIComponent(fixtureId)}&lang=${AI_LANG}`)
+      .then(async r => {
+        const j = await r.json().catch(()=>null);
+        if(!r.ok || !j?.prediction) throw { status: r.status };
+        return j;
+      })
+      .catch(err => { aiPredictionCache.delete(key); throw err; });
+    aiPredictionCache.set(key, p);
+  }
+  return aiPredictionCache.get(key);
+}
+function renderGeminiPrediction(m, data){
+  const p = data.prediction;
+  const factors = p.keyFactors.length
+    ? `<ul class="ai-list">${p.keyFactors.map(f=>`<li>${escHtml(f)}</li>`).join("")}</ul>` : "";
+  mAi.innerHTML = `<div class="ai-pred">
+    <div class="ai-score">
+      <span>${escHtml(m.home)}</span>
+      <strong>${p.predictedScore.home}</strong><strong aria-hidden="true">-</strong><strong>${p.predictedScore.away}</strong>
+      <span>${escHtml(m.away)}</span>
+    </div>
+    <div class="mc-grid">
+      <div class="mc-cell"><span>خاوەن یاریگا</span><strong>${p.probabilities.home}%</strong></div>
+      <div class="mc-cell"><span>یەکسانبوون</span><strong>${p.probabilities.draw}%</strong></div>
+      <div class="mc-cell"><span>میوان</span><strong>${p.probabilities.away}%</strong></div>
+      <div class="mc-cell"><span>سەروو ٢.٥ گۆڵ</span><strong>${p.over25}%</strong></div>
+      <div class="mc-cell"><span>هەردووکیان گۆڵ</span><strong>${p.btts}%</strong></div>
+      <div class="mc-cell"><span>متمانە</span><strong>${p.confidence}%</strong></div>
+    </div>
+    <div class="ai-pick">⭐ ${escHtml(p.bestPick)}</div>
+    <div>${escHtml(p.analysis)}</div>
+    ${factors}
+    <div class="ai-meta">✨ ${escHtml(data.model)} • ${new Date(data.generatedAt).toLocaleString("en-GB",{timeZone:"Asia/Baghdad",dateStyle:"short",timeStyle:"short"})}</div>
+  </div>`;
+}
+function showGeminiPrediction(m){
+  if(!m.fixtureId){
+    mAi.innerText = cur.ai["Gemini"];
+    return;
+  }
+  if(!["NS","TBD"].includes(m.statusShort)){
+    mAi.innerText = aiErrorText(409);
+    return;
+  }
+  mAi.innerHTML = `<div role="status" style="text-align:center;color:var(--mut)">⏳ Gemini خەریکی شیکاری ${escHtml(m.home)} بەرامبەر ${escHtml(m.away)}یە...</div>`;
+  const isStillShown = () => cur === m && activeAiTab === "Gemini" && modal.classList.contains("on");
+  fetchGeminiPrediction(m.fixtureId)
+    .then(data => { if(isStillShown()) renderGeminiPrediction(m, data); })
+    .catch(err => {
+      if(!isStillShown()) return;
+      mAi.innerHTML = `<div class="ai-pred" style="text-align:center">
+        <div style="color:var(--warn)">⚠️ ${aiErrorText(err?.status)}</div>
+        <button class="ai-retry" type="button" onclick="showGeminiPrediction(cur)">دووبارە هەوڵدانەوە</button>
+      </div>`;
+    });
 }
 function closeM(){ modal.classList.remove("on"); }
 function closeToolM(){ toolModal.classList.remove("on"); }
