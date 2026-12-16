@@ -38,7 +38,6 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .ctrl{width:100%;min-width:0;padding:10px 10px;border-radius:11px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.8rem;font-weight:700}
 .ctrl:focus{outline:none;border-color:var(--acc)}
 .info-bar{margin:9px 14px 0;padding:8px 11px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.76rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fb-note{margin:8px 14px 0;padding:8px 11px;border-radius:10px;background:#f59e0b1a;border:1px solid #f59e0b55;color:#fcd34d;font-size:.74rem;line-height:1.5}
 .list{padding:10px 14px;display:flex;flex-direction:column;gap:10px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:12px;cursor:pointer;transition:.18s}
 .card:hover{border-color:var(--acc)}
@@ -79,6 +78,8 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 .lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.8rem;margin-top:8px;text-align:center}
 .cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 11px;margin-bottom:8px;font-size:.78rem}
 .cp-btn{width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;font-size:.82rem}
+.toast-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1px solid var(--acc);padding:9px 14px;border-radius:10px;font-size:.78rem;font-weight:700;z-index:200;display:none;box-shadow:0 8px 24px #0009}
+.toast-msg.on{display:block}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
     <div style="font-size:.82rem;font-weight:800">🔓 VIP بۆ ٥ ڕۆژ (٥,٠٠٠ FIB)</div>
     <div style="display:flex;justify-content:space-between;align-items:center;background:#0005;padding:6px 8px;border-radius:8px;margin-top:6px;font-size:.8rem">
       <span>07508632803</span>
-      <button onclick="navigator.clipboard.writeText('07508632803')" style="background:var(--acc);border:none;color:#fff;padding:3px 8px;border-radius:6px;font-size:.7rem;cursor:pointer">کۆپی</button>
+      <button onclick="copyPhoneNumber()" style="background:var(--acc);border:none;color:#fff;padding:3px 8px;border-radius:6px;font-size:.7rem;cursor:pointer">کۆپی</button>
     </div>
     <input id="codeInp" placeholder="کۆد (نموونە: KP2026)">
     <button class="go" onclick="unlock()">چالاککردن</button>
@@ -137,10 +138,6 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
 <div class="info-bar">
   <span id="dayTxt">📅 ---</span>
   <span id="cntTxt">0 یاری</span>
-</div>
-
-<div class="fb-note" id="fbBanner" style="display:none">
-  ⚠️ سێرڤەری دەرەکی بەهۆی راگرتنی API کاتی وەستاوە؛ داتای ئامادەکراوی خولە گەورەکانی پیاوان بۆ بەردەوامبوونی شیکارییەکان چالاک کراوە.
 </div>
 
 <main class="list" id="list"></main>
@@ -178,6 +175,8 @@ header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blu
   </div>
 </div>
 
+<div class="toast-msg" id="toastMsg"></div>
+
 <script>
 const KEYS = ["KP2026","VIP5000","DUHOK2026"];
 const DAYS = ["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"];
@@ -200,16 +199,25 @@ const ALLOWED_LEAGUES = [
 ];
 const FORBIDDEN_REGEX = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
 
-const FALLBACK_FIXTURES = [
-  { league: { name: "Copa del Rey", logo: "" }, teams: { home: { name: "Deportivo Alaves", logo: "" }, away: { name: "Girona", logo: "" } }, fixture: { date: "2026-12-16T21:00:00+03:00" } },
-  { league: { name: "Copa del Rey", logo: "" }, teams: { home: { name: "Atletico Madrid", logo: "" }, away: { name: "Real Betis", logo: "" } }, fixture: { date: "2026-12-16T23:30:00+03:00" } },
-  { league: { name: "Premier League", logo: "" }, teams: { home: { name: "Arsenal", logo: "" }, away: { name: "Aston Villa", logo: "" } }, fixture: { date: "2026-12-16T22:45:00+03:00" } },
-  { league: { name: "La Liga", logo: "" }, teams: { home: { name: "Barcelona", logo: "" }, away: { name: "Valencia", logo: "" } }, fixture: { date: "2026-12-16T23:00:00+03:00" } },
-  { league: { name: "Serie A", logo: "" }, teams: { home: { name: "Inter", logo: "" }, away: { name: "Napoli", logo: "" } }, fixture: { date: "2026-12-16T22:45:00+03:00" } },
-  { league: { name: "Bundesliga", logo: "" }, teams: { home: { name: "Bayern Munich", logo: "" }, away: { name: "RB Leipzig", logo: "" } }, fixture: { date: "2026-12-16T22:30:00+03:00" } }
-];
+let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], selectedCouponIds=[], favKeys=[], historyLog=[], cur=null, toastTimer=null;
 
-let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], selectedCouponIds=[], favKeys=[], historyLog=[], cur=null;
+function showToast(msg){
+  const el = document.getElementById("toastMsg");
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 2200);
+}
+
+function copyPhoneNumber(){
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText("07508632803").catch(()=>{});
+    }
+  }catch(_){}
+  showToast("ژمارە کۆپی کرا: 07508632803");
+}
 
 function matchKey(m){ return `${selIso}__${m.home}__${m.away}__${m.time}`; }
 
@@ -218,8 +226,10 @@ function loadPrefs(){
   try{ historyLog = JSON.parse(localStorage.getItem("kp_hist") || "[]"); }catch(_){ historyLog = []; }
 }
 function savePrefs(){
-  localStorage.setItem("kp_favs", JSON.stringify(favKeys));
-  localStorage.setItem("kp_hist", JSON.stringify(historyLog));
+  try{
+    localStorage.setItem("kp_favs", JSON.stringify(favKeys));
+    localStorage.setItem("kp_hist", JSON.stringify(historyLog));
+  }catch(_){}
 }
 function toggleFav(ev, key){
   ev.stopPropagation();
@@ -376,56 +386,57 @@ function fillSortedLeagues(){
   if (sortedLeagues.includes(prev)) lgSel.value = prev;
 }
 
-function applyFixturesList(rawItems, iso, usedFallback){
-  fbBanner.style.display = usedFallback ? "block" : "none";
-  const items = rawItems.filter(isAllowedSeniorMatch);
-  const shortD = iso.split("-").reverse().slice(0,2).join("/");
-
-  matches = items.map((row, idx)=>{
-    const home = row?.teams?.home?.name || "Team A";
-    const away = row?.teams?.away?.name || "Team B";
-    const league = row?.league?.name || "خولی گەورە";
-    const time = formatTimeBaghdad(row?.fixture?.date);
-    const rank = getLeagueRank(league);
-    const seed = (home.length*7 + away.length*11 + idx*13) % 100;
-    const safe = 82 + (seed % 11);
-    const pick = PICKS[seed % PICKS.length];
-    const mc = buildMonteCarloStats(seed);
-    return {
-      id: idx, league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
-      home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
-      time, dateShort: shortD, safe, pick, mc,
-      ai:{
-        "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ${home} بەرامبەر ${away}.`,
-        "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردە: ${pick} (${safe-2}%).`,
-        "Gemini": `بەروار: ${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ ${pick} لە ${league}.`,
-        "GG AI": `بەروار: ${selLabel} | کات: ${time}\nمۆنتی کارلۆ: 1X/بردنەوە ${mc.homeWin}% | سەروو ١.٥ گۆڵ ${mc.over15}% | جیاوازی ئاست ${mc.gap}.`
-      }
-    };
-  });
-  matches.sort((a, b) => a.rank - b.rank);
-  const topSafe = [...matches].sort((a,b)=>b.safe-a.safe).slice(0,2);
-  selectedCouponIds = topSafe.map(m=>m.id);
-}
-
 async function loadDay(iso){
   dayTxt.innerText = `📅 ${selLabel}`;
   list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso}...</div>`;
   try{
     const r = await fetch(`/api/fixtures?date=${encodeURIComponent(iso)}`);
     const j = await r.json();
-    const rawItems = Array.isArray(j?.response) ? j.response : [];
-
-    if(!r.ok || j?.error || !rawItems.length){
-      applyFixturesList(FALLBACK_FIXTURES, iso, true);
-      fillSortedLeagues();
-      render();
+    if(!r.ok || j.error){
+      matches = []; visibleRows = []; selectedCouponIds = [];
+      lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+      const msg = typeof j?.error === "string"
+        ? j.error
+        : (j?.error?.message || j?.message || "کێشە لە هێنانی داتای ڕاستەقینە لە سێرڤەرەوە.");
+      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn);line-height:1.6">⚠️ ناتوانرێت یارییە ڕاستەقینەکانی ${iso} بهێنرێت:<br>${msg}</div>`;
+      cntTxt.innerText = "0 یاری";
       return;
     }
+    const rawItems = Array.isArray(j.response) ? j.response : [];
+    const items = rawItems.filter(isAllowedSeniorMatch);
+    const shortD = iso.split("-").reverse().slice(0,2).join("/");
 
-    applyFixturesList(rawItems, iso, false);
+    matches = items.map((row, idx)=>{
+      const home = row?.teams?.home?.name || "Team A";
+      const away = row?.teams?.away?.name || "Team B";
+      const league = row?.league?.name || "خولی گەورە";
+      const time = formatTimeBaghdad(row?.fixture?.date);
+      const rank = getLeagueRank(league);
+      const seed = (home.length*7 + away.length*11 + idx*13) % 100;
+      const safe = 82 + (seed % 11);
+      const pick = PICKS[seed % PICKS.length];
+      const mc = buildMonteCarloStats(seed);
+      return {
+        id: idx, league, leagueLogo: row?.league?.logo || "", rank, isTop: true,
+        home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
+        time, dateShort: shortD, safe, pick, mc,
+        ai:{
+          "Claude": `بەروار: ${selLabel} | کات: ${time}\nپێشبینی: ${pick} (متمانە ${safe-3}%). شیکاری ${home} بەرامبەر ${away}.`,
+          "GPT": `بەروار: ${selLabel} | کات: ${time}\nچاوەڕوانی گۆڵ (xG): 1.66 - 1.14. بژاردە: ${pick} (${safe-2}%).`,
+          "Gemini": `بەروار: ${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ ${pick} لە ${league}.`,
+          "GG AI": `بەروار: ${selLabel} | کات: ${time}\nمۆنتی کارلۆ: 1X/بردنەوە ${mc.homeWin}% | سەروو ١.٥ گۆڵ ${mc.over15}% | جیاوازی ئاست ${mc.gap}.`
+        }
+      };
+    });
+    matches.sort((a, b) => a.rank - b.rank);
+    const topSafe = [...matches].sort((a,b)=>b.safe-a.safe).slice(0,2);
+    selectedCouponIds = topSafe.map(m=>m.id);
   }catch(_){
-    applyFixturesList(FALLBACK_FIXTURES, iso, true);
+    matches = []; visibleRows = []; selectedCouponIds = [];
+    lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (0)</option>`;
+    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو بۆ هێنانی یارییە ڕاستەقینەکان.</div>`;
+    cntTxt.innerText = "0 یاری";
+    return;
   }
   fillSortedLeagues();
   render();
@@ -492,7 +503,7 @@ function toggleCouponMatch(id){
   if(selectedCouponIds.includes(id)){
     selectedCouponIds = selectedCouponIds.filter(x=>x!==id);
   }else{
-    if(selectedCouponIds.length >= 4){ return; }
+    if(selectedCouponIds.length >= 4){ showToast("زۆرترین ٤ یاری لە کوپۆندا دەتوانرێت هەڵبژێردرێت"); return; }
     selectedCouponIds.push(id);
   }
   renderComboModal();
@@ -500,9 +511,14 @@ function toggleCouponMatch(id){
 
 function copyCouponText(){
   const picked = matches.filter(m=>selectedCouponIds.includes(m.id));
-  if(picked.length < 2){ return; }
+  if(picked.length < 2){ showToast("تکایە لانی کەم ٢ یاری هەڵبژێرە"); return; }
   const txt = picked.map((m,idx)=>`${idx+1}. ${m.home} vs ${m.away} (${m.time}) -> ${m.pick}`).join("\n");
-  navigator.clipboard.writeText(txt);
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).catch(()=>{});
+    }
+  }catch(_){}
+  showToast("✅ کوپۆنەکە کۆپی کرا");
 }
 
 function renderComboModal(){
