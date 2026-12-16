@@ -1,9 +1,42 @@
+const FD_COMPETITIONS = [
+  { code: "CL", name: "UEFA Champions League", rank: 1 },
+  { code: "PL", name: "Premier League", rank: 2 },
+  { code: "PD", name: "La Liga", rank: 3 },
+  { code: "SA", name: "Serie A", rank: 4 },
+  { code: "BL1", name: "Bundesliga", rank: 5 },
+  { code: "FL1", name: "Ligue 1", rank: 6 }
+];
+
+function mapFootballDataMatches(matches, fallbackLeagueName, fallbackLeagueId) {
+  return (Array.isArray(matches) ? matches : []).map((m, idx) => ({
+    fixture: {
+      id: m?.id || idx + 1,
+      date: m?.utcDate || new Date().toISOString()
+    },
+    league: {
+      id: m?.competition?.id || fallbackLeagueId,
+      name: m?.competition?.name || fallbackLeagueName,
+      logo: m?.competition?.emblem || ""
+    },
+    teams: {
+      home: {
+        name: m?.homeTeam?.name || m?.homeTeam?.shortName || "Home Team",
+        logo: m?.homeTeam?.crest || ""
+      },
+      away: {
+        name: m?.awayTeam?.name || m?.awayTeam?.shortName || "Away Team",
+        logo: m?.awayTeam?.crest || ""
+      }
+    }
+  }));
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
- if (req.method === "OPTIONS") {
+  if (req.method === "OPTIONS") {
     return res.status(200).end();
   }
 
@@ -21,82 +54,44 @@ export default async function handler(req, res) {
       const m = parts.find((p) => p.type === "month")?.value;
       const d = parts.find((p) => p.type === "day")?.value;
       if (y && m && d) return `${y}-${m}-${d}`;
-    } catch {}
+    } catch (_) {}
     return new Date().toISOString().slice(0, 10);
   };
 
   const rawDate = typeof req.query?.date === "string" ? req.query.date.trim() : "";
   const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : getBaghdadDate();
+  const fdKey = process.env.FOOTBALL_DATA_KEY || "";
 
-  const apiKey =
-    process.env.API_FOOTBALL_KEY ||
-    process.env.FOOTBALL_API_KEY ||
-    process.env.RAPIDAPI_KEY ||
-    "";
-
-  if (!apiKey) {
+  if (!fdKey) {
     return res.status(500).json({
-      error: "API_FOOTBALL_KEY is not set in Vercel Environment Variables."
+      error: "FOOTBALL_DATA_KEY is not set in Vercel Environment Variables."
     });
   }
 
-  const useRapidApi = Boolean(
-    process.env.RAPIDAPI_KEY &&
-      !process.env.API_FOOTBALL_KEY &&
-      !process.env.FOOTBALL_API_KEY
-  );
-
-  const baseUrl = useRapidApi
-    ? "https://api-football-v1.p.rapidapi.com/v3/fixtures"
-    : "https://v3.football.api-sports.io/fixtures";
-
-  const headers = useRapidApi
-    ? {
-        "x-rapidapi-key": apiKey,
-        "x-rapidapi-host": "api-football-v1.p.rapidapi.com"
-      }
-    : {
-        "x-apisports-key": apiKey
-      };
-
   try {
-    const url = `${baseUrl}?date=${encodeURIComponent(date)}&timezone=${encodeURIComponent(timeZone)}`;
-    const upstreamRes = await fetch(url, { headers });
-    const rawText = await upstreamRes.text();
-
-    let data;
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      return res.status(502).json({
-        error: `Invalid JSON response from API-Football (HTTP ${upstreamRes.status}).`
+    const collected = [];
+    for (const comp of FD_COMPETITIONS) {
+      const url = `https://api.football-data.org/v4/competitions/${comp.code}/matches?dateFrom=${encodeURIComponent(date)}&dateTo=${encodeURIComponent(date)}`;
+      const r = await fetch(url, {
+        headers: { "X-Auth-Token": fdKey }
       });
-    }
-
-    if (!upstreamRes.ok) {
-      return res.status(upstreamRes.status).json({
-        error: data?.message || `API-Football error (HTTP ${upstreamRes.status})`,
-        errors: data?.errors || null
-      });
-    }
-
-    if (data?.errors && typeof data.errors === "object" && Object.keys(data.errors).length > 0) {
-      const firstErr = Object.values(data.errors)[0];
-      return res.status(400).json({
-        error: String(firstErr),
-        errors: data.errors
-      });
+      if (!r.ok) continue;
+      const json = await r.json();
+      if (Array.isArray(json?.matches) && json.matches.length > 0) {
+        collected.push(...mapFootballDataMatches(json.matches, comp.name, comp.code));
+      }
     }
 
     return res.status(200).json({
       timezone: timeZone,
       date,
-      results: Array.isArray(data?.response) ? data.response.length : 0,
-      response: Array.isArray(data?.response) ? data.response : []
+      source: "football-data.org",
+      results: collected.length,
+      response: collected
     });
   } catch (err) {
-    return res.status(500).json({
-      error: err?.message || "Failed to reach API-Football server."
+    return res.status(502).json({
+      error: err?.message || "Failed to fetch fixtures from football-data.org."
     });
   }
 }
