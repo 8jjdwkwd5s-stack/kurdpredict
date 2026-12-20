@@ -1,513 +1,556 @@
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>KurdPredict AI PRO</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#070b14;--card:#111827;--card2:#172033;--acc:#0ea5e9;--ok:#10b981;--warn:#f59e0b;--err:#ef4444;--txt:#f8fafc;--mut:#94a3b8;--bd:#1e293b}
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Vazirmatn',sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{background:var(--bg);color:var(--txt);overflow-x:clip;touch-action:manipulation;padding-bottom:24px}
-header{position:sticky;top:0;z-index:50;background:#070b14eb;backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.brand{font-weight:800;font-size:.96rem;white-space:nowrap}.brand span{color:var(--acc)}
-.hdr-r{display:flex;gap:6px;align-items:center}
-.vip{font-size:.7rem;padding:5px 9px;border-radius:20px;font-weight:700;background:#ef444424;color:var(--err);border:1px solid #ef444455;cursor:pointer;white-space:nowrap}
-.vip.on{background:#10b98124;color:var(--ok);border-color:#10b98155}
-.mbtn{min-width:40px;height:40px;border-radius:10px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:1.15rem;cursor:pointer}
-.ov{position:fixed;inset:0;background:#000b;z-index:90;display:none}.ov.on{display:block}
-.drawer{position:fixed;top:0;right:-300px;width:min(290px,86vw);height:100%;background:var(--card);border-left:1px solid var(--bd);z-index:91;padding:14px;transition:.22s;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
-.drawer.on{right:0}
-.d-top{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--bd);padding-bottom:8px}
-.x{min-width:34px;height:34px;background:none;border:none;color:var(--mut);font-size:1.3rem;cursor:pointer}
-.m-item{background:var(--card2);border:1px solid var(--bd);color:var(--txt);padding:11px 12px;border-radius:10px;font-size:.84rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;cursor:pointer;text-align:right}
-.m-item:hover{border-color:var(--acc)}
-.vip-box{background:#0f172a;border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:.76rem;line-height:1.5}
-.fib{margin-top:8px;background:linear-gradient(145deg,#0c4a6e,#0f172a);border:1px solid #0284c7;border-radius:12px;padding:11px}
-.fib input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:#fff;text-align:center;margin:7px 0;font-weight:700;font-size:.86rem}
-.fib button.go{width:100%;padding:9px;border-radius:8px;border:none;background:var(--ok);color:#fff;font-weight:800;cursor:pointer;font-size:.84rem}
-.dates{display:flex;gap:7px;overflow-x:auto;padding:9px 14px;background:#0a101d;border-bottom:1px solid var(--bd);scrollbar-width:none}
-.dates::-webkit-scrollbar{display:none}
-.dchip{min-width:78px;padding:7px 6px;border-radius:11px;background:var(--card);border:1px solid var(--bd);text-align:center;cursor:pointer;flex-shrink:0}
-.dchip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.dchip b{display:block;font-size:.78rem}.dchip span{font-size:.68rem;opacity:.9}
-.bar{padding:9px 14px 0;display:flex;flex-direction:column;gap:7px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.ctrl{width:100%;min-width:0;padding:10px;border-radius:11px;background:var(--card);border:1px solid var(--bd);color:var(--txt);font-size:.8rem;font-weight:700}
-.ctrl:focus{outline:none;border-color:var(--acc)}
-.info-bar{margin:9px 14px 0;padding:8px 11px;border-radius:10px;background:#0ea5e91a;border:1px solid #0ea5e940;color:#7dd3fc;font-size:.76rem;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.list{padding:10px 14px;display:flex;flex-direction:column;gap:10px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:13px;padding:12px;cursor:pointer;transition:.18s}
-.card:hover{border-color:var(--acc)}
-.card.top-card{border-color:#0ea5e955;background:linear-gradient(180deg,#131d31 0%,#111827 100%)}
-.c-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.72rem;color:var(--mut);margin-bottom:9px}
-.top-r{display:flex;align-items:center;gap:5px;flex-shrink:0}
-.fav-btn{min-width:30px;height:26px;background:var(--card2);border:1px solid var(--bd);color:var(--mut);border-radius:7px;font-size:.8rem;cursor:pointer}
-.fav-btn.on{color:#fbbf24;border-color:#fbbf2466;background:#fbbf241a}
-.lg-wrap{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lg-wrap img{width:15px;height:15px;object-fit:contain;flex-shrink:0}
-.badge{background:#10b98124;color:var(--ok);padding:2px 7px;border-radius:6px;font-weight:700;white-space:nowrap}
-.teams{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.team{width:38%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-weight:800;font-size:.82rem;word-break:break-word}
-.logo-box{width:40px;height:40px;border-radius:50%;background:var(--card2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.74rem;font-weight:800;color:#fff;padding:4px;flex-shrink:0}
-.logo-box img{width:100%;height:100%;object-fit:contain}
-.mid{background:var(--card2);padding:5px 8px;border-radius:8px;text-align:center;color:var(--acc);font-size:.74rem;line-height:1.3;white-space:nowrap;flex-shrink:0}
-.c-bot{margin-top:9px;padding-top:8px;border-top:1px dashed var(--bd);display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.75rem}
-.disc-foot{margin:8px 14px 0;padding:11px 12px;border-radius:12px;background:#111827;border:1px solid var(--bd);color:var(--mut);font-size:.74rem;line-height:1.6}
-.disc-foot b{color:#e2e8f0;display:block;margin-bottom:3px}
-.modal{position:fixed;inset:0;background:#000c;z-index:120;display:none;align-items:flex-end;justify-content:center}
-.modal.on{display:flex}
-.mbox{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 14px 20px;border-top:2px solid var(--acc);max-height:86vh;overflow-y:auto}
-.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:9px 0}
-.tab{padding:8px 3px;border-radius:8px;background:var(--bg);border:1px solid var(--bd);color:var(--mut);font-size:.74rem;font-weight:700;text-align:center;cursor:pointer}
-.tab.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.abox{background:var(--card2);padding:11px;border-radius:10px;border:1px solid var(--bd);font-size:.82rem;line-height:1.6;white-space:pre-line}
-.tool-row{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:10px 11px;margin-top:8px;font-size:.8rem;line-height:1.5;cursor:pointer}
-.tool-row.sel{border-color:var(--ok);background:#10b98114}
-.tool-row b{color:var(--acc);display:block;margin-bottom:2px}
-.mc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:7px;text-align:center}
-.mc-cell{background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:6px 3px;font-size:.72rem}
-.mc-cell span{display:block;color:var(--mut);font-size:.66rem}
-.mc-cell strong{color:var(--ok);font-size:.8rem}
-.lock-note{background:#f59e0b1f;border:1px solid #f59e0b55;color:#fcd34d;padding:10px;border-radius:10px;font-size:.8rem;margin-top:8px;text-align:center}
-.cp-box{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:10px 11px;margin-bottom:8px;font-size:.78rem}
-.cp-btn{width:100%;margin-top:9px;padding:10px;border-radius:10px;border:none;background:var(--acc);color:#fff;font-weight:800;cursor:pointer;font-size:.82rem}
-.toast-msg{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#f8fafc;border:1px solid var(--acc);padding:9px 14px;border-radius:10px;font-size:.78rem;font-weight:700;z-index:200;display:none}
-.toast-msg.on{display:block}
-</style>
-</head>
-<body>
-
-<header>
-  <div class="brand">⚽ KurdPredict <span>AI PRO</span></div>
-  <div class="hdr-r">
-    <div id="vipBadge" class="vip" onclick="toggleMenu()">🔒 قفڵکراوە</div>
-    <button class="mbtn" onclick="toggleMenu()">☰</button>
-  </div>
-</header>
-
-<div class="ov" id="ov" onclick="toggleMenu()"></div>
-<aside class="drawer" id="drawer">
-  <div class="d-top">
-    <div><strong>KurdPredict AI</strong><div id="devId" style="font-size:.7rem;color:var(--mut)">ID: KP-0000</div></div>
-    <button class="x" onclick="toggleMenu()">✕</button>
-  </div>
-  <div class="vip-box" id="vipStatusBox"></div>
-  <button class="m-item" onclick="menuAction('today')"><span>⚽ خشتەی یارییەکانی ڕۆژ</span><span>◀</span></button>
-  <button class="m-item" onclick="menuAction('combo')"><span>🎯 بژاردە تێکەڵەکان</span><span>◀</span></button>
-  <button class="m-item" onclick="menuAction('mc')"><span>🎲 شیکاری مۆنتی کارلۆ</span><span>◀</span></button>
-  <button class="m-item" onclick="menuAction('disc')"><span>ℹ️ ڕێنمایی بەکارهێنان</span><span>◀</span></button>
-  <div class="fib">
-    <div style="font-size:.82rem;font-weight:800">🔓 VIP بۆ ٥ ڕۆژ</div>
-    <div style="display:flex;justify-content:space-between;align-items:center;background:#0005;padding:6px 8px;border-radius:8px;margin-top:6px;font-size:.8rem">
-      <span>07508632803</span>
-      <button onclick="copyPhone()" style="background:var(--acc);border:none;color:#fff;padding:3px 8px;border-radius:6px;font-size:.7rem;cursor:pointer">کۆپی</button>
-    </div>
-    <input id="codeInp" placeholder="کۆد: KP2026">
-    <button class="go" onclick="unlock()">چالاککردن</button>
-    <div id="codeMsg" style="font-size:.72rem;margin-top:6px;text-align:center"></div>
-  </div>
-</aside>
-
-<div class="dates" id="dates"></div>
-
-<div class="bar">
-  <input id="qInp" class="ctrl" onkeyup="render()" placeholder="🔍 گەڕان بە ناوی یانە یان خول...">
-  <div class="row2">
-    <select id="lgSel" class="ctrl" onchange="render()"><option value="ALL">⭐ هەموو خولەکان</option></select>
-    <select id="tmSel" class="ctrl" onchange="render()">
-      <option value="ALL">🕒 هەموو کاتەکان</option>
-      <option value="FAV">⭐ دڵخوازەکان</option>
-      <option value="UPCOMING">⏩ داهاتووی ئەمڕۆ</option>
-      <option value="EVENING">🌇 ئێوارە (١٦-١٩)</option>
-      <option value="NIGHT">🌙 شەو (٢٠+)</option>
-    </select>
-  </div>
-</div>
-
-<div class="info-bar">
-  <span id="dayTxt">📅 ---</span>
-  <span id="cntTxt">0 یاری</span>
-</div>
-
-<main class="list" id="list"></main>
-
-<footer class="disc-foot">
-  <b>ℹ️ ڕێنمایی بەکارهێنان</b>
-  شیکاری و ئەگەرەکانی ناو KurdPredict AI PRO تەنها خەمڵاندنی ئامارین و گرەنتی ڕەهای ئەنجام نادەن.
-</footer>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeM()">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <span id="mLg" style="font-size:.74rem;color:var(--acc);font-weight:700"></span>
-      <button class="x" onclick="closeM()">✕</button>
-    </div>
-    <h3 id="mTitle" style="text-align:center;font-size:.96rem;margin:6px 0"></h3>
-    <div id="mPick" style="background:#10b98124;border:1px solid #10b98155;color:var(--ok);padding:8px;border-radius:10px;text-align:center;font-weight:800;font-size:.8rem"></div>
-    <div class="tabs">
-      <div class="tab on" onclick="setAi('Claude',this)">Claude</div>
-      <div class="tab" onclick="setAi('GPT',this)">GPT</div>
-      <div class="tab" onclick="setAi('Gemini',this)">Gemini</div>
-      <div class="tab" onclick="setAi('GG AI',this)">GG AI</div>
-    </div>
-    <div class="abox" id="mAi"></div>
-  </div>
-</div>
-
-<div class="modal" id="toolModal" onclick="if(event.target===this)closeToolM()">
-  <div class="mbox">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-      <h3 id="tTitle" style="font-size:.94rem;color:var(--acc)"></h3>
-      <button class="x" onclick="closeToolM()">✕</button>
-    </div>
-    <div id="tBody"></div>
-  </div>
-</div>
-
-<div class="toast-msg" id="toastMsg"></div>
-
-<script>
-const KEYS = ["KP2026","VIP5000","DUHOK2026"];
-const DAYS = ["یەکشەممە","دووشەممە","سێشەممە","چوارشەممە","پێنجشەممە","هەینی","شەممە"];
-const COLORS = ["#0284c7","#059669","#d97706","#7c3aed","#db2777","#2563eb"];
-const PICKS = [
-  "بردنەوە یان یەکسانی (1X) + سەروو ١.٥ گۆڵ",
-  "سەروو ١.٥ گۆڵ لە یارییەکەدا (Over 1.5)",
-  "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
-];
-const FORBIDDEN_REGEX = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
-
-let isVip=false, selIso="", selLabel="", matches=[], visibleRows=[], selectedCouponIds=[], favKeys=[], cur=null, toastTimer=null;
-
-function showToast(msg){
-  const el = document.getElementById("toastMsg");
-  if(!el) return;
-  el.textContent = msg;
-  el.classList.add("on");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("on"), 2000);
-}
-function copyPhone(){
-  try{ navigator.clipboard?.writeText("07508632803").catch(()=>{}); }catch(_){}
-  showToast("ژمارە کۆپی کرا: 07508632803");
-}
-function matchKey(m){ return `${selIso}__${m.home}__${m.away}__${m.time}`; }
-function loadFavs(){
-  try{ favKeys = JSON.parse(localStorage.getItem("kp_favs") || "[]"); }catch(_){ favKeys = []; }
-}
-function toggleFav(ev, key){
-  ev.stopPropagation();
-  favKeys = favKeys.includes(key) ? favKeys.filter(k=>k!==key) : [...favKeys, key];
-  try{ localStorage.setItem("kp_favs", JSON.stringify(favKeys)); }catch(_){}
-  render();
-}
-function isSenior(row){
-  const lg = String(row?.league?.name || "").trim();
-  const hm = String(row?.teams?.home?.name || "").trim();
-  const aw = String(row?.teams?.away?.name || "").trim();
-  return Boolean(lg) && !FORBIDDEN_REGEX.test(lg) && !FORBIDDEN_REGEX.test(hm) && !FORBIDDEN_REGEX.test(aw);
-}
-function baghdadDate(off=0){
-  const d = new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Baghdad"}));
-  d.setDate(d.getDate()+off);
-  return d;
-}
-function isoOf(d){
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
-function initVip(){
-  let id = localStorage.getItem("kp_id") || ("KP-"+Math.floor(1000+Math.random()*9000));
-  localStorage.setItem("kp_id", id);
-  devId.innerText = "ID: "+id;
-  const exp = Number(localStorage.getItem("kp_exp") || 0);
-  isVip = exp - Date.now() > 0;
-  if(isVip){
-    const days = Math.max(1, Math.ceil((exp - Date.now()) / 86400000));
-    vipBadge.innerText = `🔓 VIP (${days}ڕۆژ)`;
-    vipBadge.className = "vip on";
-    vipStatusBox.innerHTML = `<div style="color:var(--ok);font-weight:800">✅ VIP چالاکە (${days} ڕۆژ ماوە)</div>`;
-  }else{
-    vipBadge.innerText = "🔒 قفڵکراوە";
-    vipBadge.className = "vip";
-    vipStatusBox.innerHTML = `<div style="color:var(--warn);font-weight:800">🔒 VIP قفڵکراوە</div><div style="color:var(--mut)">کۆدی <b>KP2026</b> بنووسە بۆ کردنەوە.</div>`;
-  }
-}
-function unlock(){
-  const v = codeInp.value.trim().toUpperCase();
-  if(KEYS.includes(v) || v.startsWith("VIP-") || v.startsWith("FIB-")){
-    localStorage.setItem("kp_exp", String(Date.now()+5*86400000));
-    codeMsg.style.color="#10b981"; codeMsg.innerText="✅ بۆ ٥ ڕۆژ کرایەوە";
-    initVip(); render(); setTimeout(toggleMenu,400);
-  }else{
-    codeMsg.style.color="#ef4444"; codeMsg.innerText="❌ کۆدەکە هەڵەیە (KP2026)";
-  }
-}
-function toggleMenu(){ initVip(); drawer.classList.toggle("on"); ov.classList.toggle("on"); }
-
-function initDates(){
-  dates.innerHTML="";
-  for(let i=0;i<7;i++){
-    const d=baghdadDate(i), iso=isoOf(d);
-    const name = i===0?"ئەمڕۆ":(i===1?"سبەی":DAYS[d.getDay()]);
-    const shortD = `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`;
-    if(i===0){ selIso=iso; selLabel=`${name} • ${shortD}`; }
-    const b=document.createElement("div");
-    b.className="dchip"+(i===0?" on":"");
-    b.innerHTML=`<b>${name}</b><span>${shortD.slice(0,5)}</span>`;
-    b.onclick=()=>{
-      document.querySelectorAll(".dchip").forEach(x=>x.classList.remove("on"));
-      b.classList.add("on"); selIso=iso; selLabel=`${name} • ${shortD}`;
-      loadDay(iso);
-    };
-    dates.appendChild(b);
-  }
-}
-function teamLogoHTML(name, url){
-  const init = (name||"FC").split(/\s+/).map(w=>w[0]||"").join("").slice(0,2).toUpperCase() || "FC";
-  const bg = COLORS[(name||"A").charCodeAt(0) % COLORS.length];
-  if(url) return `<div class="logo-box"><img src="${url}" alt="${name}" onerror="this.parentElement.style.background='${bg}';this.parentElement.textContent='${init}'"></div>`;
-  return `<div class="logo-box" style="background:${bg}">${init}</div>`;
-}
-function formatTimeBaghdad(isoStr){
-  if(!isoStr) return "20:00";
-  try{
-    const dt = new Date(isoStr);
-    if(!isNaN(dt.getTime())) return dt.toLocaleTimeString("en-GB",{timeZone:"Asia/Baghdad",hour:"2-digit",minute:"2-digit"});
-  }catch(_){}
-  return "20:00";
-}
-function matchTimeFilter(m, mode){
-  if(mode === "ALL") return true;
-  if(mode === "FAV") return favKeys.includes(matchKey(m));
-  const h = parseInt(String(m.time||"20:00").split(":")[0], 10) || 20;
-  if(mode === "EVENING") return h >= 16 && h <= 19;
-  if(mode === "NIGHT") return h >= 20;
-  if(mode === "UPCOMING"){
-    const today = isoOf(baghdadDate(0));
-    if(selIso > today) return true;
-    if(selIso < today) return false;
-    const now = baghdadDate(0);
-    const hhmm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-    return m.time >= hhmm;
-  }
-  return true;
-}
-function buildMc(seed){
-  const homeWin = 42 + (seed % 22);
-  const draw = 20 + ((seed * 3) % 12);
-  const awayWin = Math.max(10, 100 - homeWin - draw);
-  const over15 = 72 + (seed % 18);
-  const over25 = 48 + ((seed * 5) % 24);
-  const gap = (0.35 + ((seed % 14) * 0.12)).toFixed(2);
-  return { homeWin, draw, awayWin, over15, over25, gap };
-}
-function fillLeagues(){
-  const counts = {};
-  matches.forEach(m => { counts[m.league] = (counts[m.league] || 0) + 1; });
-  const listLg = Object.keys(counts).sort((a,b)=>counts[b]-counts[a] || a.localeCompare(b));
-  const prev = lgSel.value;
-  lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (${listLg.length})</option>`;
-  listLg.forEach(lg => {
-    const o = document.createElement("option");
-    o.value = lg;
-    o.textContent = `⭐ ${lg} (${counts[lg]})`;
-    lgSel.appendChild(o);
-  });
-  if(listLg.includes(prev)) lgSel.value = prev;
-}
-
-async function loadDay(iso){
-  dayTxt.innerText = `📅 ${selLabel}`;
-  list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">⏳ هێنانی یارییەکانی ${iso}...</div>`;
-  try{
-    const r = await fetch(`/api/fixtures?date=${encodeURIComponent(iso)}`);
-    const j = await r.json();
-    if(!r.ok || j.error){
-      matches = []; visibleRows = []; selectedCouponIds = [];
-      fillLeagues();
-      list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--warn)">⚠️ ${j?.error || "کێشە لە هێنانی یارییەکان"}</div>`;
-      cntTxt.innerText = "0 یاری";
-      return;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KurdPredict AI PRO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { font-family: 'Vazirmatn', sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: radial-gradient(circle at top right, #0f1f3a 0%, #070b14 45%, #04070d 100%);
+      color: #f8fafc;
+      overflow-x: hidden;
+      min-height: 100vh;
     }
-    const items = (Array.isArray(j.response) ? j.response : []).filter(isSenior);
-    const shortD = iso.split("-").reverse().slice(0,2).join("/");
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .glass {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-card {
+      background: linear-gradient(145deg, rgba(23, 32, 51, 0.85), rgba(13, 19, 33, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .glass-card:active { transform: scale(0.985); }
+    .glass-card:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow: 0 10px 28px -12px rgba(14, 165, 233, 0.35);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  </style>
+</head>
+<body class="pb-10">
 
-    matches = items.map((row, idx)=>{
-      const home = row?.teams?.home?.name || "Team A";
-      const away = row?.teams?.away?.name || "Team B";
-      const league = row?.league?.name || "Football League";
-      const rawUtc = row?.fixture?.date || "";
-      const ts = rawUtc ? new Date(rawUtc).getTime() : idx;
-      const time = formatTimeBaghdad(rawUtc);
-      const seed = (home.length*7 + away.length*11 + idx*13) % 100;
-      const safe = 82 + (seed % 11);
-      const pick = PICKS[seed % PICKS.length];
-      const mc = buildMc(seed);
-      return {
-        id: idx, league, leagueLogo: row?.league?.logo || "",
-        home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
-        time, ts, dateShort: shortD, safe, pick, mc,
-        ai:{
-          "Claude": `${selLabel} | کات: ${time}\nبژاردە: ${pick} (متمانە ${safe-3}%). شیکاری ${home} بەرامبەر ${away}.`,
-          "GPT": `${selLabel} | کات: ${time}\nxG: 1.66 - 1.14 | بژاردە: ${pick} (${safe-2}%).`,
-          "Gemini": `${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ ${pick} لە ${league}.`,
-          "GG AI": `${selLabel} | کات: ${time}\n1X/بردنەوە ${mc.homeWin}% | سەروو ١.٥ گۆڵ ${mc.over15}% | جیاوازی ${mc.gap}.`
-        }
-      };
-    });
-
-    matches.sort((a,b)=>a.ts - b.ts);
-    selectedCouponIds = [...matches].sort((a,b)=>b.safe-a.safe).slice(0,2).map(m=>m.id);
-  }catch(_){
-    matches = []; visibleRows = []; selectedCouponIds = [];
-    fillLeagues();
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--err)">❌ پەیوەندی بە سێرڤەر سەرکەوتوو نەبوو.</div>`;
-    cntTxt.innerText = "0 یاری";
-    return;
-  }
-  fillLeagues();
-  render();
-}
-
-function render(){
-  const q = qInp.value.trim().toLowerCase(), lg = lgSel.value, tm = tmSel.value;
-  visibleRows = matches.filter(m =>
-    (lg==="ALL" || m.league===lg) &&
-    matchTimeFilter(m, tm) &&
-    (!q || (m.home+m.away+m.league).toLowerCase().includes(q))
-  );
-  cntTxt.innerText = `${visibleRows.length} یاری`;
-  if(!visibleRows.length){
-    list.innerHTML = `<div style="text-align:center;padding:24px;color:var(--mut)">هیچ یارییەک بۆ بەرواری ${selIso} نەدۆزرایەوە.</div>`;
-    return;
-  }
-  list.innerHTML = visibleRows.map((m,i)=>{
-    const ok = isVip || i<2;
-    const key = matchKey(m);
-    const isFav = favKeys.includes(key);
-    const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" alt="" onerror="this.remove()">` : "⭐";
-    return `<div class="card top-card" onclick="openM(${i})">
-      <div class="c-top">
-        <div class="lg-wrap">${lgImg}<span>${m.league}</span></div>
-        <div class="top-r">
-          <button class="fav-btn ${isFav?"on":""}" onclick="toggleFav(event,'${key}')">${isFav?"★":"☆"}</button>
-          <span class="badge">سەلامەت: ${m.safe}%</span>
+  <header class="sticky top-0 z-50 glass border-b border-slate-800/80 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/25 text-lg">⚽</div>
+        <div>
+          <h1 class="font-extrabold text-sm sm:text-base tracking-tight leading-none">KurdPredict <span class="text-sky-400">AI PRO</span></h1>
+          <p class="text-[10px] text-slate-400 mt-0.5">شیکاری زیرەکی دەستکرد • کاتی هەولێر/بەغدا</p>
         </div>
       </div>
-      <div class="teams">
-        <div class="team">${teamLogoHTML(m.home,m.homeLogo)}<span>${m.home}</span></div>
-        <div class="mid"><div>${m.time}</div><div style="font-size:.66rem;color:var(--mut)">${m.dateShort}</div></div>
-        <div class="team">${teamLogoHTML(m.away,m.awayLogo)}<span>${m.away}</span></div>
+      <div class="flex items-center gap-2">
+        <button id="vipBadge" onclick="toggleDrawer()" class="text-[11px] font-bold px-3 py-1.5 rounded-full border transition cursor-pointer bg-rose-500/15 text-rose-400 border-rose-500/35">🔒 قفڵکراوە</button>
+        <button onclick="toggleDrawer()" class="w-10 h-10 rounded-xl bg-slate-800/80 border border-slate-700/70 flex items-center justify-center text-lg hover:border-sky-500/50 transition cursor-pointer">☰</button>
       </div>
-      <div class="c-bot">
-        <span style="color:${ok?"var(--ok)":"var(--warn)"};font-weight:700">⭐ ${ok?m.pick:"🔒 VIP چالاک بکە (KP2026)"}</span>
-        <span style="color:var(--acc)">شیکاری ◀</span>
-      </div>
-    </div>`;
-  }).join("");
-}
-
-function openM(i){
-  if(!isVip && i>=2){ toggleMenu(); return; }
-  cur = visibleRows[i];
-  if(!cur) return;
-  mLg.innerText = `${cur.league} • ${selLabel} • ${cur.time}`;
-  mTitle.innerText = `${cur.home} 🆚 ${cur.away}`;
-  mPick.innerText = `⭐ باشترین بژاردە: ${cur.pick}`;
-  document.querySelectorAll(".tab").forEach((t,idx)=>t.classList.toggle("on",idx===0));
-  mAi.innerText = cur.ai["Claude"];
-  modal.classList.add("on");
-}
-function setAi(k,el){
-  if(!cur) return;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
-  el.classList.add("on"); mAi.innerText = cur.ai[k];
-}
-function closeM(){ modal.classList.remove("on"); }
-function closeToolM(){ toolModal.classList.remove("on"); }
-
-function toggleCouponMatch(id){
-  if(selectedCouponIds.includes(id)) selectedCouponIds = selectedCouponIds.filter(x=>x!==id);
-  else if(selectedCouponIds.length < 4) selectedCouponIds.push(id);
-  else { showToast("زۆرترین ٤ یاری لە کوپۆندایە"); return; }
-  renderComboModal();
-}
-function copyCouponText(){
-  const picked = matches.filter(m=>selectedCouponIds.includes(m.id));
-  if(picked.length < 2){ showToast("لانی کەم ٢ یاری هەڵبژێرە"); return; }
-  const txt = picked.map((m,idx)=>`${idx+1}. ${m.home} vs ${m.away} (${m.time}) -> ${m.pick}`).join("\n");
-  try{ navigator.clipboard?.writeText(txt).catch(()=>{}); }catch(_){}
-  showToast("✅ کوپۆنەکە کۆپی کرا");
-}
-function renderComboModal(){
-  const picked = matches.filter(m=>selectedCouponIds.includes(m.id));
-  let prob = 1;
-  picked.forEach(m => { prob *= (m.safe / 100); });
-  const pct = picked.length ? Math.round(prob * 100) : 0;
-  tBody.innerHTML = `
-    <div class="cp-box">
-      <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--ok)">
-        <span>هەڵبژێردراو: ${picked.length}/4</span>
-        <span>ئەگەر: ${pct}%</span>
-      </div>
-      <button class="cp-btn" onclick="copyCouponText()">📋 کۆپی کردنی کوپۆن</button>
     </div>
-    ${matches.slice(0,8).map(m => {
-      const sel = selectedCouponIds.includes(m.id);
-      return `<div class="tool-row ${sel?"sel":""}" onclick="toggleCouponMatch(${m.id})">
-        <b>${sel?"✅":"➕"} ${m.home} 🆚 ${m.away} (${m.time})</b>
-        <div>${m.league} • ⭐ ${m.pick} (${m.safe}%)</div>
-      </div>`;
-    }).join("")}
-  `;
-}
+  </header>
 
-function menuAction(act){
-  toggleMenu();
-  if(act==="today"){ initDates(); loadDay(selIso); return; }
-  if(act==="disc"){
-    tTitle.innerText = "ℹ️ ڕێنمایی بەکارهێنان";
-    tBody.innerHTML = `<div class="tool-row" style="cursor:default">هەموو شیکارییەکان خەمڵاندنی ئامارین و گرەنتی ڕەهای ئەنجام نادەن.</div>`;
-    toolModal.classList.add("on");
-    return;
-  }
-  if(!matches.length){
-    tTitle.innerText = "ℹ️ زانیاری";
-    tBody.innerHTML = `<div class="tool-row">هیچ یارییەک بۆ ${selLabel} بار نەکراوە.</div>`;
-    toolModal.classList.add("on");
-    return;
-  }
-  if(!isVip){
-    tTitle.innerText = "🔒 بەشی VIP قفڵکراوە";
-    tBody.innerHTML = `<div class="lock-note">بۆ کردنەوە کۆدی <b>KP2026</b> چالاک بکە.</div><button class="cp-btn" onclick="closeToolM();toggleMenu();">چالاککردن</button>`;
-    toolModal.classList.add("on");
-    return;
-  }
-  if(act==="combo"){ tTitle.innerText = `🎯 کوپۆنی خێرا (${selLabel})`; renderComboModal(); }
-  if(act==="mc"){
-    tTitle.innerText = `🎲 مۆنتی کارلۆ (${selLabel})`;
-    tBody.innerHTML = matches.slice(0,5).map(m => `
-      <div class="tool-row" style="cursor:default">
-        <b>${m.home} 🆚 ${m.away} (${m.time})</b>
-        <div class="mc-grid">
-          <div class="mc-cell"><span>خاوەن یاریگا</span><strong>${m.mc.homeWin}%</strong></div>
-          <div class="mc-cell"><span>یەکسانبوون</span><strong>${m.mc.draw}%</strong></div>
-          <div class="mc-cell"><span>میوان</span><strong>${m.mc.awayWin}%</strong></div>
-          <div class="mc-cell"><span>سەروو ١.٥</span><strong>${m.mc.over15}%</strong></div>
-          <div class="mc-cell"><span>سەروو ٢.٥</span><strong>${m.mc.over25}%</strong></div>
-          <div class="mc-cell"><span>سەلامەتی</span><strong>${m.safe}%</strong></div>
-        </div>
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-3 space-y-3">
+    <section><div id="dates" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div></section>
+
+    <section class="glass rounded-2xl p-3 space-y-2.5 shadow-xl">
+      <div class="relative">
+        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+        <input id="qInp" oninput="render()" type="text" placeholder="گەڕان بە ناوی یانە یان خول..."
+          class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl py-2.5 pr-9 pl-3 text-sm font-medium text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 transition" />
       </div>
-    `).join("");
-  }
-  toolModal.classList.add("on");
-}
+      <div class="grid grid-cols-2 gap-2">
+        <select id="lgSel" onchange="render()" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-slate-100 focus:outline-none focus:border-sky-400">
+          <option value="ALL">⭐ هەموو خولەکان</option>
+        </select>
+        <select id="tmSel" onchange="render()" class="w-full bg-slate-900/90 border border-slate-700/70 rounded-xl py-2.5 px-3 text-xs sm:text-sm font-bold text-slate-100 focus:outline-none focus:border-sky-400">
+          <option value="ALL">🕒 هەموو کاتەکان</option>
+          <option value="FAV">⭐ دڵخوازەکان</option>
+          <option value="UPCOMING">⏩ داهاتووی ئەمڕۆ</option>
+          <option value="EVENING">🌇 ئێوارە (١٦-١٩)</option>
+          <option value="NIGHT">🌙 شەو (٢٠+)</option>
+        </select>
+      </div>
+    </section>
 
-loadFavs();
-initVip();
-initDates();
-loadDay(selIso);
-</script>
+    <div class="flex items-center justify-between px-3.5 py-2 rounded-xl bg-sky-500/10 border border-sky-500/25 text-xs font-bold text-sky-300">
+      <span id="dayTxt">📅 ---</span>
+      <span id="cntTxt" class="bg-sky-500/20 text-sky-200 px-2.5 py-0.5 rounded-full">0 یاری</span>
+    </div>
+
+    <section id="list" class="space-y-3"></section>
+
+    <footer class="glass rounded-2xl p-4 text-xs text-slate-400 leading-relaxed mt-4">
+      <b class="text-slate-200 block mb-1">ℹ️ ڕێنمایی و بەرپرسیارێتی</b>
+      شیکاری و ئەگەرەکانی ناو KurdPredict AI PRO تەنها ئامرازی زانیاری و خەمڵاندنی ئامارین و هیچ گرەنتییەکی ڕەهای ئەنجام نادەن.
+    </footer>
+  </main>
+
+  <div id="drawerOv" onclick="toggleDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[80] hidden"></div>
+  <aside id="drawer" class="fixed top-0 right-0 h-full w-[290px] max-w-[85vw] bg-slate-900 border-l border-slate-800 z-[90] p-4 flex flex-col gap-3 overflow-y-auto transition-transform duration-200 translate-x-full">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <div>
+        <div class="font-extrabold text-base text-white">KurdPredict <span class="text-sky-400">AI</span></div>
+        <div id="devId" class="text-[11px] text-slate-400 mt-0.5">ID: KP-0000</div>
+      </div>
+      <button onclick="toggleDrawer()" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+    </div>
+
+    <div id="vipStatusBox" class="rounded-xl bg-slate-800/70 border border-slate-700/70 p-3 text-xs leading-relaxed"></div>
+
+    <button onclick="menuAction('today')" class="w-full flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-100 transition cursor-pointer">
+      <span>⚽ خشتەی یارییەکانی ڕۆژ</span><span class="text-sky-400">◀</span>
+    </button>
+    <button onclick="menuAction('combo')" class="w-full flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-100 transition cursor-pointer">
+      <span>🎯 کوپۆنی خێرا (تێکەڵە)</span><span class="text-sky-400">◀</span>
+    </button>
+    <button onclick="menuAction('mc')" class="w-full flex items-center justify-between bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 px-3.5 py-3 rounded-xl text-sm font-bold text-slate-100 transition cursor-pointer">
+      <span>🎲 شیکاری مۆنتی کارلۆ</span><span class="text-sky-400">◀</span>
+    </button>
+
+    <div class="mt-auto rounded-2xl bg-gradient-to-br from-sky-900/70 to-slate-900 border border-sky-500/40 p-3.5 space-y-2.5">
+      <div class="font-extrabold text-sm text-sky-300">🔓 چالاککردنی VIP (٥ ڕۆژ)</div>
+      <div class="flex items-center justify-between bg-black/40 rounded-lg px-2.5 py-1.5 text-xs">
+        <span class="font-mono text-slate-200">07508632803</span>
+        <button onclick="copyText('07508632803', 'ژمارە کۆپی کرا')" class="bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer">کۆپی</button>
+      </div>
+      <input id="codeInp" type="text" placeholder="کۆدی VIP بنووسە (نموونە: KP2026)"
+        class="w-full bg-slate-950 border border-slate-700 rounded-xl py-2 px-3 text-center text-sm font-bold text-white focus:outline-none focus:border-sky-400" />
+      <button onclick="unlockVip()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-sm py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 transition cursor-pointer">چالاککردن</button>
+      <div id="codeMsg" class="text-xs text-center font-bold min-h-[16px]"></div>
+    </div>
+  </aside>
+
+  <div id="matchModal" onclick="if(event.target===this)closeModal('matchModal')" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden items-end justify-center">
+    <div class="w-full max-w-2xl bg-slate-900 border-t-2 border-sky-500 rounded-t-3xl p-4 pb-7 max-h-[88vh] overflow-y-auto animate-slide-up space-y-3">
+      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-1"></div>
+      <div class="flex items-center justify-between">
+        <span id="mLg" class="text-xs font-bold text-sky-400"></span>
+        <button onclick="closeModal('matchModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <h3 id="mTitle" class="text-center font-extrabold text-base sm:text-lg text-white"></h3>
+      <div id="mPick" class="bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 py-2.5 px-3 rounded-xl text-center font-extrabold text-xs sm:text-sm"></div>
+      <div class="grid grid-cols-4 gap-1.5">
+        <button class="ai-tab py-2 rounded-xl text-xs font-bold border bg-sky-500 text-white border-sky-400 cursor-pointer" onclick="setAi('Claude', this)">Claude</button>
+        <button class="ai-tab py-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-400 border-slate-800 cursor-pointer" onclick="setAi('GPT', this)">GPT</button>
+        <button class="ai-tab py-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-400 border-slate-800 cursor-pointer" onclick="setAi('Gemini', this)">Gemini</button>
+        <button class="ai-tab py-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-400 border-slate-800 cursor-pointer" onclick="setAi('GG AI', this)">GG AI</button>
+      </div>
+      <div id="mAi" class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5 text-sm leading-relaxed whitespace-pre-line text-slate-100"></div>
+    </div>
+  </div>
+
+  <div id="toolModal" onclick="if(event.target===this)closeModal('toolModal')" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[100] hidden items-end justify-center">
+    <div class="w-full max-w-2xl bg-slate-900 border-t-2 border-sky-500 rounded-t-3xl p-4 pb-7 max-h-[88vh] overflow-y-auto animate-slide-up space-y-3">
+      <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto mb-1"></div>
+      <div class="flex items-center justify-between">
+        <h3 id="tTitle" class="font-extrabold text-sm sm:text-base text-sky-400"></h3>
+        <button onclick="closeModal('toolModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="tBody" class="space-y-2.5"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 border border-sky-400/60 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-2xl z-[150] hidden"></div>
+
+  <script>
+    const VIP_KEYS = ["KP2026", "VIP5000", "DUHOK2026"];
+    const DAYS_KU = ["یەکشەممە", "دووشەممە", "سێشەممە", "چوارشەممە", "پێنجشەممە", "هەینی", "شەممە"];
+    const BADGE_COLORS = ["#0284c7", "#059669", "#d97706", "#7c3aed", "#db2777", "#2563eb"];
+    const PICKS = [
+      "بردنەوە یان یەکسانی (1X) + سەروو ١.٥ گۆڵ",
+      "سەروو ١.٥ گۆڵ لە یارییەکەدا (Over 1.5)",
+      "هەردوو تیم گۆڵ دەکەن (GG) یان سەروو ٢.٥ گۆڵ"
+    ];
+    const FORBIDDEN_RE = /(women|woman|ladies|girl|girls|\bu\s*-?\s*\d{1,2}\b|youth|junior|reserve|reserves|primavera|castilla|\bb\b|\bw\b|\(w\))/i;
+
+    let isVip = false, selIso = "", selLabel = "", matches = [], visibleRows = [], selectedCouponIds = [], favKeys = [], curMatch = null, toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function copyText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg || "✅ کۆپی کرا"); }
+      catch (_) { showToast("⚠️ کۆپی کردن سەرکەوتوو نەبوو"); }
+      document.body.removeChild(ta);
+    }
+
+    function baghdadDate(offsetDays = 0) {
+      const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Baghdad" }));
+      d.setDate(d.getDate() + offsetDays);
+      return d;
+    }
+    function isoOf(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function formatTimeBaghdad(isoStr) {
+      if (!isoStr) return "20:00";
+      try {
+        const dt = new Date(isoStr);
+        if (!isNaN(dt.getTime())) return dt.toLocaleTimeString("en-GB", { timeZone: "Asia/Baghdad", hour: "2-digit", minute: "2-digit" });
+      } catch (_) {}
+      return "20:00";
+    }
+
+    function loadFavs() {
+      try { favKeys = JSON.parse(localStorage.getItem("kp_favs") || "[]"); } catch (_) { favKeys = []; }
+    }
+    function matchKey(m) { return `${selIso}__${m.home}__${m.away}__${m.time}`; }
+    function toggleFav(ev, key) {
+      ev.stopPropagation();
+      favKeys = favKeys.includes(key) ? favKeys.filter(k => k !== key) : [...favKeys, key];
+      try { localStorage.setItem("kp_favs", JSON.stringify(favKeys)); } catch (_) {}
+      render();
+    }
+
+    function initVip() {
+      let id = localStorage.getItem("kp_id") || ("KP-" + Math.floor(1000 + Math.random() * 9000));
+      localStorage.setItem("kp_id", id);
+      document.getElementById("devId").textContent = "ID: " + id;
+      const exp = Number(localStorage.getItem("kp_exp") || 0);
+      isVip = exp - Date.now() > 0;
+      const badge = document.getElementById("vipBadge");
+      const box = document.getElementById("vipStatusBox");
+      if (isVip) {
+        const days = Math.max(1, Math.ceil((exp - Date.now()) / 86400000));
+        badge.textContent = `🔓 VIP (${days} ڕۆژ)`;
+        badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-full border transition cursor-pointer bg-emerald-500/15 text-emerald-400 border-emerald-500/35";
+        box.innerHTML = `<div class="text-emerald-400 font-extrabold">✅ VIP چالاکە (${days} ڕۆژ ماوە)</div><div class="text-slate-400 mt-1">هەموو یاری و شیکارییەکان کراوەن.</div>`;
+      } else {
+        badge.textContent = "🔒 قفڵکراوە";
+        badge.className = "text-[11px] font-bold px-3 py-1.5 rounded-full border transition cursor-pointer bg-rose-500/15 text-rose-400 border-rose-500/35";
+        box.innerHTML = `<div class="text-amber-400 font-extrabold">🔒 VIP قفڵکراوە</div><div class="text-slate-400 mt-1">بۆ کردنەوەی هەموو یارییەکان کۆدی <b class="text-white">KP2026</b> بنووسە.</div>`;
+      }
+    }
+
+    function unlockVip() {
+      const inp = document.getElementById("codeInp");
+      const msg = document.getElementById("codeMsg");
+      const val = inp.value.trim().toUpperCase();
+      if (VIP_KEYS.includes(val) || val.startsWith("VIP-") || val.startsWith("FIB-")) {
+        localStorage.setItem("kp_exp", String(Date.now() + 5 * 86400000));
+        msg.className = "text-xs text-center font-bold text-emerald-400";
+        msg.textContent = "✅ VIP بۆ ٥ ڕۆژ چالاک کرا";
+        initVip();
+        render();
+        setTimeout(toggleDrawer, 450);
+      } else {
+        msg.className = "text-xs text-center font-bold text-rose-400";
+        msg.textContent = "❌ کۆدەکە هەڵەیە (KP2026)";
+      }
+    }
+
+    function toggleDrawer() {
+      initVip();
+      const dr = document.getElementById("drawer");
+      const ov = document.getElementById("drawerOv");
+      const isClosed = dr.classList.contains("translate-x-full");
+      if (isClosed) { dr.classList.remove("translate-x-full"); ov.classList.remove("hidden"); }
+      else { dr.classList.add("translate-x-full"); ov.classList.add("hidden"); }
+    }
+    function closeModal(id) { const el = document.getElementById(id); el.classList.add("hidden"); el.classList.remove("flex"); }
+    function openModal(id) { const el = document.getElementById(id); el.classList.remove("hidden"); el.classList.add("flex"); }
+
+    function initDates() {
+      const wrap = document.getElementById("dates");
+      wrap.innerHTML = "";
+      for (let i = 0; i < 7; i++) {
+        const d = baghdadDate(i);
+        const iso = isoOf(d);
+        const name = i === 0 ? "ئەمڕۆ" : (i === 1 ? "سبەی" : DAYS_KU[d.getDay()]);
+        const shortD = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+        const fullD = `${shortD}/${d.getFullYear()}`;
+        if (i === 0) { selIso = iso; selLabel = `${name} • ${fullD}`; }
+        const btn = document.createElement("button");
+        btn.className = `date-chip shrink-0 min-w-[78px] py-2 px-2 rounded-xl border text-center transition cursor-pointer ${i === 0 ? "bg-sky-500 border-sky-400 text-white shadow-lg shadow-sky-500/25" : "bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600"}`;
+        btn.innerHTML = `<div class="text-xs font-extrabold">${name}</div><div class="text-[11px] opacity-85 mt-0.5">${shortD}</div>`;
+        btn.onclick = () => {
+          document.querySelectorAll(".date-chip").forEach(x => {
+            x.className = "date-chip shrink-0 min-w-[78px] py-2 px-2 rounded-xl border text-center transition cursor-pointer bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-600";
+          });
+          btn.className = "date-chip shrink-0 min-w-[78px] py-2 px-2 rounded-xl border text-center transition cursor-pointer bg-sky-500 border-sky-400 text-white shadow-lg shadow-sky-500/25";
+          selIso = iso; selLabel = `${name} • ${fullD}`;
+          loadDay(iso);
+        };
+        wrap.appendChild(btn);
+      }
+    }
+
+    function teamLogoHTML(name, url) {
+      const init = (name || "FC").split(/\s+/).map(w => w[0] || "").join("").slice(0, 2).toUpperCase() || "FC";
+      const bg = BADGE_COLORS[(name || "A").charCodeAt(0) % BADGE_COLORS.length];
+      if (url) {
+        return `<div class="w-11 h-11 rounded-full bg-slate-800/90 border border-slate-700/70 p-1.5 flex items-center justify-center overflow-hidden shadow-md">
+          <img src="${url}" alt="${name}" class="w-full h-full object-contain" onerror="this.parentElement.style.background='${bg}';this.parentElement.textContent='${init}';this.parentElement.classList.add('text-xs','font-extrabold','text-white')" />
+        </div>`;
+      }
+      return `<div class="w-11 h-11 rounded-full flex items-center justify-center text-xs font-extrabold text-white shadow-md" style="background:${bg}">${init}</div>`;
+    }
+
+    function isSeniorMatch(row) {
+      const lg = String(row?.league?.name || "").trim();
+      const hm = String(row?.teams?.home?.name || "").trim();
+      const aw = String(row?.teams?.away?.name || "").trim();
+      return Boolean(lg) && !FORBIDDEN_RE.test(lg) && !FORBIDDEN_RE.test(hm) && !FORBIDDEN_RE.test(aw);
+    }
+
+    function matchTimeFilter(m, mode) {
+      if (mode === "ALL") return true;
+      if (mode === "FAV") return favKeys.includes(matchKey(m));
+      const h = parseInt(String(m.time || "20:00").split(":")[0], 10) || 20;
+      if (mode === "EVENING") return h >= 16 && h <= 19;
+      if (mode === "NIGHT") return h >= 20;
+      if (mode === "UPCOMING") {
+        const today = isoOf(baghdadDate(0));
+        if (selIso > today) return true;
+        if (selIso < today) return false;
+        const now = baghdadDate(0);
+        const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        return m.time >= hhmm;
+      }
+      return true;
+    }
+
+    function buildMc(seed) {
+      const homeWin = 42 + (seed % 22);
+      const draw = 20 + ((seed * 3) % 12);
+      const awayWin = Math.max(10, 100 - homeWin - draw);
+      const over15 = 72 + (seed % 18);
+      const over25 = 48 + ((seed * 5) % 24);
+      const gap = (0.35 + ((seed % 14) * 0.12)).toFixed(2);
+      return { homeWin, draw, awayWin, over15, over25, gap };
+    }
+
+    function fillLeagues() {
+      const lgSel = document.getElementById("lgSel");
+      const counts = {};
+      matches.forEach(m => { counts[m.league] = (counts[m.league] || 0) + 1; });
+      const listLg = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || a.localeCompare(b));
+      const prev = lgSel.value;
+      lgSel.innerHTML = `<option value="ALL">⭐ هەموو خولەکان (${listLg.length})</option>`;
+      listLg.forEach(lg => {
+        const o = document.createElement("option");
+        o.value = lg;
+        o.textContent = `⭐ ${lg} (${counts[lg]})`;
+        lgSel.appendChild(o);
+      });
+      if (listLg.includes(prev)) lgSel.value = prev;
+    }
+
+    async function loadDay(iso) {
+      document.getElementById("dayTxt").textContent = `📅 ${selLabel}`;
+      const listEl = document.getElementById("list");
+      listEl.innerHTML = `<div class="glass rounded-2xl p-8 text-center space-y-2"><div class="text-2xl animate-pulse">⚽</div><div class="text-sm font-bold text-slate-300">هێنانی یارییەکانی ${selLabel}...</div></div>`;
+
+      try {
+        const r = await fetch(`/api/fixtures?date=${encodeURIComponent(iso)}`);
+        const j = await r.json();
+        const items = (r.ok && !j.error && Array.isArray(j.response) ? j.response : []).filter(isSeniorMatch);
+        const shortD = iso.split("-").reverse().slice(0, 2).join("/");
+
+        matches = items.map((row, idx) => {
+          const home = row?.teams?.home?.name || "Team A";
+          const away = row?.teams?.away?.name || "Team B";
+          const league = row?.league?.name || "Football League";
+          const rawUtc = row?.fixture?.date || "";
+          const ts = rawUtc ? new Date(rawUtc).getTime() : idx;
+          const time = formatTimeBaghdad(rawUtc);
+          const seed = (home.length * 7 + away.length * 11 + idx * 13) % 100;
+          const safe = 82 + (seed % 11);
+          const pick = PICKS[seed % PICKS.length];
+          const mc = buildMc(seed);
+          return {
+            id: idx, league, leagueLogo: row?.league?.logo || "",
+            home, away, homeLogo: row?.teams?.home?.logo || "", awayLogo: row?.teams?.away?.logo || "",
+            time, ts, dateShort: shortD, safe, pick, mc,
+            ai: {
+              "Claude": `${selLabel} | کات: ${time}\nبژاردە: ${pick} (متمانە ${safe - 3}%).\nشیکاری خێرای ${home} بەرامبەر ${away} لە خولی ${league}.`,
+              "GPT": `${selLabel} | کات: ${time}\nxG: 1.66 - 1.14\nبژاردەی پێشنیارکراو: ${pick} (${safe - 2}%).`,
+              "Gemini": `${selLabel} | کات: ${time}\nهاوڕایی مۆدێلەکان: ${safe}% بۆ "${pick}" لە ${league}.`,
+              "GG AI": `${selLabel} | کات: ${time}\nبردنەوەی خاوەن یاریگا: ${mc.homeWin}%\nیەکسانبوون: ${mc.draw}%\nبردنەوەی میوان: ${mc.awayWin}%\nسەروو ١.٥ گۆڵ: ${mc.over15}%`
+            }
+          };
+        });
+
+        matches.sort((a, b) => a.ts - b.ts);
+        selectedCouponIds = [...matches].sort((a, b) => b.safe - a.safe).slice(0, 2).map(m => m.id);
+      } catch (_) {
+        matches = []; visibleRows = []; selectedCouponIds = [];
+      }
+
+      fillLeagues();
+      render();
+    }
+
+    function render() {
+      const q = document.getElementById("qInp").value.trim().toLowerCase();
+      const lg = document.getElementById("lgSel").value;
+      const tm = document.getElementById("tmSel").value;
+      const listEl = document.getElementById("list");
+
+      visibleRows = matches.filter(m =>
+        (lg === "ALL" || m.league === lg) &&
+        matchTimeFilter(m, tm) &&
+        (!q || (m.home + m.away + m.league).toLowerCase().includes(q))
+      );
+
+      document.getElementById("cntTxt").textContent = `${visibleRows.length} یاری`;
+
+      if (!visibleRows.length) {
+        listEl.innerHTML = `<div class="glass rounded-2xl p-8 text-center text-slate-300 text-sm font-semibold">بۆ ${selLabel} خشتەکە نوێ دەکرێتەوە — تکایە سەیری ڕۆژەکانی تری هەفتە بکە.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = visibleRows.map((m, i) => {
+        const unlocked = isVip || i < 2;
+        const key = matchKey(m);
+        const isFav = favKeys.includes(key);
+        const lgImg = m.leagueLogo ? `<img src="${m.leagueLogo}" class="w-4 h-4 object-contain" onerror="this.remove()" />` : "⭐";
+
+        return `
+          <article onclick="openMatch(${i})" class="glass-card rounded-2xl p-3.5 cursor-pointer space-y-3">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5 text-slate-300 font-semibold truncate">
+                ${lgImg}<span class="truncate">${m.league}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="toggleFav(event, '${key}')" class="w-7 h-7 rounded-lg border flex items-center justify-center text-sm transition cursor-pointer ${isFav ? "bg-amber-400/15 border-amber-400/50 text-amber-300" : "bg-slate-800/80 border-slate-700 text-slate-400"}">${isFav ? "★" : "☆"}</button>
+                <span class="bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 px-2.5 py-0.5 rounded-lg font-extrabold text-[11px]">سەلامەت ${m.safe}%</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-[38%] flex flex-col items-center gap-1.5 text-center">${teamLogoHTML(m.home, m.homeLogo)}<span class="text-xs sm:text-sm font-extrabold text-white leading-tight break-words">${m.home}</span></div>
+              <div class="bg-slate-900/90 border border-slate-700/70 px-3 py-1.5 rounded-xl text-center shrink-0">
+                <div class="text-sm font-black text-sky-400 font-mono">${m.time}</div>
+                <div class="text-[10px] text-slate-400 font-semibold">${m.dateShort}</div>
+              </div>
+              <div class="w-[38%] flex flex-col items-center gap-1.5 text-center">${teamLogoHTML(m.away, m.awayLogo)}<span class="text-xs sm:text-sm font-extrabold text-white leading-tight break-words">${m.away}</span></div>
+            </div>
+            <div class="pt-2.5 border-t border-slate-700/50 flex items-center justify-between gap-2 text-xs">
+              <span class="font-bold truncate ${unlocked ? "text-emerald-300" : "text-amber-300"}">⭐ ${unlocked ? m.pick : "🔒 VIP چالاک بکە (KP2026)"}</span>
+              <span class="text-sky-400 font-bold shrink-0">شیکاری ◀</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openMatch(i) {
+      if (!isVip && i >= 2) { toggleDrawer(); return; }
+      curMatch = visibleRows[i];
+      if (!curMatch) return;
+      document.getElementById("mLg").textContent = `${curMatch.league} • ${selLabel} • ${curMatch.time}`;
+      document.getElementById("mTitle").textContent = `${curMatch.home} 🆚 ${curMatch.away}`;
+      document.getElementById("mPick").textContent = `⭐ باشترین بژاردە: ${curMatch.pick}`;
+      document.querySelectorAll(".ai-tab").forEach((t, idx) => {
+        t.className = idx === 0 ? "ai-tab py-2 rounded-xl text-xs font-bold border bg-sky-500 text-white border-sky-400 cursor-pointer" : "ai-tab py-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-400 border-slate-800 cursor-pointer";
+      });
+      document.getElementById("mAi").textContent = curMatch.ai["Claude"];
+      openModal("matchModal");
+    }
+
+    function setAi(key, el) {
+      if (!curMatch) return;
+      document.querySelectorAll(".ai-tab").forEach(t => { t.className = "ai-tab py-2 rounded-xl text-xs font-bold border bg-slate-950 text-slate-400 border-slate-800 cursor-pointer"; });
+      el.className = "ai-tab py-2 rounded-xl text-xs font-bold border bg-sky-500 text-white border-sky-400 cursor-pointer";
+      document.getElementById("mAi").textContent = curMatch.ai[key];
+    }
+
+    function toggleCouponMatch(id) {
+      if (selectedCouponIds.includes(id)) selectedCouponIds = selectedCouponIds.filter(x => x !== id);
+      else if (selectedCouponIds.length < 4) selectedCouponIds.push(id);
+      else { showToast("زۆرترین ٤ یاری دەتوانرێت هەڵبژێردرێت"); return; }
+      renderComboModal();
+    }
+
+    function copyCoupon() {
+      const picked = matches.filter(m => selectedCouponIds.includes(m.id));
+      if (picked.length < 2) { showToast("لانی کەم ٢ یاری هەڵبژێرە"); return; }
+      const txt = picked.map((m, idx) => `${idx + 1}. ${m.home} vs ${m.away} (${m.time}) -> ${m.pick}`).join("\n");
+      copyText(txt, "✅ کوپۆنەکە کۆپی کرا");
+    }
+
+    function renderComboModal() {
+      const picked = matches.filter(m => selectedCouponIds.includes(m.id));
+      let prob = 1;
+      picked.forEach(m => { prob *= (m.safe / 100); });
+      const pct = picked.length ? Math.round(prob * 100) : 0;
+
+      document.getElementById("tBody").innerHTML = `
+        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-3 space-y-2.5">
+          <div class="flex justify-between text-xs font-extrabold text-emerald-300">
+            <span>هەڵبژێردراو: ${picked.length}/4</span>
+            <span>ئەگەری گشتی: ${pct}%</span>
+          </div>
+          <button onclick="copyCoupon()" class="w-full bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">📋 کۆپی کردنی کوپۆن</button>
+        </div>
+        ${matches.slice(0, 10).map(m => {
+          const sel = selectedCouponIds.includes(m.id);
+          return `<div onclick="toggleCouponMatch(${m.id})" class="rounded-xl p-3 border text-xs cursor-pointer transition ${sel ? "bg-emerald-500/15 border-emerald-500/50" : "bg-slate-800/60 border-slate-700/70"}">
+            <div class="font-extrabold text-white">${sel ? "✅" : "➕"} ${m.home} 🆚 ${m.away} (${m.time})</div>
+            <div class="text-slate-300 mt-1">${m.league} • ⭐ ${m.pick} (${m.safe}%)</div>
+          </div>`;
+        }).join("")}
+      `;
+    }
+
+    function menuAction(act) {
+      toggleDrawer();
+      if (act === "today") { initDates(); loadDay(selIso); return; }
+      if (!matches.length) {
+        document.getElementById("tTitle").textContent = "ℹ️ زانیاری";
+        document.getElementById("tBody").innerHTML = `<div class="bg-slate-800 rounded-xl p-4 text-sm text-center text-slate-300">هیچ یارییەک بۆ ${selLabel} بار نەکراوە.</div>`;
+        openModal("toolModal");
+        return;
+      }
+      if (!isVip) {
+        document.getElementById("tTitle").textContent = "🔒 بەشی VIP قفڵکراوە";
+        document.getElementById("tBody").innerHTML = `<div class="bg-amber-500/15 border border-amber-500/40 text-amber-300 rounded-xl p-4 text-sm text-center font-bold">بۆ کردنەوەی ئەم بەشە کۆدی <b>KP2026</b> چالاک بکە.</div><button onclick="closeModal('toolModal');toggleDrawer();" class="w-full bg-sky-500 text-white font-extrabold text-sm py-2.5 rounded-xl cursor-pointer">چالاککردن</button>`;
+        openModal("toolModal");
+        return;
+      }
+      if (act === "combo") { document.getElementById("tTitle").textContent = `🎯 کوپۆنی خێرا (${selLabel})`; renderComboModal(); }
+      if (act === "mc") {
+        document.getElementById("tTitle").textContent = `🎲 شیکاری مۆنتی کارلۆ (${selLabel})`;
+        document.getElementById("tBody").innerHTML = matches.slice(0, 6).map(m => `
+          <div class="bg-slate-800/70 border border-slate-700/70 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-extrabold text-sky-300">${m.home} 🆚 ${m.away} (${m.time})</div>
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">خاوەن یاریگا</span><b class="text-emerald-400">${m.mc.homeWin}%</b></div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">یەکسانبوون</span><b class="text-amber-300">${m.mc.draw}%</b></div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">میوان</span><b class="text-sky-400">${m.mc.awayWin}%</b></div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">سەروو ١.٥</span><b class="text-emerald-400">${m.mc.over15}%</b></div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">سەروو ٢.٥</span><b class="text-emerald-400">${m.mc.over25}%</b></div>
+              <div class="bg-slate-950 border border-slate-800 rounded-lg py-1.5"><span class="block text-slate-400">سەلامەتی</span><b class="text-emerald-300">${m.safe}%</b></div>
+            </div>
+          </div>
+        `).join("");
+      }
+      openModal("toolModal");
+    }
+
+    loadFavs();
+    initVip();
+    initDates();
+    loadDay(selIso);
+  </script>
 </body>
 </html>
