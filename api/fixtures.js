@@ -1,3 +1,4 @@
+// نەخشەی خولە چالاکەکانی ئەکاونتەکەت لە football-data.org
 const COMP_RANKS = {
   WC: 1,
   CL: 2,
@@ -43,6 +44,21 @@ function mapFootballDataMatches(matches) {
   });
 }
 
+function shiftIsoDate(isoDate, daysOffset) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + daysOffset));
+  return dt.toISOString().slice(0, 10);
+}
+
+async function fetchFdRange(fdKey, dateFrom, dateTo) {
+  const url = `https://api.football-data.org/v4/matches?dateFrom=${encodeURIComponent(dateFrom)}&dateTo=${encodeURIComponent(dateTo)}`;
+  const r = await fetch(url, {
+    headers: { "X-Auth-Token": fdKey }
+  });
+  const json = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, matches: Array.isArray(json?.matches) ? json.matches : [], message: json?.message };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,OPTIONS");
@@ -81,20 +97,32 @@ export default async function handler(req, res) {
   }
 
   try {
-    // یەک داواکاری خێرا بۆ هێنانی هەموو یاری و خولەکانی ئەو ڕۆژە بێ سنووردارکردن
-    const url = `https://api.football-data.org/v4/matches?dateFrom=${encodeURIComponent(date)}&dateTo=${encodeURIComponent(date)}`;
-    const r = await fetch(url, {
-      headers: { "X-Auth-Token": fdKey }
-    });
+    // پشکنینی ڕۆژی داواکراو لەگەڵ ڕۆژی پێش و پاش بۆ ئەوەی هیچ یارییەکی شەوانە بەهۆی UTC لەدەست نەچێت
+    const fromDay = shiftIsoDate(date, -1);
+    const toDay = shiftIsoDate(date, 1);
+    const rangeRes = await fetchFdRange(fdKey, fromDay, toDay);
 
-    const json = await r.json();
-    if (!r.ok) {
-      return res.status(r.status).json({
-        error: json?.message || `football-data.org error (HTTP ${r.status})`
+    if (!rangeRes.ok) {
+      return res.status(rangeRes.status).json({
+        error: rangeRes.message || `football-data.org error (HTTP ${rangeRes.status})`
       });
     }
 
-    const mapped = mapFootballDataMatches(json?.matches);
+    const baghdadFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    });
+
+    // فلتەرکردنی یارییەکان کە بە کاتی بەغدا دەکەونە هەمان ڕۆژی هەڵبژێردراو
+    const exactDayMatches = rangeRes.matches.filter((m) => {
+      if (!m?.utcDate) return false;
+      const localDay = baghdadFormatter.format(new Date(m.utcDate));
+      return localDay === date;
+    });
+
+    const mapped = mapFootballDataMatches(exactDayMatches);
     // ڕیزکردنی یارییەکان بەپێی کاتی یاری (لە زووترینەوە بۆ درەنگترین)
     mapped.sort((a, b) => new Date(a.fixture.date) - new Date(b.fixture.date));
 
