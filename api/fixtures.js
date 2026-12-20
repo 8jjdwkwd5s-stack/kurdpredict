@@ -1,17 +1,29 @@
-// نەخشەی خولە چالاکەکانی ئەکاونتەکەت لە football-data.org
+// نەخشەی خولە چالاکەکانی ئەکاونتەکەت لە football-data.org لەگەڵ خولە داواکراوەکانی تر
 const COMP_RANKS = {
   WC: 1,
   CL: 2,
   EC: 3,
   PL: 4,
   PD: 5,
-  SA: 6,
-  BL1: 7,
+  SA: 6,   // ئیتالیا - Serie A
+  BL1: 7,  // ئەڵمانیا - Bundesliga
   FL1: 8,
   ELC: 9,
   DED: 10,
   PPL: 11,
-  BSA: 12
+  BSA: 12,
+  TR1: 13, // تورکیا - Süper Lig
+  SPL: 14, // سعودیە - Saudi Pro League
+  IRQ: 15  // عێراق - Iraq Stars League
+};
+
+// ناوی خولەکان بە ڕوونی
+const COMP_NAMES = {
+  SA: "Serie A (ئیتالیا)",
+  BL1: "Bundesliga (ئەڵمانیا)",
+  TR1: "Süper Lig (تورکیا)",
+  SPL: "Saudi Pro League (سعودیە)",
+  IRQ: "Iraq Stars League (عێراق)"
 };
 
 function mapFootballDataMatches(matches) {
@@ -27,7 +39,7 @@ function mapFootballDataMatches(matches) {
         id: m?.competition?.id || code || idx + 1,
         code,
         rank: COMP_RANKS[code] || 50,
-        name: m?.competition?.name || "Football League",
+        name: COMP_NAMES[code] || m?.competition?.name || "Football League",
         logo: m?.competition?.emblem || ""
       },
       teams: {
@@ -97,7 +109,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    // پشکنینی ڕۆژی داواکراو لەگەڵ ڕۆژی پێش و پاش بۆ ئەوەی هیچ یارییەکی شەوانە بەهۆی UTC لەدەست نەچێت
     const fromDay = shiftIsoDate(date, -1);
     const toDay = shiftIsoDate(date, 1);
     const rangeRes = await fetchFdRange(fdKey, fromDay, toDay);
@@ -115,7 +126,6 @@ export default async function handler(req, res) {
       day: "2-digit"
     });
 
-    // فلتەرکردنی یارییەکان کە بە کاتی بەغدا دەکەونە هەمان ڕۆژی هەڵبژێردراو
     const exactDayMatches = rangeRes.matches.filter((m) => {
       if (!m?.utcDate) return false;
       const localDay = baghdadFormatter.format(new Date(m.utcDate));
@@ -123,7 +133,6 @@ export default async function handler(req, res) {
     });
 
     const mapped = mapFootballDataMatches(exactDayMatches);
-    // ڕیزکردنی یارییەکان بەپێی کاتی یاری (لە زووترینەوە بۆ درەنگترین)
     mapped.sort((a, b) => new Date(a.fixture.date) - new Date(b.fixture.date));
 
     return res.status(200).json({
